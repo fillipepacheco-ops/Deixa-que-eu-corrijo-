@@ -73,7 +73,7 @@ def blocks_text(blocks, year, base="out"):
 
 out = []
 LC, CH = "Linguagens, Códigos e suas Tecnologias", "Ciências Humanas e suas Tecnologias"
-for y in range(2017, 2026):
+for y in range(2017, 2027):
     for q in json.load(open(f"out1/{y}.json")):
         n, k = q["number"], q["key"]
         area = LC if n <= 45 else CH
@@ -102,7 +102,7 @@ for y in range(2017, 2026):
         if suf:
             e["lang"] = suf
         out.append(e)
-for y in range(2017, 2026):
+for y in range(2017, 2027):
     for q in json.load(open(f"out/{y}.json")):
         n = q["number"]
         key = f"{y}-{n}"

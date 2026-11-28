@@ -19,9 +19,9 @@ test("tidyText não junta nem altera a marcação de figura", () => {
   assert.ok(t.endsWith("x^{2} + 1"));
 });
 
-test("banco do ENEM: 1665 questões completas, com gabarito e classificação", () => {
-  assert.equal(ENEM_QUESTIONS.length, 1665);
-  assert.equal(new Set(ENEM_QUESTIONS.map((q) => q.id)).size, 1665);
+test("banco do ENEM: 1850 questões completas (2017–2026), com gabarito e classificação", () => {
+  assert.equal(ENEM_QUESTIONS.length, 1850);
+  assert.equal(new Set(ENEM_QUESTIONS.map((q) => q.id)).size, 1850);
   for (const q of ENEM_QUESTIONS) {
     assert.equal(q.op.filter((o) => o.trim()).length, 5, q.id);
     assert.ok(q.st.trim(), q.id);
@@ -29,7 +29,8 @@ test("banco do ENEM: 1665 questões completas, com gabarito e classificação", 
     assert.ok(q.tags.length >= 1, q.id);
     for (const src of inlineImageSources({ statement: q.st, options: q.op.map((text) => ({ text })) })) assert.ok(isAllowedInlineSrc(src), src);
   }
-  assert.equal(ENEM_QUESTIONS.filter((q) => q.nul).length, 10);
+  assert.equal(ENEM_QUESTIONS.filter((q) => q.nul).length, 11);
+  assert.equal(ENEM_QUESTIONS.filter((q) => q.y === 2026).length, 185);
 });
 
 test("questão vai para a avaliação com origem e ano no enunciado", () => {
@@ -57,12 +58,12 @@ test("busca pelo número e ano da questão", () => {
   assert.deepEqual(filterBank(ENEM_QUESTIONS, { q: "questão 150 de 2019" }).map((q) => q.id), ["enem-2019-150"]);
   assert.deepEqual(filterBank(ENEM_QUESTIONS, { q: "ENEM 2022 q95" }).map((q) => q.id), ["enem-2022-095"]);
   assert.deepEqual(filterBank(ENEM_QUESTIONS, { q: "101/2025" }).map((q) => q.id), ["enem-2025-101"]);
-  assert.equal(filterBank(ENEM_QUESTIONS, { q: "135" }).length, 9);
+  assert.equal(filterBank(ENEM_QUESTIONS, { q: "135" }).length, 10);
   assert.ok(filterBank(ENEM_QUESTIONS, { q: "2024" }).every((q) => q.y === 2024));
 });
 
 test("1º dia: Linguagens (inglês/espanhol) e Humanas", () => {
-  assert.equal(ENEM_QUESTIONS.filter((q) => q.n <= 90).length, 855);
+  assert.equal(ENEM_QUESTIONS.filter((q) => q.n <= 90).length, 950);
   assert.deepEqual(filterBank(ENEM_QUESTIONS, { q: "2025 1" }).map((q) => q.id), ["enem-2025-001i", "enem-2025-001e"]);
   assert.deepEqual(filterBank(ENEM_QUESTIONS, { q: "2024 3 espanhol" }).map((q) => q.id), ["enem-2024-003e"]);
   assert.deepEqual(filterBank(ENEM_QUESTIONS, { q: "2023 2i" }).map((q) => q.id), ["enem-2023-002i"]);
@@ -72,4 +73,19 @@ test("1º dia: Linguagens (inglês/espanhol) e Humanas", () => {
   assert.ok(bankQuestionRow(h).statement.startsWith("(ENEM 2025)"));
   assert.equal(numberLabel(ENEM_QUESTIONS.find((q) => q.id === "enem-2025-001i")!), "Questão 1 (Inglês)");
   assert.ok(filterBank(ENEM_QUESTIONS, { d: "História" }).length > 100);
+});
+
+test("busca em linguagem natural", async () => {
+  const { searchHint, parseQuery } = await import("@/lib/banco/enem");
+  assert.deepEqual(parseQuery("questão dos times de futebol de 2025"), { ano: 2025, words: ["time", "futebol"] });
+  // a dos times de futebol é de 2026: com 2026 ela vem; com 2025, aparece o aviso apontando 2026
+  assert.ok(filterBank(ENEM_QUESTIONS, { q: "questão dos times de futebol de 2026" }).some((q) => q.id === "enem-2026-153"));
+  const h = searchHint(ENEM_QUESTIONS, { q: "questão dos times de futebol de 2025" });
+  assert.ok(h && h.anos.includes(2026));
+  const in2025 = filterBank(ENEM_QUESTIONS, { q: "questão dos times de futebol de 2025" });
+  assert.ok(in2025.length > 0 && in2025.every((q) => q.y === 2025));
+  assert.ok(in2025.some((q) => q.id === "enem-2025-180")); // campeonato de futebol
+  // plural/singular e acento
+  assert.ok(filterBank(ENEM_QUESTIONS, { q: "campeonatos de futebol" }).some((q) => q.id === "enem-2025-180"));
+  assert.ok(filterBank(ENEM_QUESTIONS, { q: "teorema de pitagoras" }).length > 0);
 });

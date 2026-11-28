@@ -6,7 +6,7 @@ import { PageHeader, EmptyState } from "@/components/ui/PageHeader";
 import { MathPreview } from "@/components/math/MathPreview";
 import { BankFilters, type BankFilterValues } from "@/components/banco/BankFilters";
 import { BankAddForm } from "@/components/banco/BankAddForm";
-import { ENEM_AREAS, ENEM_DAY_COUNTS, ENEM_QUESTIONS, ENEM_YEARS, TAXONOMY, filterBank, numberLabel, sourceLabel, tagCounts } from "@/lib/banco/enem";
+import { ENEM_AREAS, ENEM_DAY_COUNTS, ENEM_QUESTIONS, ENEM_YEARS, TAXONOMY, filterBank, numberLabel, parseQuery, searchHint, sourceLabel, tagCounts } from "@/lib/banco/enem";
 
 export const metadata: Metadata = { title: "Banco de Questões" };
 
@@ -31,6 +31,15 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
   const base = filterBank(ENEM_QUESTIONS, { ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao" });
   const counts = tagCounts(base);
   const found = filterBank(base, { d: values.d || null, t: values.t || null, s: values.s || null, q: values.q || null });
+  // "times de futebol de 2025": se a questão com todas as palavras é de outro ano, avisa e leva até ela
+  const hint = searchHint(filterBank(base, { d: values.d || null, t: values.t || null, s: values.s || null }), { q: values.q || null });
+  const hintLink = (ano: number) => {
+    const nq = parseQuery(values.q);
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(values)) if (v && k !== "q") p.set(k, v);
+    p.set("q", values.q.replace(String(nq.ano), String(ano)));
+    return `/banco-de-questoes?${p}`;
+  };
   const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(sp.pg) || 1));
   const shown = found.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -79,6 +88,21 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
         {found.length} {found.length === 1 ? "questão encontrada" : "questões encontradas"}
         {pages > 1 && ` · página ${page} de ${pages}`}
       </p>
+      {hint && (
+        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[14px] text-amber-900">
+          Nenhuma questão de {parseQuery(values.q).ano} tem todas essas palavras
+          {found.length > 0 ? " (abaixo, as mais parecidas)" : ""}. Com todas elas, há {hint.total === 1 ? "1 questão" : `${hint.total} questões`} em{" "}
+          {hint.anos.map((a, i) => (
+            <span key={a}>
+              {i > 0 && (i === hint.anos.length - 1 ? " e " : ", ")}
+              <Link href={hintLink(a)} className="font-bold underline">
+                {a}
+              </Link>
+            </span>
+          ))}
+          .
+        </p>
+      )}
 
       {found.length === 0 ? (
         <EmptyState title="Nenhuma questão com esses filtros" text="Tente outro conteúdo, outro ano ou uma palavra diferente na busca." />

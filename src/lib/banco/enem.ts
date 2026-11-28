@@ -108,16 +108,80 @@ export function parseLocator(q: string | null | undefined): { ano: number | null
   return lang ? { ano, num, lang } : { ano, num };
 }
 
+/** Palavras que não ajudam a achar a questão ("questão dos times de futebol de 2025"). */
+const STOP = new Set(
+  (
+    "a o e os as um uma uns umas de da do das dos em na no nas nos num numa por pela pelo pelas pelos para pra pro com sem sob sobre " +
+    "que qual quais quem como onde quando se sua seu suas seus ao aos ate entre tem ter tinha mais menos muito muita " +
+    "questao questoes enem prova provas exame ano anos dia fala falando falava trata tratando envolve envolvendo aborda abordando " +
+    "tema assunto aquela aquele aquelas aqueles essa esse essas esses esta este isso aquilo tipo sobre mostra mostrando aparece " +
+    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar"
+  ).split(" "),
+);
+
+/** Forma básica de uma palavra: tira o plural ("times" → "time", "jogadores" → "jogador", "questoes" → "questao"). */
+function stem(w: string) {
+  if (w.length <= 3) return w;
+  if (/oes$|aes$/.test(w)) return w.slice(0, -3) + "ao";
+  if (/ais$/.test(w)) return w.slice(0, -2) + "l";
+  if (/eis$/.test(w) && w.length > 5) return w.slice(0, -2) + "l";
+  if (/[rz]es$/.test(w)) return w.slice(0, -2);
+  if (/ns$/.test(w)) return w.slice(0, -2) + "m";
+  if (/s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+
+const tokenIndex = new Map<string, string[]>();
+function tokens(q: BankQuestion) {
+  let t = tokenIndex.get(q.id);
+  if (!t) {
+    const tagText = fold(q.tags.map(([d, tp, sb]) => `${d} ${tp} ${sb}`).join(" "));
+    t = [...new Set((searchable(q) + " " + tagText).split(/[^a-z0-9]+/).filter(Boolean).map(stem))];
+    tokenIndex.set(q.id, t);
+  }
+  return t;
+}
+
+/** Quantas vezes a palavra aparece (desempate entre questões com as mesmas palavras). */
+function occurrences(q: BankQuestion, w: string) {
+  let n = 0;
+  for (const t of searchable(q).split(/[^a-z0-9]+/)) if (t && (w.length < 4 ? stem(t) === w : stem(t).startsWith(w))) n++;
+  return n;
+}
+
+/** Uma palavra da busca aparece na questão (começo de palavra, sem acento, singular ou plural). */
+function hasWord(q: BankQuestion, w: string) {
+  const toks = tokens(q);
+  return w.length < 4 ? toks.includes(w) : toks.some((t) => t.startsWith(w));
+}
+
+/** Busca em linguagem natural: ano (4 dígitos) vira filtro e o resto, palavras-chave. */
+export function parseQuery(q: string | null | undefined): { ano: number | null; words: string[] } {
+  let ano: number | null = null;
+  const words: string[] = [];
+  for (const raw of fold(q ?? "").split(/[^a-z0-9]+/)) {
+    if (!raw) continue;
+    if (/^(19|20)\d\d$/.test(raw) && ano === null) {
+      ano = Number(raw);
+      continue;
+    }
+    if (STOP.has(raw) || raw.length < 2) continue;
+    words.push(stem(raw));
+  }
+  return { ano, words: [...new Set(words)] };
+}
+
+/**
+ * Filtra o banco. Na busca por texto, primeiro valem as questões com todas as palavras;
+ * se nenhuma tiver todas, aparecem as que têm mais palavras em comum (as melhores primeiro).
+ */
 export function filterBank(list: BankQuestion[], f: BankFilter): BankQuestion[] {
   const loc = parseLocator(f.q);
-  const words = loc
-    ? []
-    : fold(f.q ?? "")
-        .split(/\s+/)
-        .filter((w) => w.length > 1);
-  return list.filter((q) => {
+  const nq = loc ? { ano: null, words: [] as string[] } : parseQuery(f.q);
+  const base = list.filter((q) => {
     if (f.ano && q.y !== f.ano) return false;
     if (loc?.ano && q.y !== loc.ano) return false;
+    if (nq.ano && q.y !== nq.ano) return false;
     if (loc?.num && q.n !== loc.num) return false;
     if (loc?.lang && q.lang !== loc.lang) return false;
     if (f.area && q.area !== f.area) return false;
@@ -126,12 +190,37 @@ export function filterBank(list: BankQuestion[], f: BankFilter): BankQuestion[] 
       const ok = q.tags.some(([d, t, s]) => (!f.d || d === f.d) && (!f.t || t === f.t) && (!f.s || s === f.s));
       if (!ok) return false;
     }
-    if (words.length) {
-      const text = searchable(q);
-      if (!words.every((w) => text.includes(w))) return false;
-    }
     return true;
   });
+  const words = nq.words;
+  if (!words.length) return base;
+  const match = base.map((q) => words.map((w) => hasWord(q, w)));
+  const all = base.filter((_, i) => match[i].every(Boolean));
+  if (all.length || words.length === 1) return all;
+  // palavra rara pesa mais ("futebol" vale mais que "time")
+  const weight = words.map((_, k) => Math.log((base.length + 1) / (1 + match.filter((m) => m[k]).length)));
+  const need = Math.max(1, Math.ceil(words.length / 2));
+  return base
+    .map((q, i) => ({ q, i, hits: match[i].filter(Boolean).length, score: match[i].reduce((a, m, k) => a + (m ? weight[k] : 0), 0) }))
+    .filter((x) => x.hits >= need)
+    .map((x) => ({ ...x, occ: words.reduce((a, w, k) => a + (match[x.i][k] ? occurrences(x.q, w) * weight[k] : 0), 0) }))
+    .sort((a, b) => b.hits - a.hits || b.score - a.score || b.occ - a.occ)
+    .map((x) => x.q);
+}
+
+/**
+ * Dica quando a busca tem ano e nenhuma questão daquele ano tem todas as palavras,
+ * mas há em outro ano (ex.: "times de futebol de 2025" → está na prova de 2026).
+ */
+export function searchHint(list: BankQuestion[], f: BankFilter): { anos: number[]; total: number } | null {
+  if (parseLocator(f.q)) return null;
+  const nq = parseQuery(f.q);
+  if (!nq.ano || !nq.words.length) return null;
+  const inYear = list.filter((q) => q.y === nq.ano && nq.words.every((w) => hasWord(q, w)));
+  if (inYear.length) return null;
+  const others = list.filter((q) => q.y !== nq.ano && nq.words.every((w) => hasWord(q, w)));
+  if (!others.length) return null;
+  return { anos: [...new Set(others.map((q) => q.y))].sort((a, b) => b - a), total: others.length };
 }
 
 /** Quantas questões há em cada disciplina › tópico › subtópico (para os filtros). */

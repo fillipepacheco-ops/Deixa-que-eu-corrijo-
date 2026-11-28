@@ -35,6 +35,27 @@ def is_white(c):
 
 pdf = pdfplumber.open(PDF)
 pages = pdf.pages
+
+
+def _fix_zero_widths(p):
+    """Alguns PDFs (2026) trazem glifos com largura 0 numa cópia da fonte negrito: as letras
+    ficam "soltas" e as palavras se partem. Reconstrói a largura pela posição do próximo glifo."""
+    rows = {}
+    for c in p.chars:
+        rows.setdefault((round(c["top"]), round(c["size"], 1)), []).append(c)
+    for r in rows.values():
+        r.sort(key=lambda c: c["x0"])
+        for i, c in enumerate(r):
+            if c["x1"] - c["x0"] > 0.05 or not c["text"].strip():
+                continue
+            nxt = r[i + 1]["x0"] if i + 1 < len(r) else None
+            w = (nxt - c["x0"]) if nxt is not None and 0 < nxt - c["x0"] < c["size"] * 1.1 else c["size"] * 0.55
+            c["x1"] = c["x0"] + w
+            c["width"] = w
+
+
+for _p in pages:
+    _fix_zero_widths(_p)
 for _p in pages:
     cidfix.fix_chars(_p)
     cidfix.fix_symbols(_p)
@@ -313,6 +334,60 @@ def build_lines(chars, body):
                 continue
         merged.append(l)
     return merged
+
+
+def line_numbers(seg):
+    """Números de linha na margem do texto (1, 2, 3… alinhados à direita numa coluna estreita):
+    saem do fluxo do texto e voltam como expoente no começo da linha a que pertencem."""
+    cs = seg["chars"]
+    rows = []
+    for c in sorted(cs, key=lambda c: c["top"]):
+        if rows and abs(rows[-1][0]["top"] - c["top"]) < 2.5:
+            rows[-1].append(c)
+        else:
+            rows.append([c])
+    toks = []
+    for r in rows:
+        r.sort(key=lambda c: c["x0"])
+        i = 0
+        while i < len(r):
+            if r[i]["text"].isdigit():
+                j = i
+                while j + 1 < len(r) and r[j + 1]["text"].isdigit() and r[j + 1]["x0"] - r[j]["x1"] < 1.5:
+                    j += 1
+                tok = r[i:j + 1]
+                before = r[i - 1] if i > 0 else None
+                after = r[j + 1] if j + 1 < len(r) else None
+                if len(tok) <= 2 and before is None and after is not None and after["x0"] - tok[-1]["x1"] > 3:
+                    toks.append(tok)
+                i = j + 1
+            else:
+                i += 1
+    if len(toks) < 4:
+        return []
+    from collections import Counter
+    edges = Counter(round(t[-1]["x1"]) for t in toks)
+    X, n = edges.most_common(1)[0]
+    if n < 4:
+        return []
+    good = [t for t in toks if abs(t[-1]["x1"] - X) <= 1.5]
+    nums = sorted(int("".join(c["text"] for c in t)) for t in good)
+    # tem de ser uma contagem (1, 2, 3… ou 5, 10, 15…), não números soltos do texto
+    if len(nums) < 4 or len(set(nums)) < len(nums) * 0.8:
+        return []
+    diffs = [b - a for a, b in zip(nums, nums[1:])]
+    if sum(d in (1, 5) for d in diffs) < len(diffs) * 0.7:
+        return []
+    drop = {id(c) for t in good for c in t}
+    seg["chars"] = [c for c in cs if id(c) not in drop]
+    return [{"n": int("".join(c["text"] for c in t)), "mid": (t[0]["top"] + t[0]["bottom"]) / 2} for t in good]
+
+
+def attach_line_numbers(lines, gutter):
+    for g in gutter:
+        best = min(lines, key=lambda l: abs((l["top"] + l["bottom"]) / 2 - g["mid"]), default=None)
+        if best is not None and abs((best["top"] + best["bottom"]) / 2 - g["mid"]) < 8 and not best["text"].startswith("^{"):
+            best["text"] = "^{%d}" % g["n"] + best["text"]
 
 
 # ---------- objetos gráficos ----------
@@ -811,7 +886,9 @@ for qn, segs in items_by_q.items():
             seg["_inkc"] = True
             seg["chars"] = [c for c in seg["chars"] if c["text"] == " " or ink_fast(seg["page"], (c["x0"], c["top"], c["x1"], c["bottom"])) > 0.01]
         fractions(seg)
+        gutter = line_numbers(seg)
         lines = build_lines(seg["chars"], seg["body"])
+        attach_line_numbers(lines, gutter)
         # texto invisível (camada oculta / posição errada): não há tinta onde ele estaria
         lines = [l for l in lines if ink_fast(seg["page"], (l["x0"], l["top"], l["x1"], l["bottom"])) > 0.01]
         marks = [{"top": l["top"], "x0": l["x0"], "label": l["text"][0], "line": l} for l in lines if is_alt_marker(l)]

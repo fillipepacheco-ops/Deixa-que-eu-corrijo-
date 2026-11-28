@@ -1,5 +1,5 @@
 import re, subprocess, json
-files = {2017:"f76c87b6-2017cad_2_gabarito_amarelo_5112017.pdf",2018:"888ed1f0-GAB_ENEM_2018_DIA_1_AMARELO.pdf",2019:"687110aa-2019gabarito_1_dia_caderno_2_amarelo_ampliada_aplicacao_regular.pdf",2020:"61e0037f-2020_GB_impresso_D1_CD2.pdf",2021:"5437dff6-2021_GB_impresso_D1_CD2.pdf",2022:"374cd61c-2022_GB_impresso_D1_CD2.pdf",2023:"3b69f855-2023_GB_impresso_D1_CD2.pdf",2024:"d98ce855-2024_GB_impresso_D1_CD2.pdf",2025:"d3bedd4b-2025_GB_impresso_D1_CD2.pdf"}
+files = {2017:"f76c87b6-2017cad_2_gabarito_amarelo_5112017.pdf",2018:"888ed1f0-GAB_ENEM_2018_DIA_1_AMARELO.pdf",2019:"687110aa-2019gabarito_1_dia_caderno_2_amarelo_ampliada_aplicacao_regular.pdf",2020:"61e0037f-2020_GB_impresso_D1_CD2.pdf",2021:"5437dff6-2021_GB_impresso_D1_CD2.pdf",2022:"374cd61c-2022_GB_impresso_D1_CD2.pdf",2023:"3b69f855-2023_GB_impresso_D1_CD2.pdf",2024:"d98ce855-2024_GB_impresso_D1_CD2.pdf",2025:"d3bedd4b-2025_GB_impresso_D1_CD2.pdf",2026:"f5e12874-2026_GB_impresso_D1_CD2.pdf"}
 A = r"(Anulad[oa]|[A-E])"
 out = {}
 for y, f in files.items():
