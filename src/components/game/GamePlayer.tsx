@@ -168,11 +168,11 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
     const onBack = () => {
       if (document.visibilityState === "visible" && pendingHere()) report();
     };
-    // Perdeu o foco (central de controle, notificações, troca de apps no Android): 1,2 s e bloqueia.
+    // Perdeu o foco (central de controle, notificações, troca de apps): 0,6 s e bloqueia.
     let blurTimer: ReturnType<typeof setTimeout> | null = null;
     const onBlur = () => {
       if (blurTimer) clearTimeout(blurTimer);
-      blurTimer = setTimeout(() => !document.hasFocus() && report(), 1200);
+      blurTimer = setTimeout(() => !document.hasFocus() && report(), 600);
     };
     const onFocus = () => {
       if (blurTimer) clearTimeout(blurTimer);
@@ -182,24 +182,36 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
 
     // Tela dividida / janela flutuante (Android): a página perde o foco ou fica bem menor que a tela.
     // Tela de troca de apps (iPhone): o sistema congela a página sem avisar; o relógio interno
-    // "pula" vários segundos e isso denuncia a saída quando o aluno volta.
+    // "pula" (mais de 1,5 s) e isso denuncia a saída quando o aluno volta.
+    // Além disso, a tela para de ser desenhada (sem quadros de animação) quando o app vai para
+    // a troca de apps, mesmo que o relógio continue: 1 s sem quadros também é saída.
     let unfocused = 0;
     let last = Date.now();
+    let lastFrame = Date.now();
+    let raf = 0;
+    const frame = () => {
+      lastFrame = Date.now();
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
     const full = { w: window.innerWidth, h: window.innerHeight };
     const check = setInterval(() => {
       const t = Date.now();
       const gap = t - last;
       last = t;
-      if (gap > 3500) report();
+      if (gap > 1500) {
+        report();
+        lastFrame = t; // acabou de voltar: os quadros recomeçam agora
+      } else if (t - lastFrame > 1000) report();
       const typing = document.activeElement instanceof HTMLInputElement;
       if (!document.hasFocus()) {
         unfocused++;
-        if (unfocused >= 2) report();
+        if (unfocused >= 3) report();
       } else unfocused = 0;
       const area = window.innerWidth * window.innerHeight;
       const fullArea = Math.max(full.w * full.h, 1);
       if (!typing && area < fullArea * 0.6) report();
-    }, 1000);
+    }, 250);
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
     document.addEventListener("visibilitychange", onHide);
     document.addEventListener("visibilitychange", onBack);
@@ -210,6 +222,7 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
     window.addEventListener("beforeunload", onLeave);
     return () => {
       clearInterval(check);
+      cancelAnimationFrame(raf);
       if (blurTimer) clearTimeout(blurTimer);
       document.removeEventListener("visibilitychange", onHide);
       document.removeEventListener("visibilitychange", onBack);
