@@ -12,7 +12,13 @@ interface Creds {
   playerId: string;
   secret: string;
   gameId: string;
+  /** PIN e hora da entrada: servem para não reabrir um jogo antigo neste celular */
+  pin?: string;
+  at?: number;
 }
+
+/** Depois disso, um jogo já encerrado guardado no celular é esquecido ao abrir a página. */
+const STALE_MS = 2 * 60 * 60 * 1000;
 
 interface Info {
   title: string;
@@ -56,13 +62,24 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState("");
+  const [pinForJoin, setPinForJoin] = useState(initialPin);
 
+  // abriu a página agora: o jogo guardado só vale se for o deste PIN e ainda estiver valendo
+  const fresh = useRef(true);
   useEffect(() => {
-    setCreds(loadCreds());
+    let c = loadCreds();
+    const tooOld = c && (!c.at || Date.now() - c.at > 12 * 60 * 60 * 1000);
+    const otherPin = c && initialPin.length === 6 && c.pin !== initialPin;
+    // jogo de outro PIN, ou guardado há mais de 12 h (ou de antes desta versão): começa do zero
+    if (c && (otherPin || tooOld)) {
+      saveCreds(null);
+      c = null;
+    }
+    setCreds(c);
     setReady(true);
     const t = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(t);
-  }, []);
+  }, [initialPin]);
 
   const fetchState = useCallback(async () => {
     if (!creds) return;
@@ -70,6 +87,15 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
       const sent = Date.now();
       const s = await rpc<PlayerState>(supabase, "game_state", { p_player: creds.playerId, p_secret: creds.secret });
       setOffset(clockOffset(s.server_now, sent, Date.now()));
+      const first = fresh.current;
+      fresh.current = false;
+      // jogo antigo já encerrado (de outro dia, de outra aula): volta para a tela do PIN
+      if (first && s.status === "finished" && (!creds.at || Date.now() - creds.at > STALE_MS || (initialPin.length === 6 && creds.pin !== initialPin))) {
+        saveCreds(null);
+        setCreds(null);
+        setState(null);
+        return;
+      }
       setState(s);
       setError("");
     } catch (e) {
@@ -80,7 +106,7 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
         setState(null);
       } else setError("Sem conexão… tentando de novo.");
     }
-  }, [supabase, creds]);
+  }, [supabase, creds, initialPin]);
 
   useEffect(() => {
     if (!creds) return;
@@ -162,8 +188,9 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
   if (!creds) {
     return (
       <Join
-        initialPin={initialPin}
+        initialPin={pinForJoin}
         onJoined={(c) => {
+          fresh.current = false;
           saveCreds(c);
           setCreds(c);
         }}
@@ -175,6 +202,17 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
     saveCreds(null);
     setCreds(null);
     setState(null);
+  };
+  // fim de partida: volta para a tela do PIN, pronta para outro jogo (ou o mesmo, com novo PIN)
+  const exitToStart = () => {
+    leave();
+    setPinForJoin("");
+    try {
+      window.history.replaceState(null, "", "/jogar");
+    } catch {
+      /* ok */
+    }
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   };
 
   return (
@@ -203,7 +241,7 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
             <p className="text-[16px] font-bold text-white/85">Olhe para o telão. A próxima questão já vem.</p>
           </div>
         ) : state.status === "finished" ? (
-          <Final state={state} onLeave={leave} />
+          <Final state={state} onLeave={exitToStart} />
         ) : (
           <Between />
         )}
@@ -257,7 +295,7 @@ function Join({ initialPin, onJoined }: { initialPin: string; onJoined: (c: Cred
         p_secret: secret,
         p_students: picked,
       });
-      onJoined({ playerId: r.player_id, secret, gameId: r.game_id });
+      onJoined({ playerId: r.player_id, secret, gameId: r.game_id, pin: pin.trim(), at: Date.now() });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível entrar.");
       if (info.students.length) findGame();
@@ -531,6 +569,15 @@ function Result({ state }: { state: PlayerState }) {
   );
 }
 
+function ExitButton({ onLeave }: { onLeave: () => void }) {
+  return (
+    <button onClick={onLeave} className="mt-4 w-full max-w-xs rounded-2xl bg-white px-6 py-4 text-[18px] font-black text-[#0b3b29] shadow-xl active:scale-95">
+      Sair e voltar ao início
+      <span className="block text-[12px] font-semibold text-[#1f9d55]">para entrar em outro jogo com um novo PIN</span>
+    </button>
+  );
+}
+
 function Final({ state, onLeave }: { state: PlayerState; onLeave: () => void }) {
   // até o professor revelar o campeão, o celular só pede para olhar o telão
   if (state.ceremony_step < 3 || state.player.rank === null) {
@@ -544,6 +591,7 @@ function Final({ state, onLeave }: { state: PlayerState; onLeave: () => void }) 
             Você acertou {state.player.hits} de {state.count}
           </p>
         )}
+        <ExitButton onLeave={onLeave} />
       </div>
     );
   }
@@ -556,9 +604,7 @@ function Final({ state, onLeave }: { state: PlayerState; onLeave: () => void }) 
       <p className="text-[16px] font-semibold text-white/85">
         Acertou {state.player.hits} de {state.count} · {state.player.players} participante(s)
       </p>
-      <button onClick={onLeave} className="mt-6 rounded-2xl bg-white px-6 py-3 text-[16px] font-black text-[#0b3b29]">
-        Sair
-      </button>
+      <ExitButton onLeave={onLeave} />
     </div>
   );
 }
