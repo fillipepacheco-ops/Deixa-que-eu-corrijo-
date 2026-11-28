@@ -28,7 +28,7 @@ const SHORTCUTS: Shortcut[] = [
   { label: "Nova avaliação", icon: FilePlus2, href: "/avaliacoes/nova" },
   { label: "Corrigir pela câmera", icon: Camera, href: "/correcao" },
   { label: "Resultados", icon: BarChart3, href: "/resultados" },
-  { label: "Banco de questões", icon: Library },
+  { label: "Banco de questões", icon: Library, href: "/banco-de-questoes" },
   { label: "Conselho de Classe", icon: ClipboardList },
   { label: "Modo game", icon: Gamepad2, href: "/jogos" },
 ];
