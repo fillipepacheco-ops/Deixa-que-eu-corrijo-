@@ -27,6 +27,9 @@ interface Info {
 }
 
 const STORE = "dqec:jogo";
+/** Saída anotada no aparelho: se o aviso não chegar (o sistema congela a página ao sair),
+ * é reenviado assim que o aluno volta para o jogo. */
+const PENDING = "dqec:jogo:saiu";
 
 function loadCreds(): Creds | null {
   try {
@@ -125,10 +128,23 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
   const watching = !!creds && !!status && status !== "lobby" && status !== "finished";
   const reported = useRef(false);
   const report = useCallback(() => {
-    if (reported.current || !creds) return;
+    if (!creds) return;
+    try {
+      localStorage.setItem(PENDING, creds.playerId);
+    } catch {
+      /* sem armazenamento */
+    }
+    if (reported.current) return;
     reported.current = true;
     rpc(supabase, "report_violation", { p_player: creds.playerId, p_secret: creds.secret })
-      .then(() => fetchState())
+      .then(() => {
+        try {
+          localStorage.removeItem(PENDING);
+        } catch {
+          /* ok */
+        }
+        return fetchState();
+      })
       .catch(() => {})
       .finally(() => {
         setTimeout(() => (reported.current = false), 3000);
@@ -136,12 +152,45 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
   }, [supabase, creds, fetchState]);
 
   useEffect(() => {
-    if (!watching) return;
+    if (!watching || !creds) return;
+    const pendingHere = () => {
+      try {
+        return localStorage.getItem(PENDING) === creds.playerId;
+      } catch {
+        return false;
+      }
+    };
+    if (pendingHere()) report();
+
     const onHide = () => document.visibilityState === "hidden" && report();
+    const onPageHide = () => report();
+    // Ao voltar: reenvia uma saída que ficou só anotada no aparelho.
+    const onBack = () => {
+      if (document.visibilityState === "visible" && pendingHere()) report();
+    };
+    // Perdeu o foco (central de controle, notificações, troca de apps no Android): 1,2 s e bloqueia.
+    let blurTimer: ReturnType<typeof setTimeout> | null = null;
+    const onBlur = () => {
+      if (blurTimer) clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => !document.hasFocus() && report(), 1200);
+    };
+    const onFocus = () => {
+      if (blurTimer) clearTimeout(blurTimer);
+      blurTimer = null;
+      onBack();
+    };
+
     // Tela dividida / janela flutuante (Android): a página perde o foco ou fica bem menor que a tela.
+    // Tela de troca de apps (iPhone): o sistema congela a página sem avisar; o relógio interno
+    // "pula" vários segundos e isso denuncia a saída quando o aluno volta.
     let unfocused = 0;
+    let last = Date.now();
     const full = { w: window.innerWidth, h: window.innerHeight };
     const check = setInterval(() => {
+      const t = Date.now();
+      const gap = t - last;
+      last = t;
+      if (gap > 3500) report();
       const typing = document.activeElement instanceof HTMLInputElement;
       if (!document.hasFocus()) {
         unfocused++;
@@ -153,15 +202,35 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
     }, 1000);
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
     document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("pagehide", onHide);
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onBack);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
     window.addEventListener("beforeunload", onLeave);
     return () => {
       clearInterval(check);
+      if (blurTimer) clearTimeout(blurTimer);
       document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onBack);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
       window.removeEventListener("beforeunload", onLeave);
     };
-  }, [watching, report]);
+  }, [watching, creds, report]);
+
+  // o servidor já registrou o bloqueio (ou o jogo acabou): a saída anotada já não precisa ser reenviada
+  useEffect(() => {
+    if (state?.player.locked || state?.status === "finished") {
+      try {
+        localStorage.removeItem(PENDING);
+      } catch {
+        /* ok */
+      }
+    }
+  }, [state]);
 
   // tela sempre acesa durante o jogo (apagar a tela conta como sair)
   useEffect(() => {
