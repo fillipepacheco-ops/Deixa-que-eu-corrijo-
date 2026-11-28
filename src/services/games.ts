@@ -102,12 +102,15 @@ export async function createGameFromForm(state: State, formData: FormData): Prom
 export async function unlockAll(gameId: string) {
   const supabase = await createClient();
   await supabase.from("game_players").update({ locked: false }).eq("game_id", gameId);
+  // quem continua longe do celular não volta a ser bloqueado até dar sinal de novo
+  await supabase.from("game_players").update({ last_seen: null }).eq("game_id", gameId).eq("locked", false);
   return { ok: true };
 }
 
 export async function unlockPlayer(playerId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("game_players").update({ locked: false }).eq("id", playerId);
+  if (!error) await supabase.from("game_players").update({ last_seen: null }).eq("id", playerId);
   return { ok: !error, error: error?.message };
 }
 

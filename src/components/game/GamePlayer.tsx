@@ -245,6 +245,21 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
     }
   }, [state]);
 
+  // "estou na tela do jogo": se os sinais param (o sistema congelou a página), o telão bloqueia
+  useEffect(() => {
+    if (!creds) return;
+    const ping = () => {
+      if (document.visibilityState !== "visible") return;
+      supabase.rpc("game_ping", { p_player: creds.playerId, p_secret: creds.secret }).then(
+        () => {},
+        () => {},
+      );
+    };
+    ping();
+    const t = setInterval(ping, 1000);
+    return () => clearInterval(t);
+  }, [supabase, creds]);
+
   // tela sempre acesa durante o jogo (apagar a tela conta como sair)
   useEffect(() => {
     if (!creds) return;

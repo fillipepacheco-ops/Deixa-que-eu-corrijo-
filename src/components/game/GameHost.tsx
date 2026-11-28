@@ -99,7 +99,18 @@ export function GameHost({
     channel.current?.send({ type: "broadcast", event: "state", payload: { at: Date.now() } }).catch(() => {});
   }, []);
 
+  // celular que parou de dar sinal durante a questão (troca de apps, tela dividida, outro app,
+  // tela apagada): o servidor bloqueia e a sirene toca, sem esperar o aluno voltar
+  const statusRef = useRef(status);
+  statusRef.current = status;
   const refresh = useCallback(async () => {
+    if (statusRef.current === "question" || statusRef.current === "reveal") {
+      try {
+        await rpc(supabase, "lock_absent_players", { p_game: initial.id });
+      } catch {
+        /* migração ainda não rodada ou sem rede: segue */
+      }
+    }
     const [{ data: ps }, { data: as }] = await Promise.all([
       supabase.from("game_players").select("id, name, members, score, violations, locked").eq("game_id", initial.id).order("joined_at"),
       index >= 0
