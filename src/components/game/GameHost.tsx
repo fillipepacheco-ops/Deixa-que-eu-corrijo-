@@ -11,6 +11,9 @@ import { channelName, clockOffset, remainingSeconds, rpc, type GameQuestion, typ
 import { removePlayer, saveGameResults, setCeremonyStep, unlockAll, unlockPlayer } from "@/services/games";
 import { Confetti, GameBackdrop, GameLogo, OptionBadge, SirenAlert, TimerRing, audioReady, playFanfare, playSiren, unlockAudio } from "./ui";
 
+/** Tempo sem sinal do celular do aluno (durante a questão) para bloquear. */
+const ABSENT_MS = 1500;
+
 interface HostGame {
   id: string;
   title: string;
@@ -104,13 +107,6 @@ export function GameHost({
   const statusRef = useRef(status);
   statusRef.current = status;
   const refresh = useCallback(async () => {
-    if (statusRef.current === "question" || statusRef.current === "reveal") {
-      try {
-        await rpc(supabase, "lock_absent_players", { p_game: initial.id });
-      } catch {
-        /* migração ainda não rodada ou sem rede: segue */
-      }
-    }
     const [{ data: ps }, { data: as }] = await Promise.all([
       supabase.from("game_players").select("id, name, members, score, violations, locked").eq("game_id", initial.id).order("joined_at"),
       index >= 0
@@ -130,6 +126,24 @@ export function GameHost({
     }
     if (as) setAnswers(as as Answer[]);
   }, [supabase, initial.id, index]);
+
+  // a cada 0,5 s: quem ficou 1,5 s sem sinal é bloqueado na hora (sirene logo em seguida)
+  useEffect(() => {
+    let busy = false;
+    const t = setInterval(async () => {
+      if (busy || (statusRef.current !== "question" && statusRef.current !== "reveal")) return;
+      busy = true;
+      try {
+        const n = await rpc<number>(supabase, "lock_absent_players", { p_game: initial.id, p_ms: ABSENT_MS });
+        if (n > 0) refresh();
+      } catch {
+        /* migração ainda não rodada ou sem rede: segue */
+      } finally {
+        busy = false;
+      }
+    }, 500);
+    return () => clearInterval(t);
+  }, [supabase, initial.id, refresh]);
 
   useEffect(() => {
     refresh();

@@ -256,7 +256,7 @@ export function GamePlayer({ initialPin }: { initialPin: string }) {
       );
     };
     ping();
-    const t = setInterval(ping, 1000);
+    const t = setInterval(ping, 400);
     return () => clearInterval(t);
   }, [supabase, creds]);
 
