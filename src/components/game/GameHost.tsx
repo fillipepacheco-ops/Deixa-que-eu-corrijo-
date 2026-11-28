@@ -244,7 +244,7 @@ export function GameHost({
 
   return (
     <GameBackdrop>
-      <header className="flex items-center gap-3 px-4 py-3 sm:px-8">
+      <header className="flex min-w-0 items-center gap-2 px-3 py-3 sm:gap-3 sm:px-8">
         <Link
           href="/jogos"
           onClick={async (e) => {
@@ -257,23 +257,34 @@ export function GameHost({
               }
             }
           }}
-          className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-white hover:bg-white/20"
           title="Sair do telão"
         >
           <ArrowLeft size={20} />
         </Link>
-        <GameLogo />
-        <p className="min-w-0 flex-1 truncate text-[15px] font-bold text-white/85">{initial.title}</p>
-        {status !== "lobby" && status !== "finished" && <span className="rounded-full bg-white/15 px-3 py-1.5 text-[14px] font-extrabold text-white">PIN {initial.pin}</span>}
-        <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[14px] font-bold text-white">
+        <span className="hidden shrink-0 sm:block">
+          <GameLogo />
+        </span>
+        <p className="hidden min-w-0 flex-1 truncate text-[15px] font-bold text-white/85 sm:block">{initial.title}</p>
+        {/* celular: só os ícones, para tudo caber na largura da tela */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-3">
+        {status !== "lobby" && status !== "finished" && (
+          <span className="whitespace-nowrap rounded-full bg-white/15 px-2.5 py-1.5 text-[13px] font-extrabold text-white sm:px-3 sm:text-[14px]">
+            <span className="hidden sm:inline">PIN </span>
+            {initial.pin}
+          </span>
+        )}
+        <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1.5 text-[14px] font-bold text-white sm:px-3">
           <Users size={16} /> {players.length}
         </span>
         <button
           onClick={() => setShowBlocked(true)}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-bold ${lockedNow.length ? "bg-yellow-400 text-yellow-950" : "bg-white/15 text-white"}`}
+          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[14px] font-bold sm:px-3 ${lockedNow.length ? "bg-yellow-400 text-yellow-950" : "bg-white/15 text-white"}`}
           title="Alunos que saíram da tela"
+          aria-label="Bloqueados"
         >
-          <ShieldAlert size={16} /> Bloqueados{lockedNow.length > 0 && ` (${lockedNow.length})`}
+          <ShieldAlert size={16} /> <span className="hidden sm:inline">Bloqueados</span>
+          {lockedNow.length > 0 && <span>{lockedNow.length}</span>}
         </button>
         <button
           onClick={() => {
@@ -281,14 +292,16 @@ export function GameHost({
             playFanfare();
             setTimeout(() => setSoundOn(audioReady()), 200);
           }}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-bold ${soundOn ? "bg-white/15 text-white" : "animate-pulse bg-red-500 text-white"}`}
+          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[14px] font-bold sm:px-3 ${soundOn ? "bg-white/15 text-white" : "animate-pulse bg-red-500 text-white"}`}
           title={soundOn ? "Testar o som" : "Toque para ligar o som da sirene"}
+          aria-label={soundOn ? "Som" : "Ligar som"}
         >
-          {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {soundOn ? "Som" : "Ligar som"}
+          {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />} <span className="hidden sm:inline">{soundOn ? "Som" : "Ligar som"}</span>
         </button>
-        <button onClick={fullscreen} className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white hover:bg-white/20" title="Tela cheia">
+        <button onClick={fullscreen} className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white hover:bg-white/20 sm:h-10 sm:w-10" title="Tela cheia" aria-label="Tela cheia">
           <Maximize size={18} />
         </button>
+        </div>
       </header>
 
       {error && <p className="mx-4 rounded-xl bg-red-600 px-4 py-2 text-center font-bold text-white sm:mx-8">{error}</p>}
@@ -297,11 +310,11 @@ export function GameHost({
         {/* ---------- ENTRADA ---------- */}
         {status === "lobby" && (
           <div className="flex flex-1 flex-col items-center gap-6 pt-4 text-center text-white">
-            <div className="rounded-3xl bg-white px-8 py-5 shadow-2xl">
-              <p className="text-[18px] font-bold text-[#0f5132]">
-                Abra <span className="underline">{joinUrl.replace(/^https?:\/\//, "").replace(/\/jogar$/, "")}</span>, toque em <strong>Aluno(a)</strong> e digite o PIN
+            <div className="w-full max-w-3xl rounded-3xl bg-white px-4 py-4 shadow-2xl sm:w-auto sm:px-8 sm:py-5">
+              <p className="text-[15px] font-bold text-[#0f5132] sm:text-[18px]">
+                Abra <span className="break-all underline">{joinUrl.replace(/^https?:\/\//, "").replace(/\/jogar$/, "")}</span>, toque em <strong>Aluno(a)</strong> e digite o PIN
               </p>
-              <p className="mt-1 font-mono text-[72px] font-black leading-none tracking-[0.12em] text-[#0b3b29] sm:text-[110px]">{initial.pin}</p>
+              <p className="mt-1 font-mono text-[60px] font-black leading-none tracking-[0.12em] text-[#0b3b29] sm:text-[110px]">{initial.pin}</p>
             </div>
             <p className="text-[18px] font-bold text-white/80">
               {initial.team_size === 1 ? "Individual" : initial.team_size === 2 ? "Em duplas" : "Em trios"} · {questions.length} questões
@@ -338,15 +351,15 @@ export function GameHost({
         {/* ---------- QUESTÃO / RESULTADO DA QUESTÃO ---------- */}
         {(status === "question" || status === "reveal") && q && (
           <div className="flex flex-1 flex-col gap-4">
-            <div className="flex items-start gap-4">
-              <div className="min-w-0 flex-1 rounded-3xl bg-white p-5 text-[22px] font-bold leading-snug text-slate-900 shadow-xl sm:text-[28px]">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+              <div className="min-w-0 flex-1 rounded-3xl bg-white p-4 text-[18px] font-bold sm:p-5 leading-snug text-slate-900 shadow-xl sm:text-[28px]">
                 <p className="mb-1 text-[14px] font-extrabold uppercase tracking-wider text-[#1f9d55]">
                   Questão {index + 1} de {questions.length}
                 </p>
                 <MathPreview text={q.statement} />
                 {q.image_url && <img src={q.image_url} alt="" className="mx-auto mt-3 max-h-[26vh] rounded-xl" />}
               </div>
-              <div className="flex shrink-0 flex-col items-center gap-2">
+              <div className="order-first flex shrink-0 items-center justify-center gap-3 sm:order-none sm:flex-col sm:gap-2">
                 {status === "question" ? (
                   <TimerRing seconds={remaining} total={q.time_limit} size={120} />
                 ) : (
@@ -388,7 +401,7 @@ export function GameHost({
               <div className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-white/10 p-6 text-center text-white">
                 <p className="text-[22px] font-extrabold">Tipo B · resposta numérica</p>
                 {status === "reveal" && (
-                  <p className="text-[40px] font-black">
+                  <p className="text-[28px] font-black sm:text-[40px]">
                     Resposta: <span className="rounded-2xl bg-[#7cc520] px-4 text-[#0b3b29]">{correct.join(" ou ")}</span>
                   </p>
                 )}
@@ -653,14 +666,14 @@ function Ceremony({
   return (
     <div className="flex flex-1 flex-col items-center gap-6 pt-2 text-white">
       {step >= 3 && <Confetti />}
-      <h2 className="text-[40px] font-black drop-shadow">{step >= 3 ? "Temos um campeão!" : "Cerimônia de premiação"}</h2>
-      <div className="flex w-full max-w-4xl items-end justify-center gap-4">
+      <h2 className="text-center text-[28px] font-black drop-shadow sm:text-[40px]">{step >= 3 ? "Temos um campeão!" : "Cerimônia de premiação"}</h2>
+      <div className="flex w-full max-w-4xl items-end justify-center gap-2 sm:gap-4">
         {slots.map((s) => (
           <div key={s.place} className="flex w-1/3 max-w-64 flex-col items-center gap-2">
             {s.p && s.show ? (
               <div className="flex flex-col items-center gap-1" style={{ animation: "dqec-pop 0.6s ease-out" }}>
-                <span className="text-[56px] leading-none">{s.medal}</span>
-                <p className="text-center text-[24px] font-black">{s.p.name}</p>
+                <span className="text-[40px] leading-none sm:text-[56px]">{s.medal}</span>
+                <p className="w-full break-words text-center text-[16px] font-black sm:text-[24px]">{s.p.name}</p>
                 {s.p.members.length > 1 && <p className="text-center text-[14px] font-semibold text-white/80">{s.p.members.join(" · ")}</p>}
                 <p className="text-[18px] font-bold text-[#7cc520]">{s.p.score} pontos</p>
               </div>
