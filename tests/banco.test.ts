@@ -124,3 +124,27 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas1" }).every((q) => q.src === "pas1"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "enem" }).every((q) => !q.src));
 });
+
+test("texto-base compartilhado vai uma vez só para a prova", async () => {
+  const { planBankRows, BANK_QUESTIONS } = await import("@/lib/banco/enem");
+  const by = (id: string) => BANK_QUESTIONS.find((q) => q.id === id)!;
+  // PAS 2025, itens 29, 27 e 28 (mesmo texto) + uma do ENEM no meio, a partir da questão 5
+  const rows = planBankRows([by("pas1-2025-029"), by("enem-2025-101"), by("pas1-2025-027"), by("pas1-2025-028")], 5);
+  assert.equal(rows.length, 4);
+  assert.match(rows[0].statement, /^\(PAS 1 – 2025\)\nTexto para as questões 5 a 7\n[\s\S]*Nefertiti/);
+  assert.match(rows[1].statement, /^\(PAS 1 – 2025 · use o texto da questão 5\) /);
+  assert.doesNotMatch(rows[1].statement, /Nefertiti/);
+  assert.match(rows[2].statement, /use o texto da questão 5/);
+  assert.match(rows[3].statement, /^\(ENEM 2025\)/);
+  // item sozinho: texto inteiro, sem título
+  const one = planBankRows([by("pas1-2025-031")], 1);
+  assert.doesNotMatch(one[0].statement, /Texto para as questões/);
+  assert.ok(one[0].statement.length > by("pas1-2025-031").st.length + 100);
+  // a prova já tem o texto (envio anterior): os novos apontam para a questão que o traz
+  const again = planBankRows([by("pas1-2025-030")], 9, [{ position: 5, statement: rows[0].statement }]);
+  assert.match(again[0].statement, /use o texto da questão 5/);
+  // ENEM 2025, questões 6 a 10 (crônica): texto uma vez
+  const en = planBankRows([by("enem-2025-006"), by("enem-2025-007")], 1);
+  assert.match(en[0].statement, /Texto para as questões 1 a 2\nDe próprio punho/);
+  assert.doesNotMatch(en[1].statement, /De próprio punho/);
+});

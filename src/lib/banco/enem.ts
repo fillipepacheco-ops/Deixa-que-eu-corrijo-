@@ -9,6 +9,7 @@
 import data from "@/data/banco/enem.json";
 import pasData from "@/data/banco/pas1.json";
 import pasTexts from "@/data/banco/pas1_textos.json";
+import enemTexts from "@/data/banco/enem_textos.json";
 import tax from "@/data/banco/taxonomia.json";
 import { stripInline } from "@/lib/assessment/inline-images";
 import { OPTION_LABELS } from "@/lib/assessment/question-form";
@@ -55,14 +56,14 @@ export const ENEM_YEARS = [...new Set(ENEM_QUESTIONS.map((q) => q.y))].sort((a, 
 
 /** PAS/UnB 1.ª etapa (subprogramas 2016–2025): itens com o texto-base ligado a cada um. */
 export const PAS_QUESTIONS = (pasData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
-const PAS_TEXTS = pasTexts as unknown as Record<string, string>;
-/** Texto-base de um item do PAS (o mesmo para todos os itens ligados a ele). */
+const CTX_TEXTS = { ...(enemTexts as unknown as Record<string, string>), ...(pasTexts as unknown as Record<string, string>) };
+/** Texto-base de uma questão (o mesmo para todas as questões ligadas a ele). */
 export function contextText(q: BankQuestion): string {
-  return q.ctx ? (PAS_TEXTS[q.ctx] ?? "") : "";
+  return q.ctx ? (CTX_TEXTS[q.ctx] ?? "") : "";
 }
-/** Itens que compartilham o texto-base deste item (em ordem). */
+/** Questões que compartilham o texto-base desta (em ordem). */
 const ctxMembers = new Map<string, BankQuestion[]>();
-for (const q of PAS_QUESTIONS) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
+for (const q of [...ENEM_QUESTIONS, ...PAS_QUESTIONS]) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
 for (const l of ctxMembers.values()) l.sort((a, b) => a.n - b.n);
 export function contextItems(q: BankQuestion): BankQuestion[] {
   return q.ctx ? (ctxMembers.get(q.ctx) ?? [q]) : [q];
@@ -305,13 +306,20 @@ export const ENEM_DAY_COUNTS = {
 
 /**
  * Linha de assessment_questions: o enunciado começa com a origem e o ano, ex.: (ENEM 2025).
- * No PAS, o texto-base vem junto, antes do item, para cada item funcionar sozinho na prova.
+ * No PAS, o texto-base vai junto do item, a não ser que ele já esteja em outra questão da prova:
+ *  - ctxHeader: o texto vai inteiro, com o título "Texto para as questões 3 a 5";
+ *  - ctxRef: o texto já está na questão indicada e não se repete ("use o texto da questão 3").
  */
-export function bankQuestionRow(q: BankQuestion) {
-  const tag = `(${sourceLabel(q)})`;
+export function bankQuestionRow(q: BankQuestion, opt: { ctxHeader?: string; ctxRef?: number } = {}) {
   const ctx = contextText(q);
-  const body = ctx ? `${ctx}\n${q.st}` : q.st;
-  const statement = body.startsWith("[[img:") ? `${tag}\n${body}` : `${tag} ${body}`;
+  let tag = `(${sourceLabel(q)})`;
+  let body = q.st;
+  if (ctx && opt.ctxRef) {
+    tag = `(${sourceLabel(q)} · use o texto da questão ${opt.ctxRef})`;
+  } else if (ctx) {
+    body = `${opt.ctxHeader ? `${opt.ctxHeader}\n` : ""}${ctx}\n${q.st}`;
+  }
+  const statement = body.startsWith("[[img:") || (ctx && !opt.ctxRef) ? `${tag}\n${body}` : `${tag} ${body}`;
   const type = q.type ?? "multiple_choice";
   const options = type === "multiple_choice" ? OPTION_LABELS.map((label, i) => ({ label, text: q.op[i] ?? "" })).filter((o) => o.text.trim()) : [];
   return {
@@ -322,4 +330,57 @@ export function bankQuestionRow(q: BankQuestion) {
     weight: 1,
     annulled: q.nul,
   };
+}
+
+/** Início do texto-base usado para reconhecer, numa prova, a questão que já o traz. */
+function ctxFingerprint(ctx: string) {
+  return ctx.replace(/\s+/g, " ").trim().slice(0, 120);
+}
+
+/**
+ * Monta as linhas das questões escolhidas no banco, a partir da posição `start` da prova.
+ * Itens do mesmo texto-base ficam juntos e o texto aparece uma vez só: na primeira questão
+ * do grupo ("Texto para as questões 3 a 5"); as outras apontam para ela. Se a prova já tem
+ * uma questão com esse texto (de um envio anterior), os itens novos apontam para ela.
+ */
+export function planBankRows(picked: BankQuestion[], start: number, existing: { position: number; statement: string }[] = []) {
+  // agrupa mantendo a ordem: o grupo entra onde aparece o primeiro item dele
+  const groups: BankQuestion[][] = [];
+  const byCtx = new Map<string, BankQuestion[]>();
+  for (const q of picked) {
+    if (q.ctx && contextText(q)) {
+      const g = byCtx.get(q.ctx);
+      if (g) {
+        g.push(q);
+        continue;
+      }
+      const ng = [q];
+      byCtx.set(q.ctx, ng);
+      groups.push(ng);
+    } else groups.push([q]);
+  }
+  for (const g of groups) g.sort((a, b) => a.n - b.n);
+  const rows: ReturnType<typeof bankQuestionRow>[] = [];
+  let pos = start;
+  for (const g of groups) {
+    const ctx = contextText(g[0]);
+    if (!ctx) {
+      rows.push(bankQuestionRow(g[0]));
+      pos++;
+      continue;
+    }
+    const fp = ctxFingerprint(ctx);
+    const prev = existing.find((e) => e.statement.replace(/\s+/g, " ").includes(fp));
+    if (prev) {
+      for (const q of g) rows.push(bankQuestionRow(q, { ctxRef: prev.position }));
+      pos += g.length;
+      continue;
+    }
+    const first = pos;
+    const last = pos + g.length - 1;
+    const header = g.length > 1 ? `Texto para as questões ${first} a ${last}` : "";
+    g.forEach((q, i) => rows.push(i === 0 ? bankQuestionRow(q, { ctxHeader: header }) : bankQuestionRow(q, { ctxRef: first })));
+    pos += g.length;
+  }
+  return rows;
 }

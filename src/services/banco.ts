@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccess } from "./access";
 import { canUseApp } from "@/lib/billing/plans";
-import { BANK_QUESTIONS, bankQuestionRow } from "@/lib/banco/enem";
+import { BANK_QUESTIONS, planBankRows } from "@/lib/banco/enem";
 import type { FormState } from "./classes";
 
 /**
@@ -33,15 +33,10 @@ export async function addBankQuestions(_: FormState, formData: FormData): Promis
   const picked = ids.map((id) => byId.get(id)).filter((q): q is NonNullable<typeof q> => !!q);
   if (!picked.length) return { error: "Questões não encontradas no banco." };
 
-  const { data: last } = await supabase
-    .from("assessment_questions")
-    .select("position")
-    .eq("assessment_id", assessmentId)
-    .order("position", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  const start = (last?.position ?? 0) + 1;
-  const rows = picked.map((q, i) => ({ assessment_id: assessmentId, position: start + i, ...bankQuestionRow(q) }));
+  // questões que a prova já tem: posição final e textos-base já presentes (para não repetir)
+  const { data: existing } = await supabase.from("assessment_questions").select("position, statement").eq("assessment_id", assessmentId);
+  const start = Math.max(0, ...(existing ?? []).map((e) => e.position)) + 1;
+  const rows = planBankRows(picked, start, existing ?? []).map((r, i) => ({ assessment_id: assessmentId, position: start + i, ...r }));
   const { error } = await supabase.from("assessment_questions").insert(rows);
   if (error) return { error: `Não foi possível adicionar as questões. (${error.message})` };
 

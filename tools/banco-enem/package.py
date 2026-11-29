@@ -72,6 +72,7 @@ def blocks_text(blocks, year, base="out"):
 
 
 out = []
+textos = {}
 LC, CH = "Linguagens, Códigos e suas Tecnologias", "Ciências Humanas e suas Tecnologias"
 for y in range(2017, 2027):
     for q in json.load(open(f"out1/{y}.json")):
@@ -94,13 +95,17 @@ for y in range(2017, 2027):
             "area": area,
             "d": disc,
             "tags": tags,
-            "st": blocks_text(q["statement"], y, "out1"),
+            "st": blocks_text(q["statement"][q.get("shared_blocks", 0):], y, "out1"),
             "op": [opts.get(l, "") for l in "ABCDE"],
             "ans": None if ans == "X" else ans,
             "nul": ans == "X",
         }
         if suf:
             e["lang"] = suf
+        if q.get("shared_blocks"):
+            cid = f"enem-{y}-t{q['shared']}{suf}"
+            textos.setdefault(cid, blocks_text(q["statement"][: q["shared_blocks"]], y, "out1"))
+            e["ctx"] = cid
         out.append(e)
 for y in range(2017, 2027):
     for q in json.load(open(f"out/{y}.json")):
@@ -125,6 +130,7 @@ for y in range(2017, 2027):
         })
 
 json.dump(out, open(os.path.join(DATA, "enem.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(textos, open(os.path.join(DATA, "enem_textos.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 tax = [{"d": d, "topics": [{"t": t, "subs": list(subs)} for t, subs in tops.items()]} for d, tops in list(T1.items()) + list(T.items())]
 json.dump(tax, open(os.path.join(DATA, "taxonomia.json"), "w"), ensure_ascii=False, indent=1)
 size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(PUB) for f in fs)

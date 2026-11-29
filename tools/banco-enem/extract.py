@@ -1056,5 +1056,6 @@ for sq in shared:
         if lo_ <= q["number"] <= hi_ and (q.get("lang") == lg or q["number"] > 5):
             q["statement"] = blocks + q["statement"]
             q["shared"] = f"{lo_}-{hi_}"
+            q["shared_blocks"] = len(blocks)
 json.dump(out, open(os.path.join(OUT, f"{YEAR}.json"), "w"), ensure_ascii=False, indent=1)
 print(YEAR, len(out), "questões;", sum(1 for q in out if len(q["options"]) != 5), "sem 5 alternativas:", [q["key"] for q in out if len(q["options"]) != 5])

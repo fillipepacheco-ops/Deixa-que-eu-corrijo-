@@ -132,7 +132,8 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
               const ctx = contextText(q);
               const group = ctx ? contextItems(q) : [];
               const firstOnPage = ctx && shown.findIndex((x) => x.ctx === q.ctx) === qi;
-              const range = group.length > 1 ? `itens ${group[0].n} a ${group[group.length - 1].n}` : `item ${q.n}`;
+              const word = q.src === "pas1" ? ["item", "itens"] : ["questão", "questões"];
+              const range = group.length > 1 ? `${word[1]} ${group[0].n} a ${group[group.length - 1].n}` : `${word[0]} ${q.n}`;
               return (
               <article key={q.id} className="rounded-2xl border border-line bg-white has-checked:border-brand-500 has-checked:ring-2 has-checked:ring-brand-100">
                 <label className="flex cursor-pointer items-start gap-3 border-b border-line px-4 py-3">
@@ -160,7 +161,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
                       <MathPreview text={ctx} className="mt-2 space-y-1.5" />
                       {group.length > 1 && (
                         <div className="mt-2">
-                          <SelectContextButton ids={group.map((x) => x.id)} label={`Marcar os ${group.length} itens deste texto`} />
+                          <SelectContextButton ids={group.map((x) => x.id)} label={`Marcar ${q.src === "pas1" ? "os" : "as"} ${group.length} ${word[1]} deste texto`} />
                         </div>
                       )}
                     </details>
