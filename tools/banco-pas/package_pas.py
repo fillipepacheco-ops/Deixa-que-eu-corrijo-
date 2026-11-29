@@ -63,6 +63,8 @@ def clean(s, y):
         s = re.sub(r"’(?=[^()’]{0,40}\))", "(", s)
         s = re.sub(r"\(R\. ?(\d)", r"(ℓ. \1", s)
         s = s.replace("Q@RBTMGN", "")
+        # razão áurea (itens 49 e 50): a fração (1 + √5)/2 volta para dentro da frase
+        s = re.sub(r"do\nmaior deles pelo menor for igual a \. Presente em diversas\n(\[\[img:[^\]]+\]\])\n", r"do maior deles pelo menor for igual a \1. Presente em diversas ", s)
     s = re.sub(r"^Sucata Página: \d+\s*", "", s, flags=re.M)
     s = re.sub(r"\n{2,}", "\n", s).strip()
     for src in re.findall(r"\[\[img:([^|\]]+)\|", s):
@@ -98,11 +100,15 @@ for y in range(2015, 2026):
             gi = [i["n"] for i in items if i["g"] == gid]
             if gi:
                 texts[f"pas1-{y}-t{gid:02d}"] = ctx_text[gid]
+    if y == 2017 and not any(i["n"] == 50 for i in items):
+        # item 50 de 2017: o número dele não sai do PDF embaralhado; texto conferido na prova
+        k = next(k for k, i in enumerate(items) if i["n"] == 49)
+        items.insert(k + 1, {"n": 50, "lang": None, "g": items[k]["g"], "op": {},
+                             "st": "Se dois números estão em razão áurea e cada um deles for dividido por um mesmo número diferente de zero, os números resultantes também estarão em razão áurea."})
     nums = {i["n"] for i in items}
     for it in items:
         n = it["n"]
-        if y == 2017 and n == 49:
-            continue  # o item 50 desta prova se perdeu dentro do 49 na leitura do PDF
+
         a = gy.get(str(n))
         nop = len(it["op"])
         if nop >= 3:
