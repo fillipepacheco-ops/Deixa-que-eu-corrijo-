@@ -7,6 +7,8 @@
  * área › disciplina › tópico › subtópico (uma questão pode ter mais de uma).
  */
 import data from "@/data/banco/enem.json";
+import pasData from "@/data/banco/pas1.json";
+import pasTexts from "@/data/banco/pas1_textos.json";
 import tax from "@/data/banco/taxonomia.json";
 import { stripInline } from "@/lib/assessment/inline-images";
 import { OPTION_LABELS } from "@/lib/assessment/question-form";
@@ -31,6 +33,12 @@ export interface BankQuestion {
   nul: boolean;
   /** questões 1–5 do 1º dia: língua estrangeira escolhida (i = inglês, e = espanhol) */
   lang?: "i" | "e";
+  /** prova de origem: ausente = ENEM; "pas1" = PAS/UnB 1.ª etapa */
+  src?: "pas1";
+  /** tipo do item (ausente = múltipla escolha A–E). PAS: certo/errado (A), numérico (B), 4 opções (C), discursivo (D) */
+  type?: "multiple_choice" | "true_false" | "numeric" | "essay";
+  /** texto-base compartilhado (id em pas1_textos.json) */
+  ctx?: string;
 }
 
 export interface TaxDiscipline {
@@ -44,11 +52,36 @@ export const ENEM_QUESTIONS = (data as unknown as BankQuestion[])
   .sort((a, b) => b.y - a.y || a.n - b.n || (a.lang ? LANG_ORDER[a.lang] : 0) - (b.lang ? LANG_ORDER[b.lang] : 0));
 export const TAXONOMY = tax as unknown as TaxDiscipline[];
 export const ENEM_YEARS = [...new Set(ENEM_QUESTIONS.map((q) => q.y))].sort((a, b) => b - a);
+
+/** PAS/UnB 1.ª etapa (subprogramas 2016–2025): itens com o texto-base ligado a cada um. */
+export const PAS_QUESTIONS = (pasData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
+const PAS_TEXTS = pasTexts as unknown as Record<string, string>;
+/** Texto-base de um item do PAS (o mesmo para todos os itens ligados a ele). */
+export function contextText(q: BankQuestion): string {
+  return q.ctx ? (PAS_TEXTS[q.ctx] ?? "") : "";
+}
+/** Itens que compartilham o texto-base deste item (em ordem). */
+const ctxMembers = new Map<string, BankQuestion[]>();
+for (const q of PAS_QUESTIONS) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
+for (const l of ctxMembers.values()) l.sort((a, b) => a.n - b.n);
+export function contextItems(q: BankQuestion): BankQuestion[] {
+  return q.ctx ? (ctxMembers.get(q.ctx) ?? [q]) : [q];
+}
+
+/** Todo o banco: ENEM e PAS. */
+export const BANK_QUESTIONS = [...ENEM_QUESTIONS, ...PAS_QUESTIONS];
+export const BANK_SOURCES = [
+  { id: "enem", label: "ENEM" },
+  { id: "pas1", label: "PAS 1 (UnB)" },
+] as const;
+export const BANK_YEARS = [...new Set(BANK_QUESTIONS.map((q) => q.y))].sort((a, b) => b - a);
 const AREA_ORDER = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 const areaRank = (a: string) => AREA_ORDER.findIndex((p) => a.startsWith(p));
-export const ENEM_AREAS = [...new Set(ENEM_QUESTIONS.map((q) => q.area))].sort((a, b) => areaRank(a) - areaRank(b));
+export const ENEM_AREAS = [...new Set(BANK_QUESTIONS.map((q) => q.area))].sort((a, b) => areaRank(a) - areaRank(b));
 
 export interface BankFilter {
+  /** prova: "enem" ou "pas1" */
+  fonte?: string | null;
   ano?: number | null;
   area?: string | null;
   d?: string | null;
@@ -69,7 +102,7 @@ const searchIndex = new Map<string, string>();
 function searchable(q: BankQuestion) {
   let s = searchIndex.get(q.id);
   if (!s) {
-    s = fold(stripInline([q.st, ...q.op].join(" "), " ").replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2").replace(/[_^]\{([^}]*)\}/g, "$1"));
+    s = fold(stripInline([contextText(q), q.st, ...q.op].join(" "), " ").replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2").replace(/[_^]\{([^}]*)\}/g, "$1"));
     searchIndex.set(q.id, s);
   }
   return s;
@@ -83,7 +116,7 @@ function searchable(q: BankQuestion) {
 export function parseLocator(q: string | null | undefined): { ano: number | null; num: number | null; lang?: "i" | "e" } | null {
   const t = fold(q ?? "").replace(/[^a-z0-9]+/g, " ").trim();
   if (!t || !/\d/.test(t)) return null;
-  const toks = t.split(" ").filter((w) => !["enem", "questao", "questoes", "q", "n", "no", "num", "numero", "ano", "de", "do", "da"].includes(w));
+  const toks = t.split(" ").filter((w) => !["enem", "pas", "pas1", "item", "itens", "questao", "questoes", "q", "n", "no", "num", "numero", "ano", "de", "do", "da"].includes(w));
   let ano: number | null = null;
   let num: number | null = null;
   let lang: "i" | "e" | undefined;
@@ -115,7 +148,7 @@ const STOP = new Set(
     "que qual quais quem como onde quando se sua seu suas seus ao aos ate entre tem ter tinha mais menos muito muita " +
     "questao questoes enem prova provas exame ano anos dia fala falando falava trata tratando envolve envolvendo aborda abordando " +
     "tema assunto aquela aquele aquelas aqueles essa esse essas esses esta este isso aquilo tipo sobre mostra mostrando aparece " +
-    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar"
+    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar pas pas1 unb item itens"
   ).split(" "),
 );
 
@@ -178,7 +211,11 @@ export function parseQuery(q: string | null | undefined): { ano: number | null; 
 export function filterBank(list: BankQuestion[], f: BankFilter): BankQuestion[] {
   const loc = parseLocator(f.q);
   const nq = loc ? { ano: null, words: [] as string[] } : parseQuery(f.q);
+  // "pas 2025 31" / "enem 2025 101": a palavra da prova também vale como filtro
+  const qf = fold(f.q ?? "");
+  const fonte = f.fonte || (/\bpas\d?\b/.test(qf) ? "pas1" : /\benem\b/.test(qf) ? "enem" : null);
   const base = list.filter((q) => {
+    if (fonte && (q.src ?? "enem") !== fonte) return false;
     if (f.ano && q.y !== f.ano) return false;
     if (loc?.ano && q.y !== loc.ano) return false;
     if (nq.ano && q.y !== nq.ano) return false;
@@ -240,12 +277,24 @@ export function tagCounts(list: BankQuestion[]) {
 }
 
 export function sourceLabel(q: BankQuestion) {
-  return `ENEM ${q.y}`;
+  return q.src === "pas1" ? `PAS 1 – ${q.y}` : `ENEM ${q.y}`;
 }
 
-/** "Questão 1 (Inglês)", "Questão 46"… */
+const PAS_TYPE: Record<string, string> = { true_false: "tipo A", numeric: "tipo B", multiple_choice: "tipo C", essay: "tipo D" };
+
+/** "Questão 1 (Inglês)", "Questão 46", "Item 31 (tipo A)"… */
 export function numberLabel(q: BankQuestion) {
+  if (q.src === "pas1") return `Item ${q.n} (${PAS_TYPE[q.type ?? "multiple_choice"]})`;
   return `Questão ${q.n}${q.lang === "i" ? " (Inglês)" : q.lang === "e" ? " (Espanhol)" : ""}`;
+}
+
+/** Gabarito em texto, para a lista do banco. */
+export function answerLabel(q: BankQuestion) {
+  if (q.nul) return q.src === "pas1" ? "Item anulado pelo Cebraspe (no app, entra marcado como anulado)." : "Questão anulada pelo INEP (no app, a questão entra marcada como anulada).";
+  if (q.type === "essay") return "Item discursivo (tipo D): sem gabarito objetivo.";
+  if (!q.ans) return "Gabarito oficial não disponível para esta prova.";
+  if (q.type === "true_false") return `Resposta: ${q.ans === "C" ? "C (certo)" : "E (errado)"}`;
+  return `Resposta: ${q.ans}`;
 }
 
 /** Total de questões por dia de prova (para os chips da página). */
@@ -254,16 +303,22 @@ export const ENEM_DAY_COUNTS = {
   d2: ENEM_QUESTIONS.filter((q) => q.n > 90).length,
 };
 
-/** Linha de assessment_questions: o enunciado começa com a origem e o ano, ex.: (ENEM 2025). */
+/**
+ * Linha de assessment_questions: o enunciado começa com a origem e o ano, ex.: (ENEM 2025).
+ * No PAS, o texto-base vem junto, antes do item, para cada item funcionar sozinho na prova.
+ */
 export function bankQuestionRow(q: BankQuestion) {
   const tag = `(${sourceLabel(q)})`;
-  const statement = q.st.startsWith("[[img:") ? `${tag}\n${q.st}` : `${tag} ${q.st}`;
-  const options = OPTION_LABELS.map((label, i) => ({ label, text: q.op[i] ?? "" })).filter((o) => o.text.trim());
+  const ctx = contextText(q);
+  const body = ctx ? `${ctx}\n${q.st}` : q.st;
+  const statement = body.startsWith("[[img:") ? `${tag}\n${body}` : `${tag} ${body}`;
+  const type = q.type ?? "multiple_choice";
+  const options = type === "multiple_choice" ? OPTION_LABELS.map((label, i) => ({ label, text: q.op[i] ?? "" })).filter((o) => o.text.trim()) : [];
   return {
-    type: "multiple_choice" as const,
+    type,
     statement,
     options,
-    correct_answers: q.ans ? [q.ans] : [],
+    correct_answers: q.ans && type !== "essay" ? [q.ans] : [],
     weight: 1,
     annulled: q.nul,
   };

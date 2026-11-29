@@ -21,7 +21,7 @@ export function BankAddForm({
   const [state, action, pending] = useActionState(addBankQuestions, {});
   const [count, setCount] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
-  const recount = () => setCount(formRef.current?.querySelectorAll('input[name="ids"]:checked').length ?? 0);
+  const recount = () => setCount(formRef.current?.querySelectorAll('input[type="checkbox"][name="ids"]:checked, input[type="hidden"][name="ids"]').length ?? 0);
 
   return (
     <form

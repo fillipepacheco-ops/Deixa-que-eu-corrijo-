@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccess } from "./access";
 import { canUseApp } from "@/lib/billing/plans";
-import { ENEM_QUESTIONS, bankQuestionRow } from "@/lib/banco/enem";
+import { BANK_QUESTIONS, bankQuestionRow } from "@/lib/banco/enem";
 import type { FormState } from "./classes";
 
 /**
@@ -29,7 +29,7 @@ export async function addBankQuestions(_: FormState, formData: FormData): Promis
   const { data: assessment } = await supabase.from("assessments").select("id, title").eq("id", assessmentId).maybeSingle();
   if (!assessment) return { error: "Avaliação não encontrada." };
 
-  const byId = new Map(ENEM_QUESTIONS.map((q) => [q.id, q]));
+  const byId = new Map(BANK_QUESTIONS.map((q) => [q.id, q]));
   const picked = ids.map((id) => byId.get(id)).filter((q): q is NonNullable<typeof q> => !!q);
   if (!picked.length) return { error: "Questões não encontradas no banco." };
 

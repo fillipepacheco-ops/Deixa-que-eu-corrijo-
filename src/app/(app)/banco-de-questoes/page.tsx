@@ -6,7 +6,24 @@ import { PageHeader, EmptyState } from "@/components/ui/PageHeader";
 import { MathPreview } from "@/components/math/MathPreview";
 import { BankFilters, type BankFilterValues } from "@/components/banco/BankFilters";
 import { BankAddForm } from "@/components/banco/BankAddForm";
-import { ENEM_AREAS, ENEM_DAY_COUNTS, ENEM_QUESTIONS, ENEM_YEARS, TAXONOMY, filterBank, numberLabel, parseQuery, searchHint, sourceLabel, tagCounts } from "@/lib/banco/enem";
+import {
+  BANK_QUESTIONS,
+  BANK_YEARS,
+  ENEM_AREAS,
+  ENEM_DAY_COUNTS,
+  PAS_QUESTIONS,
+  TAXONOMY,
+  answerLabel,
+  contextItems,
+  contextText,
+  filterBank,
+  numberLabel,
+  parseQuery,
+  searchHint,
+  sourceLabel,
+  tagCounts,
+} from "@/lib/banco/enem";
+import { SelectContextButton } from "@/components/banco/SelectContextButton";
 
 export const metadata: Metadata = { title: "Banco de Questões" };
 
@@ -17,6 +34,7 @@ type SP = Partial<Record<keyof BankFilterValues | "pg", string>>;
 export default async function BancoPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const values: BankFilterValues = {
+    fonte: sp.fonte ?? "",
     ano: sp.ano ?? "",
     area: sp.area ?? "",
     d: sp.d ?? "",
@@ -28,7 +46,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
   };
 
   // recorte por ano/área: base dos números que aparecem nos filtros
-  const base = filterBank(ENEM_QUESTIONS, { ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao" });
+  const base = filterBank(BANK_QUESTIONS, { fonte: values.fonte || null, ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao" });
   const counts = tagCounts(base);
   const found = filterBank(base, { d: values.d || null, t: values.t || null, s: values.s || null, q: values.q || null });
   // "times de futebol de 2025": se a questão com todas as palavras é de outro ano, avisa e leva até ela
@@ -66,12 +84,13 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         title="Banco de Questões"
-        description="Questões das provas oficiais com texto, figuras e gabarito, prontas para entrar nas suas avaliações. Marque as que quiser e mande para a avaliação: o enunciado já sai com a origem e o ano."
+        description="Questões do ENEM e itens do PAS 1 (UnB) com texto, figuras e gabarito, prontos para entrar nas suas avaliações. No PAS, cada item vai com o seu texto-base. O enunciado já sai com a origem e o ano."
       />
 
       <div className="mb-5 flex flex-wrap gap-2 text-[13px] font-bold">
         <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">ENEM · Linguagens e Humanas ({ENEM_DAY_COUNTS.d1})</span>
         <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">ENEM · Natureza e Matemática ({ENEM_DAY_COUNTS.d2})</span>
+        <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">PAS 1 · UnB ({PAS_QUESTIONS.length} itens)</span>
         <span className="rounded-full border border-line px-3.5 py-1.5 text-muted" title="Em preparação">
           PAS (por etapa) — em breve
         </span>
@@ -81,7 +100,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
       </div>
 
       <div className="mb-5 rounded-2xl border border-line bg-white p-4">
-        <BankFilters values={values} years={ENEM_YEARS} areas={ENEM_AREAS} taxonomy={TAXONOMY} counts={counts} />
+        <BankFilters values={values} years={BANK_YEARS} areas={ENEM_AREAS} taxonomy={TAXONOMY} counts={counts} />
       </div>
 
       <p className="mb-3 text-[13px] font-semibold text-muted">
@@ -109,7 +128,12 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
       ) : (
         <BankAddForm assessments={options} defaultAssessment={values.avaliacao || undefined}>
           <div className="space-y-4">
-            {shown.map((q) => (
+            {shown.map((q, qi) => {
+              const ctx = contextText(q);
+              const group = ctx ? contextItems(q) : [];
+              const firstOnPage = ctx && shown.findIndex((x) => x.ctx === q.ctx) === qi;
+              const range = group.length > 1 ? `itens ${group[0].n} a ${group[group.length - 1].n}` : `item ${q.n}`;
+              return (
               <article key={q.id} className="rounded-2xl border border-line bg-white has-checked:border-brand-500 has-checked:ring-2 has-checked:ring-brand-100">
                 <label className="flex cursor-pointer items-start gap-3 border-b border-line px-4 py-3">
                   <input type="checkbox" name="ids" value={q.id} className="mt-0.5 h-5 w-5 shrink-0 accent-[#137a1a]" />
@@ -128,6 +152,19 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
                   </span>
                 </label>
                 <div className="px-4 py-3 text-[14px] leading-relaxed text-ink">
+                  {ctx && (
+                    <details open={!!firstOnPage} className="mb-3 rounded-xl border border-brand-100 bg-brand-50/60 px-3 py-2">
+                      <summary className="cursor-pointer text-[13px] font-bold text-brand-900">
+                        Texto-base ({range}){!firstOnPage && " — o mesmo do item anterior"}
+                      </summary>
+                      <MathPreview text={ctx} className="mt-2 space-y-1.5" />
+                      {group.length > 1 && (
+                        <div className="mt-2">
+                          <SelectContextButton ids={group.map((x) => x.id)} label={`Marcar os ${group.length} itens deste texto`} />
+                        </div>
+                      )}
+                    </details>
+                  )}
                   <MathPreview text={q.st} className="space-y-1.5" />
                   <div className="mt-3 space-y-1.5">
                     {q.op.map((o, i) =>
@@ -141,11 +178,13 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
                   </div>
                   <details className="mt-3 text-[13px]">
                     <summary className="cursor-pointer font-semibold text-brand-700">Ver gabarito</summary>
-                    <p className="mt-1 font-bold text-brand-900">{q.nul ? "Questão anulada pelo INEP (no app, a questão entra marcada como anulada)." : `Resposta: ${q.ans}`}</p>
+                    <p className="mt-1 font-bold text-brand-900">{answerLabel(q)}</p>
                   </details>
+                  {q.src === "pas1" && q.type === "true_false" && <p className="mt-2 text-[12px] text-muted">Item de certo ou errado: entra na avaliação como “Certo ou errado”.</p>}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           {pages > 1 && (

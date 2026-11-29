@@ -89,3 +89,38 @@ test("busca em linguagem natural", async () => {
   assert.ok(filterBank(ENEM_QUESTIONS, { q: "campeonatos de futebol" }).some((q) => q.id === "enem-2025-180"));
   assert.ok(filterBank(ENEM_QUESTIONS, { q: "teorema de pitagoras" }).length > 0);
 });
+
+test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
+  const { PAS_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel } = await import("@/lib/banco/enem");
+  assert.ok(PAS_QUESTIONS.length >= 890);
+  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length);
+  assert.equal(new Set(BANK_QUESTIONS.map((q) => q.id)).size, BANK_QUESTIONS.length);
+  for (const q of PAS_QUESTIONS) {
+    assert.ok(q.st.trim() || q.op.length, q.id);
+    if (q.type === "multiple_choice") assert.equal(q.op.filter((o) => o.trim()).length, 4, q.id);
+    if (q.type === "true_false" && q.ans) assert.ok(q.ans === "C" || q.ans === "E", q.id);
+    if (q.type === "numeric" && q.ans) assert.ok(/^\d{1,3}$/.test(q.ans), q.id);
+    for (const src of inlineImageSources({ statement: contextText(q) + q.st, options: q.op.map((text) => ({ text })) })) assert.ok(isAllowedInlineSrc(src), src);
+  }
+  // 2025, itens 27 a 30: o mesmo texto (busto de Nefertiti) ligado aos quatro
+  const it = PAS_QUESTIONS.find((q) => q.id === "pas1-2025-028")!;
+  assert.deepEqual(contextItems(it).map((q) => q.n), [27, 28, 29, 30]);
+  assert.match(contextText(it), /Nefertiti/);
+  const row = bankQuestionRow(it);
+  assert.equal(row.type, "true_false");
+  assert.ok(row.statement.startsWith("(PAS 1 – 2025)"));
+  assert.match(row.statement, /Nefertiti[\s\S]*alcalinoterroso/);
+  assert.deepEqual(row.correct_answers, ["C"]);
+  const b = PAS_QUESTIONS.find((q) => q.id === "pas1-2025-048")!;
+  assert.equal(b.type, "numeric");
+  assert.equal(bankQuestionRow(b).correct_answers[0], "625");
+  const c = PAS_QUESTIONS.find((q) => q.id === "pas1-2025-020")!;
+  assert.equal(c.type, "multiple_choice");
+  assert.equal(bankQuestionRow(c).options.length, 4);
+  assert.equal(answerLabel(PAS_QUESTIONS.find((q) => q.id === "pas1-2025-062")!), "Item discursivo (tipo D): sem gabarito objetivo.");
+  // busca: "pas 2025 31" e palavras do texto-base
+  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2025 31" }).map((q) => q.id), ["pas1-2025-031"]);
+  assert.ok(filterBank(BANK_QUESTIONS, { q: "Nefertiti", fonte: "pas1" }).some((q) => q.id === "pas1-2025-029"));
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas1" }).every((q) => q.src === "pas1"));
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "enem" }).every((q) => !q.src));
+});

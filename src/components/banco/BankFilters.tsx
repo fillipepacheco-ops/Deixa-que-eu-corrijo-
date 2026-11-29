@@ -6,6 +6,7 @@ import { Search, X } from "lucide-react";
 import type { TaxDiscipline } from "@/lib/banco/enem";
 
 export interface BankFilterValues {
+  fonte: string;
   ano: string;
   area: string;
   d: string;
@@ -64,19 +65,24 @@ export function BankFilters({
             className="field pl-9!"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Palavra ou nº e ano (ex.: 2025 101, 2024 3 inglês, barroco)"
+            placeholder="Palavra ou nº e ano (ex.: 2025 101, pas 2024 31, barroco)"
             enterKeyHint="search"
           />
         </div>
         <button className="rounded-xl bg-brand-900 px-4 text-[14px] font-bold text-white">Buscar</button>
       </form>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+        <select className="field" value={values.fonte} onChange={(e) => go({ fonte: e.target.value })} aria-label="Prova">
+          <option value="">ENEM e PAS</option>
+          <option value="enem">Só ENEM</option>
+          <option value="pas1">Só PAS 1 (UnB)</option>
+        </select>
         <select className="field" value={values.ano} onChange={(e) => go({ ano: e.target.value })} aria-label="Ano">
           <option value="">Todos os anos</option>
           {years.map((y) => (
             <option key={y} value={y}>
-              ENEM {y}
+              {y}
             </option>
           ))}
         </select>
@@ -127,12 +133,12 @@ export function BankFilters({
           />
           Esconder questões anuladas
         </label>
-        {(values.ano || values.area || values.d || values.q || values.anuladas) && (
+        {(values.fonte || values.ano || values.area || values.d || values.q || values.anuladas) && (
           <button
             type="button"
             onClick={() => {
               setQ("");
-              go({ ano: "", area: "", d: "", t: "", s: "", q: "", anuladas: "" });
+              go({ fonte: "", ano: "", area: "", d: "", t: "", s: "", q: "", anuladas: "" });
             }}
             className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline"
           >
