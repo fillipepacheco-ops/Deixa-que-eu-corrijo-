@@ -74,7 +74,7 @@ export function BankFilters({
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
         <select className="field" value={values.fonte} onChange={(e) => go({ fonte: e.target.value })} aria-label="Prova">
-          <option value="">ENEM e PAS</option>
+          <option value="todas">ENEM e PAS</option>
           <option value="enem">Só ENEM</option>
           <option value="pas1">Só PAS 1 (UnB)</option>
         </select>
@@ -133,12 +133,12 @@ export function BankFilters({
           />
           Esconder questões anuladas
         </label>
-        {(values.fonte || values.ano || values.area || values.d || values.q || values.anuladas) && (
+        {(values.ano || values.area || values.d || values.q || values.anuladas) && (
           <button
             type="button"
             onClick={() => {
               setQ("");
-              go({ fonte: "", ano: "", area: "", d: "", t: "", s: "", q: "", anuladas: "" });
+              go({ ano: "", area: "", d: "", t: "", s: "", q: "", anuladas: "" });
             }}
             className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline"
           >

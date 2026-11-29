@@ -24,6 +24,7 @@ import {
   tagCounts,
 } from "@/lib/banco/enem";
 import { SelectContextButton } from "@/components/banco/SelectContextButton";
+import { SourcePicker } from "@/components/banco/SourcePicker";
 
 export const metadata: Metadata = { title: "Banco de Questões" };
 
@@ -45,8 +46,37 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     avaliacao: sp.avaliacao ?? "",
   };
 
+  // sem prova escolhida (nem busca): primeiro a escolha entre ENEM, PAS 1, PAS 2 e PAS 3
+  if (!values.fonte && !values.q && !values.ano && !values.area && !values.d) {
+    const keep = values.avaliacao ? `&avaliacao=${encodeURIComponent(values.avaliacao)}` : "";
+    const enemYears = [...new Set(BANK_QUESTIONS.filter((q) => !q.src).map((q) => q.y))];
+    const pasYears = [...new Set(PAS_QUESTIONS.map((q) => q.y))];
+    const span = (ys: number[]) => `${Math.min(...ys)}–${Math.max(...ys)}`;
+    return (
+      <>
+        <PageHeader title="Banco de Questões" description="Escolha a prova. As questões vêm com texto, figuras e gabarito, prontas para entrar nas suas avaliações." />
+        <SourcePicker
+          tiles={[
+            { id: "enem", href: `/banco-de-questoes?fonte=enem${keep}`, title: "ENEM", sub: "", mark: "ENEM", tone: "enem", detail: `${ENEM_DAY_COUNTS.d1 + ENEM_DAY_COUNTS.d2} questões · ${span(enemYears)}` },
+            { id: "pas1", href: `/banco-de-questoes?fonte=pas1${keep}`, title: "PAS 1 · UnB", sub: "1", mark: "PAS", tone: "pas", detail: `${PAS_QUESTIONS.length} itens · ${span(pasYears)}` },
+            { id: "pas2", href: null, title: "PAS 2 · UnB", sub: "2", mark: "PAS", tone: "pas", detail: "2.ª etapa" },
+            { id: "pas3", href: null, title: "PAS 3 · UnB", sub: "3", mark: "PAS", tone: "pas", detail: "3.ª etapa" },
+          ]}
+        />
+        <p className="mt-6 text-center text-[13px] text-muted">
+          Ou{" "}
+          <Link href={`/banco-de-questoes?fonte=todas${keep}`} className="font-bold text-brand-700 underline">
+            veja tudo junto
+          </Link>
+          .
+        </p>
+      </>
+    );
+  }
+  const fonte = values.fonte === "todas" ? null : values.fonte || null;
+
   // recorte por ano/área: base dos números que aparecem nos filtros
-  const base = filterBank(BANK_QUESTIONS, { fonte: values.fonte || null, ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao" });
+  const base = filterBank(BANK_QUESTIONS, { fonte, ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao" });
   const counts = tagCounts(base);
   const found = filterBank(base, { d: values.d || null, t: values.t || null, s: values.s || null, q: values.q || null });
   // "times de futebol de 2025": se a questão com todas as palavras é de outro ano, avisa e leva até ela
@@ -84,18 +114,18 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         title="Banco de Questões"
-        description="Questões do ENEM e itens do PAS 1 (UnB) com texto, figuras e gabarito, prontos para entrar nas suas avaliações. No PAS, cada item vai com o seu texto-base. O enunciado já sai com a origem e o ano."
+        description="Questões com texto, figuras e gabarito, prontas para entrar nas suas avaliações. Questões do mesmo texto-base levam o texto uma vez só. O enunciado já sai com a origem e o ano."
       />
 
-      <div className="mb-5 flex flex-wrap gap-2 text-[13px] font-bold">
-        <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">ENEM · Linguagens e Humanas ({ENEM_DAY_COUNTS.d1})</span>
-        <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">ENEM · Natureza e Matemática ({ENEM_DAY_COUNTS.d2})</span>
-        <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">PAS 1 · UnB ({PAS_QUESTIONS.length} itens)</span>
-        <span className="rounded-full border border-line px-3.5 py-1.5 text-muted" title="Em preparação">
-          PAS (por etapa) — em breve
-        </span>
-        <span className="rounded-full border border-line px-3.5 py-1.5 text-muted" title="Em preparação">
-          Questões dos professores — em breve
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-[13px] font-bold">
+        <Link
+          href={`/banco-de-questoes${values.avaliacao ? `?avaliacao=${encodeURIComponent(values.avaliacao)}` : ""}`}
+          className="rounded-full border border-line bg-white px-3.5 py-1.5 text-brand-700 hover:bg-brand-50"
+        >
+          ← Escolher a prova
+        </Link>
+        <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">
+          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : "ENEM e PAS 1"}
         </span>
       </div>
 
