@@ -62,6 +62,21 @@ for p in pages:
                 c["text"] = "0" if m.group(1) == "11" else str(int(m.group(1)) - 1)
                 c["numglyph"] = True
 
+# fonte só de algarismos, um pouco menor que o texto (número do item em 2015): conta como texto normal
+_dg = collections.Counter()
+_tot = collections.Counter()
+for p in pages:
+    for c in p.chars:
+        if c["text"].strip():
+            _tot[(c["fontname"], round(c["size"], 1))] += 1
+            if c["text"].isdigit():
+                _dg[(c["fontname"], round(c["size"], 1))] += 1
+NUMFONT = {k for k, n in _dg.items() if n >= 40 and n >= _tot[k] * 0.9 and 7 <= k[1] < 9.6}
+for p in pages:
+    for c in p.chars:
+        if (c["fontname"], round(c["size"], 1)) in NUMFONT:
+            c["numglyph"] = True
+
 # ---------------------------------------------------------------- fontes de referência
 _fc = collections.Counter()
 _sz = collections.Counter()
@@ -589,6 +604,8 @@ def continues_item(d):
         last = next((x[1] for x in reversed(cur_item["op"][cur_opt]) if x[0] == "line"), cur_item["op"][cur_opt][-1][1])
         same = last["pi"] == d["pi"] and last["colL"] == d["colL"]
         full = last.get("x1", 0) >= last.get("colR", 0) - 15
+        if re.search(r"[.!?]$", last.get("text", "")) and not full:
+            return None  # a alternativa terminou (frase acabada antes da margem)
         if (same and d["top"] - last.get("bottom", d["top"]) < max(6, d["size"] * 0.9)) or (not same and full and not re.search(r"[.!?]$", last.get("text", ""))):
             return "opt"
         return None
@@ -669,12 +686,17 @@ for kind, d in elements:
             n <= 120 and (expect is None or expect <= n <= expect + 3) or (n == 1 and section) or (n == 11 and expect in (None, 1, 11))
         )
         if ok:
+            carry = []
             if pending:
-                flush_to_item()
+                if cur_item is not None and (cur_item["op"] or all(k == "fig" for k, _, _ in pending)):
+                    carry = pending  # figura entre um item e o próximo: vai com o próximo ("figura acima")
+                    pending = []
+                else:
+                    flush_to_item()
             if cur_group is None:
                 cur_group = new_group()
             body = re.sub(r"^(\d{1,3}|\(cid:\d+\))\s*", "", t)
-            cur_item = {"n": n, "lang": section, "g": cur_group["id"], "parts": [("line", dict(d, text=body), d["colR"])], "op": {}, "indent": None, "pi": d["pi"]}
+            cur_item = {"n": n, "lang": section, "g": cur_group["id"], "parts": carry + [("line", dict(d, text=body), d["colR"])], "op": {}, "indent": None, "pi": d["pi"]}
             cur_opt = None
             items.append(cur_item)
             cur_group["items"].append(n)
@@ -687,8 +709,13 @@ for kind, d in elements:
                 letter = t
         if letter and cur_item is not None:
             flush_to_item()
+            moved = []
+            tgt = item_target()
+            # figura da alternativa desenhada um pouco acima da letra: vem para esta alternativa
+            while tgt and tgt[-1][0] == "fig" and tgt[-1][1]["pi"] == d["pi"] and tgt[-1][1]["box"][3] >= d["top"] - 2 and tgt[-1][1]["box"][1] <= d["bottom"]:
+                moved.insert(0, tgt.pop())
             cur_opt = letter
-            cur_item["op"][letter] = [("line", dict(d, text=re.sub(r"^[A-E](\s+|$)", "", t)), d["colR"])]
+            cur_item["op"][letter] = [("line", dict(d, text=re.sub(r"^[A-E](\s+|$)", "", t)), d["colR"])] + moved
             tx = [c for c in d["chars"][1:] if c["text"].strip()]
             cur_item["opt_x"] = (tx[0]["x0"] - d["colL"]) if tx else 20
             continue
@@ -715,6 +742,10 @@ for kind, d in elements:
         if cur_item is not None:
             last = item_target()[-1][1]
             near = last["pi"] == d["pi"] and last["colL"] == d["colL"] and d["top"] - last.get("bottom", last.get("box", [0, 0, 0, 0])[3]) < 18
+            if cur_opt is not None:
+                ol = next((x[1] for x in reversed(cur_item["op"][cur_opt]) if x[0] == "line"), None)
+                beside = ol is not None and ol["pi"] == d["pi"] and d["box"][1] <= ol["bottom"] + 4 and (not ol["text"].strip() or d["box"][3] >= ol["top"])
+                near = near and (beside or (ol is not None and not ol["text"].strip()))
             if near and not pending and (d["x0"] - d["colL"] > 8 or d.get("formula")):
                 item_target().append(("fig", d, None))
             else:

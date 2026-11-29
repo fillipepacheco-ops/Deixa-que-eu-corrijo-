@@ -73,7 +73,7 @@ def clean(s, y):
 questions = []
 texts = {}
 stats = {}
-for y in range(2016, 2026):
+for y in range(2015, 2026):
     d = json.load(open(f"out/{y}.json"))
     G = {g["id"]: g for g in d["groups"]}
     items = [i for i in d["items"] if not i["lang"]]

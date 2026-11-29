@@ -1,6 +1,6 @@
 import json
 G = json.load(open("gabaritos.json"))
-for y in range(2016, 2026):
+for y in range(2015, 2026):
     d = json.load(open(f"out/{y}.json"))
     its = {i["n"]: i for i in d["items"] if not i["lang"]}
     g = G.get(str(y))

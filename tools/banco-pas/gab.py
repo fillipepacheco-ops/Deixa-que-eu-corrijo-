@@ -1,8 +1,8 @@
 """Gabaritos definitivos do PAS 1 -> gabaritos.json {ano: {"11": "C", ..., "48": "625", "62": "D*"}}
 Só a Parte II (itens de 11 em diante). X = anulado; TIPOD = discursivo."""
 import json, re, subprocess
-F = {2016: "853aff7d-2016_gab.pdf", 2017: "6950fc1d-Gab_Definitivo_PAS1313_001_01.PDF", 2018: "18f6c6d0-Gab_Definitivo_405_PAS1_001_01.PDF",
-     2019: "835e5a39-Gab_Definitivo_461_PAS_1_2019_Matriz.PDF", 2021: "f0bae409-Gab_Definitivo_637_PAS1_002_01.PDF",
+F = {2015: "524f0994-pas-1-gabarito-2015.pdf", 2016: "853aff7d-2016_gab.pdf", 2017: "6950fc1d-Gab_Definitivo_PAS1313_001_01.PDF", 2018: "18f6c6d0-Gab_Definitivo_405_PAS1_001_01.PDF",
+     2019: "835e5a39-Gab_Definitivo_461_PAS_1_2019_Matriz.PDF", 2020: "1cc3cb69-Gab_Definitivo_570_PAS1_002_01.PDF", 2021: "f0bae409-Gab_Definitivo_637_PAS1_002_01.PDF",
      2022: "21153029-Gab_Definitivo_760_PAS1_001_01.PDF", 2023: "0ca8fa26-Gab_Definitivo_882_PAS1_001_01.PDF",
      2024: "26651c70-Gab_Definitivo_985_PAS1_001_01.PDF", 2025: "9e8052de-2025_GAB.pdf"}
 out = {}
