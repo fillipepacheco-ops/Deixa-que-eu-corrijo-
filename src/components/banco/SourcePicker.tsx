@@ -12,7 +12,7 @@ export interface SourceTile {
 
 /**
  * Escolha da prova antes do banco: um cartão para cada (ENEM, PAS 1, PAS 2, PAS 3).
- * Marcas próprias do app (sigla e cor); não são os logotipos oficiais.
+ * Logos do ENEM e do PAS (enviadas pelo gestor); o PAS leva a etapa num selo.
  */
 export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
   return (
@@ -20,14 +20,17 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
       {tiles.map((t) => {
         const badge = (
           <div
-            className={`grid aspect-square w-full place-items-center rounded-[22px] shadow-sm ${
+            className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-[22px] border border-line p-2 shadow-sm ${t.tone === "pas" ? "bg-gradient-to-br from-[#e8e7e3] to-[#f7f7f7]" : "bg-white"} ${
               t.href ? "" : "opacity-45 grayscale"
-            } ${t.tone === "enem" ? "bg-gradient-to-br from-[#1d4ed8] to-[#0b2f7a]" : "bg-gradient-to-br from-[#1a8f3c] to-[#0b3b29]"}`}
+            }`}
           >
-            <div className="text-center leading-none text-white">
-              <div className={`font-black tracking-tight ${t.tone === "enem" ? "text-[34px] sm:text-[44px]" : "text-[30px] sm:text-[38px]"}`}>{t.mark}</div>
-              {t.tone === "pas" && <div className="mt-1 text-[44px] font-black sm:text-[56px]">{t.sub}</div>}
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.tone === "enem" ? "/banco/logos/enem.png" : "/banco/logos/pas.jpg"} alt={t.title} className="h-full w-full object-contain" />
+            {t.tone === "pas" && (
+              <span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-[#1a5aa6] text-[20px] font-black text-white shadow sm:h-11 sm:w-11 sm:text-[24px]">
+                {t.sub}
+              </span>
+            )}
           </div>
         );
         const body = (
