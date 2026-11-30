@@ -27,7 +27,9 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={t.tone === "enem" ? "/banco/logos/enem.png" : "/banco/logos/pas.jpg"} alt={t.title} className="h-full w-full object-contain" />
             {t.tone === "pas" && (
-              <span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-[#1a5aa6] text-[20px] font-black text-white shadow sm:h-11 sm:w-11 sm:text-[24px]">
+              <span className={`absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full text-[20px] font-black shadow sm:h-11 sm:w-11 sm:text-[24px] ${
+                  t.id === "pas2" ? "bg-[#f5c400] text-[#3a2e00]" : "bg-[#1a5aa6] text-white"
+                }`}>
                 {t.sub}
               </span>
             )}
