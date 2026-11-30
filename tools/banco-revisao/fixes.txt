@@ -1,0 +1,97 @@
+enem-2017-145: Juros e matemática financeira | Logaritmo
+enem-2017-164: Frações e números decimais
+enem-2018-134: Metabolismo energético (respiração e fermentação)
+enem-2018-164: Tabelas e gráficos estatísticos
+enem-2018-165: Juros e matemática financeira | Função exponencial
+enem-2018-178: Plano cartesiano e pontos | Inequações e desigualdades
+enem-2019-138: Leitura e interpretação de gráficos | Média aritmética e ponderada
+enem-2019-157: Porcentagem
+enem-2019-164: Probabilidade condicional e eventos
+enem-2018-140: Mediana e moda | Probabilidade simples
+enem-2018-173: Probabilidade simples | Tabelas e gráficos estatísticos
+enem-2020-148: Razão e proporção | Circunferência e círculo
+enem-2020-179: Teorema de Pitágoras | Cones
+enem-2021-092: Eletroquímica (pilhas e eletrólise) | Corrente, resistência e leis de Ohm
+enem-2021-123: Leis de Mendel e heredograma
+enem-2021-147: Cones | Volume e capacidade
+enem-2021-151: Velocidade, densidade e taxas | Frações e números decimais
+enem-2021-173: Desvio padrão e variância | Média aritmética e ponderada
+enem-2022-180: Função afim (1º grau) | Leitura e interpretação de gráficos
+enem-2020-160: Média aritmética e ponderada | Probabilidade simples
+enem-2023-148: Operações e problemas com números naturais | PA: termo geral
+enem-2023-154: Média aritmética e ponderada | Tabelas e gráficos estatísticos | Porcentagem
+enem-2023-178: Áreas de figuras planas
+enem-2024-140: Probabilidade condicional e eventos | Razão e proporção
+enem-2024-143: Porcentagem | PG: termo geral
+enem-2025-165: Porcentagem | Equações do 1º grau e problemas
+enem-2025-166: Volume e capacidade | Grandezas e unidades de medida
+enem-2025-178: Sistemas de equações | Expressões algébricas e fórmulas
+enem-2025-157: Mediana e moda | Tabelas e gráficos estatísticos
+enem-2026-148: Probabilidade simples | Áreas de figuras planas | Circunferência e círculo
+enem-2026-153: Média aritmética e ponderada | Mediana e moda | Equações do 1º grau e problemas
+enem-2026-155: Função exponencial | Porcentagem
+enem-2026-170: Desvio padrão e variância | Média aritmética e ponderada
+enem-2026-174: Logaritmo | Média aritmética e ponderada | Leitura e interpretação de gráficos
+pas1-2015-047: Escala
+pas1-2015-068: Fotossíntese | Termoquímica
+pas1-2015-072: Circunferência e círculo
+pas1-2015-073: Ângulos, retas e polígonos
+pas1-2015-074: Botânica (plantas: estrutura e fisiologia)
+pas1-2015-079: Bioquímica e química dos alimentos
+pas1-2015-089: Áreas de figuras planas | PA: termo geral
+pas1-2015-096: Volume e capacidade | Grandezas e unidades de medida
+pas1-2016-085: Função quadrática (2º grau)
+pas1-2016-086: PA: termo geral
+pas1-2016-094: Função afim (1º grau) | Porcentagem
+pas1-2017-076: Termoquímica | Fotossíntese
+pas1-2017-090: PG: termo geral | Porcentagem
+pas1-2018-044: Função afim (1º grau)
+pas1-2019-100: Inequações e desigualdades | Função quadrática (2º grau)
+pas1-2021-055: Operações e problemas com números naturais | Média aritmética e ponderada
+pas1-2021-098: PA: termo geral | PG: termo geral | Música
+pas1-2023-043: Razão e proporção | Áreas de figuras planas
+pas1-2023-089: PG: termo geral | PA: termo geral
+pas1-2025-087: PG: termo geral | Porcentagem
+pas2-2016-031: Função exponencial | Logaritmo
+pas2-2016-059: Frações e números decimais
+pas2-2017-088: Cones | Esferas | Triângulos e semelhança
+pas2-2019-086: Equações do 1º grau e problemas | Frações e números decimais
+pas2-2019-087: Funções trigonométricas
+pas2-2023-012: Equações do 1º grau e problemas
+pas2-2023-018: PA: soma dos termos | PA: termo geral
+pas2-2024-098: Circunferência e círculo | Trigonometria no triângulo retângulo
+pas2-2024-103: Combinação
+pas2-2025-072: Cilindros | Volume e capacidade
+pas2-2017-110: Perímetro | Trigonometria no triângulo retângulo
+pas2-2018-050: Volume e capacidade | Equações do 1º grau e problemas
+pas2-2019-110: Função exponencial | Leitura e interpretação de gráficos
+pas2-2022-090: Esferas | Volume e capacidade
+pas2-2022-095: Porcentagem | PG: termo geral
+pas2-2022-102: Equação da reta | Sistemas de equações
+pas2-2022-104: Equação da circunferência
+pas2-2023-019: Esferas | Porcentagem
+pas2-2024-057: Volume e capacidade | Prismas e cubos
+pas2-2024-060: Volume e capacidade | Cilindros | Grandezas e unidades de medida
+pas2-2025-076: Cilindros | Volume e capacidade | Porcentagem
+pas1-2015-094: Operações e problemas com números naturais | Média aritmética e ponderada
+pas1-2015-098: PG: termo geral
+pas1-2017-050: Razão e proporção
+pas1-2018-100: Leitura e interpretação de gráficos
+pas1-2019-099: Múltiplos, divisores, MMC e MDC
+pas1-2020-095: Volume e capacidade | Função afim (1º grau)
+pas1-2020-096: Volume e capacidade | Função afim (1º grau)
+pas1-2020-097: Volume e capacidade | Função afim (1º grau)
+pas1-2021-066: Perímetro | Velocidade, densidade e taxas
+pas1-2023-019: Função afim (1º grau) | Porcentagem
+pas1-2023-068: Esferas | Circunferência e círculo
+pas1-2024-050: PA: termo geral | PG: termo geral
+enem-2018-080: Conflitos, fronteiras e territórios | Relevo, solos e geologia
+enem-2019-022: Charge, tirinha e cartum
+enem-2019-052: Cidadania, direitos e movimentos sociais | Totalitarismos e Segunda Guerra
+pas1-2015-014: Maquiavel e o poder | Ética e moral
+pas1-2015-029: Sintaxe, concordância e regência | Sócrates e Platão
+pas1-2015-031: Pintura, escultura e gravura
+pas1-2015-093: Escala | Mapas, escalas e projeções
+pas1-2017-088: República Velha (Primeira República) | Iluminismo e revoluções (Inglesa, Francesa, Industrial)
+pas1-2018-016: Poesia: eu lírico, versificação e recursos
+pas1-2020-076: Pintura, escultura e gravura | Renascimento, Reformas e Absolutismo
