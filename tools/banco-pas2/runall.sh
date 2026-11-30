@@ -1,0 +1,2 @@
+declare -A F=([2016]=c3e69d77-2016.pdf [2017]=cb97785c-2017.pdf [2018]=05f6f920-2018.pdf [2019]=1dbc0e6e-2019.pdf [2020]=6d1a868e-2020.pdf [2021]=0370814e-2021.pdf [2022]=e4692c27-2022.pdf [2023]=eedd6e59-2023.pdf [2024]=1e608e86-2024.pdf [2025]=073669d9-2025.pdf)
+for y in ${YEARS:-2016 2017 2018 2019 2020 2021 2022 2023 2024 2025}; do echo "$y ${F[$y]}"; done | xargs -P 4 -n 2 sh -c 'rm -rf out/img/$0; python3 pas_extract.py $0 /mnt/user-data/uploads/$1 out 2>&1 | grep -v -i "deprecat\|getdata" | tail -2'

@@ -9,6 +9,8 @@
 import data from "@/data/banco/enem.json";
 import pasData from "@/data/banco/pas1.json";
 import pasTexts from "@/data/banco/pas1_textos.json";
+import pas2Data from "@/data/banco/pas2.json";
+import pas2Texts from "@/data/banco/pas2_textos.json";
 import enemTexts from "@/data/banco/enem_textos.json";
 import tax from "@/data/banco/taxonomia.json";
 import { stripInline } from "@/lib/assessment/inline-images";
@@ -34,11 +36,11 @@ export interface BankQuestion {
   nul: boolean;
   /** questões 1–5 do 1º dia: língua estrangeira escolhida (i = inglês, e = espanhol) */
   lang?: "i" | "e";
-  /** prova de origem: ausente = ENEM; "pas1" = PAS/UnB 1.ª etapa */
-  src?: "pas1";
+  /** prova de origem: ausente = ENEM; "pas1"/"pas2" = PAS/UnB 1.ª/2.ª etapa */
+  src?: "pas1" | "pas2";
   /** tipo do item (ausente = múltipla escolha A–E). PAS: certo/errado (A), numérico (B), 4 opções (C), discursivo (D) */
   type?: "multiple_choice" | "true_false" | "numeric" | "essay";
-  /** texto-base compartilhado (id em pas1_textos.json) */
+  /** texto-base compartilhado (id em enem_textos/pas1_textos/pas2_textos.json) */
   ctx?: string;
 }
 
@@ -56,24 +58,33 @@ export const ENEM_YEARS = [...new Set(ENEM_QUESTIONS.map((q) => q.y))].sort((a, 
 
 /** PAS/UnB 1.ª etapa (subprogramas 2016–2025): itens com o texto-base ligado a cada um. */
 export const PAS_QUESTIONS = (pasData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
-const CTX_TEXTS = { ...(enemTexts as unknown as Record<string, string>), ...(pasTexts as unknown as Record<string, string>) };
+/** PAS/UnB 2.ª etapa (provas de 2016–2025). */
+export const PAS2_QUESTIONS = (pas2Data as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
+/** Item do PAS (qualquer etapa)? */
+export const isPas = (q: BankQuestion) => !!q.src && q.src.startsWith("pas");
+const CTX_TEXTS = {
+  ...(enemTexts as unknown as Record<string, string>),
+  ...(pasTexts as unknown as Record<string, string>),
+  ...(pas2Texts as unknown as Record<string, string>),
+};
 /** Texto-base de uma questão (o mesmo para todas as questões ligadas a ele). */
 export function contextText(q: BankQuestion): string {
   return q.ctx ? (CTX_TEXTS[q.ctx] ?? "") : "";
 }
 /** Questões que compartilham o texto-base desta (em ordem). */
 const ctxMembers = new Map<string, BankQuestion[]>();
-for (const q of [...ENEM_QUESTIONS, ...PAS_QUESTIONS]) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
+for (const q of [...ENEM_QUESTIONS, ...PAS_QUESTIONS, ...PAS2_QUESTIONS]) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
 for (const l of ctxMembers.values()) l.sort((a, b) => a.n - b.n);
 export function contextItems(q: BankQuestion): BankQuestion[] {
   return q.ctx ? (ctxMembers.get(q.ctx) ?? [q]) : [q];
 }
 
 /** Todo o banco: ENEM e PAS. */
-export const BANK_QUESTIONS = [...ENEM_QUESTIONS, ...PAS_QUESTIONS];
+export const BANK_QUESTIONS = [...ENEM_QUESTIONS, ...PAS_QUESTIONS, ...PAS2_QUESTIONS];
 export const BANK_SOURCES = [
   { id: "enem", label: "ENEM" },
   { id: "pas1", label: "PAS 1 (UnB)" },
+  { id: "pas2", label: "PAS 2 (UnB)" },
 ] as const;
 export const BANK_YEARS = [...new Set(BANK_QUESTIONS.map((q) => q.y))].sort((a, b) => b - a);
 const AREA_ORDER = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
@@ -115,9 +126,9 @@ function searchable(q: BankQuestion) {
  * Só vale quando a busca tem apenas números e essas palavras.
  */
 export function parseLocator(q: string | null | undefined): { ano: number | null; num: number | null; lang?: "i" | "e" } | null {
-  const t = fold(q ?? "").replace(/[^a-z0-9]+/g, " ").trim();
+  const t = fold(q ?? "").replace(/[^a-z0-9]+/g, " ").replace(/\bpas ?[123]\b/g, "pas").trim();
   if (!t || !/\d/.test(t)) return null;
-  const toks = t.split(" ").filter((w) => !["enem", "pas", "pas1", "item", "itens", "questao", "questoes", "q", "n", "no", "num", "numero", "ano", "de", "do", "da"].includes(w));
+  const toks = t.split(" ").filter((w) => !["enem", "pas", "pas1", "pas2", "pas3", "item", "itens", "questao", "questoes", "q", "n", "no", "num", "numero", "ano", "de", "do", "da"].includes(w));
   let ano: number | null = null;
   let num: number | null = null;
   let lang: "i" | "e" | undefined;
@@ -149,7 +160,7 @@ const STOP = new Set(
     "que qual quais quem como onde quando se sua seu suas seus ao aos ate entre tem ter tinha mais menos muito muita " +
     "questao questoes enem prova provas exame ano anos dia fala falando falava trata tratando envolve envolvendo aborda abordando " +
     "tema assunto aquela aquele aquelas aqueles essa esse essas esses esta este isso aquilo tipo sobre mostra mostrando aparece " +
-    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar pas pas1 unb item itens"
+    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar pas pas1 pas2 pas3 unb item itens"
   ).split(" "),
 );
 
@@ -214,9 +225,9 @@ export function filterBank(list: BankQuestion[], f: BankFilter): BankQuestion[] 
   const nq = loc ? { ano: null, words: [] as string[] } : parseQuery(f.q);
   // "pas 2025 31" / "enem 2025 101": a palavra da prova também vale como filtro
   const qf = fold(f.q ?? "");
-  const fonte = f.fonte || (/\bpas\d?\b/.test(qf) ? "pas1" : /\benem\b/.test(qf) ? "enem" : null);
+  const fonte = f.fonte || (/\bpas ?2\b/.test(qf) ? "pas2" : /\bpas ?1\b/.test(qf) ? "pas1" : /\bpas\b/.test(qf) ? "pas" : /\benem\b/.test(qf) ? "enem" : null);
   const base = list.filter((q) => {
-    if (fonte && (q.src ?? "enem") !== fonte) return false;
+    if (fonte === "pas" ? !isPas(q) : fonte && (q.src ?? "enem") !== fonte) return false;
     if (f.ano && q.y !== f.ano) return false;
     if (loc?.ano && q.y !== loc.ano) return false;
     if (nq.ano && q.y !== nq.ano) return false;
@@ -278,20 +289,20 @@ export function tagCounts(list: BankQuestion[]) {
 }
 
 export function sourceLabel(q: BankQuestion) {
-  return q.src === "pas1" ? `PAS 1 – ${q.y}` : `ENEM ${q.y}`;
+  return q.src === "pas2" ? `PAS 2 – ${q.y}` : q.src === "pas1" ? `PAS 1 – ${q.y}` : `ENEM ${q.y}`;
 }
 
 const PAS_TYPE: Record<string, string> = { true_false: "tipo A", numeric: "tipo B", multiple_choice: "tipo C", essay: "tipo D" };
 
 /** "Questão 1 (Inglês)", "Questão 46", "Item 31 (tipo A)"… */
 export function numberLabel(q: BankQuestion) {
-  if (q.src === "pas1") return `Item ${q.n} (${PAS_TYPE[q.type ?? "multiple_choice"]})`;
+  if (isPas(q)) return `Item ${q.n} (${PAS_TYPE[q.type ?? "multiple_choice"]})`;
   return `Questão ${q.n}${q.lang === "i" ? " (Inglês)" : q.lang === "e" ? " (Espanhol)" : ""}`;
 }
 
 /** Gabarito em texto, para a lista do banco. */
 export function answerLabel(q: BankQuestion) {
-  if (q.nul) return q.src === "pas1" ? "Item anulado pelo Cebraspe (no app, entra marcado como anulado)." : "Questão anulada pelo INEP (no app, a questão entra marcada como anulada).";
+  if (q.nul) return isPas(q) ? "Item anulado pelo Cebraspe (no app, entra marcado como anulado)." : "Questão anulada pelo INEP (no app, a questão entra marcada como anulada).";
   if (q.type === "essay") return "Item discursivo (tipo D): sem gabarito objetivo.";
   if (!q.ans) return "Gabarito oficial não disponível para esta prova.";
   if (q.type === "true_false") return `Resposta: ${q.ans === "C" ? "C (certo)" : "E (errado)"}`;

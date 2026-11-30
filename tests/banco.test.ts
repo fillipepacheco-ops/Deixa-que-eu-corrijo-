@@ -93,7 +93,8 @@ test("busca em linguagem natural", async () => {
 test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   const { PAS_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel } = await import("@/lib/banco/enem");
   assert.ok(PAS_QUESTIONS.length >= 890);
-  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length);
+  const { PAS2_QUESTIONS } = await import("@/lib/banco/enem");
+  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length);
   assert.equal(new Set(BANK_QUESTIONS.map((q) => q.id)).size, BANK_QUESTIONS.length);
   for (const q of PAS_QUESTIONS) {
     assert.ok(q.st.trim() || q.op.length, q.id);
@@ -119,10 +120,41 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   assert.equal(bankQuestionRow(c).options.length, 4);
   assert.equal(answerLabel(PAS_QUESTIONS.find((q) => q.id === "pas1-2025-062")!), "Item discursivo (tipo D): sem gabarito objetivo.");
   // busca: "pas 2025 31" e palavras do texto-base
-  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2025 31" }).map((q) => q.id), ["pas1-2025-031"]);
+  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 1 2025 31" }).map((q) => q.id), ["pas1-2025-031"]);
+  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2025 31" }).map((q) => q.id).sort(), ["pas1-2025-031", "pas2-2025-031"]);
   assert.ok(filterBank(BANK_QUESTIONS, { q: "Nefertiti", fonte: "pas1" }).some((q) => q.id === "pas1-2025-029"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas1" }).every((q) => q.src === "pas1"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "enem" }).every((q) => !q.src));
+});
+
+test("PAS 2: itens com texto-base, tipos, gabarito e figuras", async () => {
+  const { PAS2_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel, sourceLabel } = await import("@/lib/banco/enem");
+  assert.equal(PAS2_QUESTIONS.length, 1000);
+  assert.deepEqual([...new Set(PAS2_QUESTIONS.map((q) => q.y))].sort(), [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]);
+  for (const q of PAS2_QUESTIONS) {
+    assert.equal(q.src, "pas2");
+    assert.ok(q.st.trim() || q.op.length, q.id);
+    assert.ok(q.tags.length, q.id);
+    assert.doesNotMatch(q.st + q.op.join(" ") + contextText(q), /\(cid:|[\uf000-\uf8ff]/, q.id);
+    if (q.type === "multiple_choice") assert.equal(q.op.filter((o) => o.trim()).length, 4, q.id);
+    if (q.type === "true_false" && !q.nul) assert.ok(q.ans === "C" || q.ans === "E", q.id);
+    if (q.type === "numeric" && !q.nul) assert.ok(/^\d{1,3}$/.test(q.ans ?? ""), q.id);
+    for (const src of inlineImageSources({ statement: contextText(q) + q.st, options: q.op.map((text) => ({ text })) })) {
+      assert.ok(isAllowedInlineSrc(src), src);
+      assert.ok(src.startsWith("/banco/pas2/"), src);
+    }
+  }
+  const it = PAS2_QUESTIONS.find((q) => q.id === "pas2-2025-028")!;
+  assert.deepEqual(contextItems(it).map((q) => q.n), [23, 24, 25, 26, 27, 28]);
+  assert.match(contextText(it), /A canção do africano/);
+  assert.equal(sourceLabel(it), "PAS 2 – 2025");
+  assert.ok(bankQuestionRow(it).statement.startsWith("(PAS 2 – 2025)"));
+  assert.equal(answerLabel(PAS2_QUESTIONS.find((q) => q.id === "pas2-2025-077")!), "Item discursivo (tipo D): sem gabarito objetivo.");
+  assert.equal(PAS2_QUESTIONS.find((q) => q.id === "pas2-2025-096")!.ans, "B");
+  // busca
+  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2 2025 96" }).map((q) => q.id), ["pas2-2025-096"]);
+  assert.ok(filterBank(BANK_QUESTIONS, { q: "Baudelaire", fonte: "pas2" }).some((q) => q.id === "pas2-2025-096"));
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas2" }).every((q) => q.src === "pas2"));
 });
 
 test("texto-base compartilhado vai uma vez só para a prova", async () => {

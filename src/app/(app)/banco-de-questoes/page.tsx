@@ -12,10 +12,12 @@ import {
   ENEM_AREAS,
   ENEM_DAY_COUNTS,
   PAS_QUESTIONS,
+  PAS2_QUESTIONS,
   TAXONOMY,
   answerLabel,
   contextItems,
   contextText,
+  isPas,
   filterBank,
   numberLabel,
   parseQuery,
@@ -51,6 +53,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     const keep = values.avaliacao ? `&avaliacao=${encodeURIComponent(values.avaliacao)}` : "";
     const enemYears = [...new Set(BANK_QUESTIONS.filter((q) => !q.src).map((q) => q.y))];
     const pasYears = [...new Set(PAS_QUESTIONS.map((q) => q.y))];
+    const pas2Years = [...new Set(PAS2_QUESTIONS.map((q) => q.y))];
     const span = (ys: number[]) => `${Math.min(...ys)}–${Math.max(...ys)}`;
     return (
       <>
@@ -59,7 +62,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
           tiles={[
             { id: "enem", href: `/banco-de-questoes?fonte=enem${keep}`, title: "ENEM", sub: "", mark: "ENEM", tone: "enem", detail: `${ENEM_DAY_COUNTS.d1 + ENEM_DAY_COUNTS.d2} questões · ${span(enemYears)}` },
             { id: "pas1", href: `/banco-de-questoes?fonte=pas1${keep}`, title: "PAS 1 · UnB", sub: "1", mark: "PAS", tone: "pas", detail: `${PAS_QUESTIONS.length} itens · ${span(pasYears)}` },
-            { id: "pas2", href: null, title: "PAS 2 · UnB", sub: "2", mark: "PAS", tone: "pas", detail: "2.ª etapa" },
+            { id: "pas2", href: `/banco-de-questoes?fonte=pas2${keep}`, title: "PAS 2 · UnB", sub: "2", mark: "PAS", tone: "pas", detail: `${PAS2_QUESTIONS.length} itens · ${span(pas2Years)}` },
             { id: "pas3", href: null, title: "PAS 3 · UnB", sub: "3", mark: "PAS", tone: "pas", detail: "3.ª etapa" },
           ]}
         />
@@ -125,7 +128,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
           ← Escolher a prova
         </Link>
         <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">
-          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : "ENEM e PAS 1"}
+          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : values.fonte === "pas2" ? "PAS 2 · UnB" : "ENEM e PAS"}
         </span>
       </div>
 
@@ -162,7 +165,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
               const ctx = contextText(q);
               const group = ctx ? contextItems(q) : [];
               const firstOnPage = ctx && shown.findIndex((x) => x.ctx === q.ctx) === qi;
-              const word = q.src === "pas1" ? ["item", "itens"] : ["questão", "questões"];
+              const word = isPas(q) ? ["item", "itens"] : ["questão", "questões"];
               const range = group.length > 1 ? `${word[1]} ${group[0].n} a ${group[group.length - 1].n}` : `${word[0]} ${q.n}`;
               return (
               <article key={q.id} className="rounded-2xl border border-line bg-white has-checked:border-brand-500 has-checked:ring-2 has-checked:ring-brand-100">
@@ -191,7 +194,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
                       <MathPreview text={ctx} className="mt-2 space-y-1.5" />
                       {group.length > 1 && (
                         <div className="mt-2">
-                          <SelectContextButton ids={group.map((x) => x.id)} label={`Marcar ${q.src === "pas1" ? "os" : "as"} ${group.length} ${word[1]} deste texto`} />
+                          <SelectContextButton ids={group.map((x) => x.id)} label={`Marcar ${isPas(q) ? "os" : "as"} ${group.length} ${word[1]} deste texto`} />
                         </div>
                       )}
                     </details>
@@ -211,7 +214,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
                     <summary className="cursor-pointer font-semibold text-brand-700">Ver gabarito</summary>
                     <p className="mt-1 font-bold text-brand-900">{answerLabel(q)}</p>
                   </details>
-                  {q.src === "pas1" && q.type === "true_false" && <p className="mt-2 text-[12px] text-muted">Item de certo ou errado: entra na avaliação como “Certo ou errado”.</p>}
+                  {isPas(q) && q.type === "true_false" && <p className="mt-2 text-[12px] text-muted">Item de certo ou errado: entra na avaliação como “Certo ou errado”.</p>}
                 </div>
               </article>
               );
