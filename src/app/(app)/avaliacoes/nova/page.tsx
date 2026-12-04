@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowLeft, ChevronRight, FileUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createAssessment } from "@/services/assessments";
-import { schoolLogoUrl } from "@/services/assessment-data";
+import { schoolLogoUrl, schoolOptions } from "@/services/assessment-data";
+import { SCHOOL_COOKIE } from "@/services/school-context";
+import { cookies } from "next/headers";
 import { Card, PageHeader } from "@/components/ui/PageHeader";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { HeaderFields } from "@/components/assessments/HeaderFields";
@@ -15,10 +17,14 @@ export default async function NovaAvaliacaoPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const [{ data: classes }, { data: profile }] = await Promise.all([
-    supabase.from("classes").select("id, name, subject, grade_level").order("name"),
+  const [{ data: classes }, { data: profile }, schools, jar] = await Promise.all([
+    supabase.from("classes").select("id, name, subject, grade_level, school_id").order("name"),
     supabase.from("profiles").select("full_name, school_name, school_logo_path").eq("id", user!.id).maybeSingle(),
+    schoolOptions(supabase),
+    cookies(),
   ]);
+  // escola escolhida no topo do app (ou a última usada) já vem marcada
+  const topSchool = jar.get(SCHOOL_COOKIE)?.value || null;
 
   return (
     <>
@@ -47,12 +53,14 @@ export default async function NovaAvaliacaoPage() {
         <ActionForm action={createAssessment} submitLabel="Criar e adicionar questões" submitClassName="w-full sm:w-auto">
           <HeaderFields
             classes={classes ?? []}
+            schools={schools}
+            defaultSchoolId={topSchool}
             value={{
               teacher_name: profile?.full_name ?? "",
-              school_name: profile?.school_name ?? "",
-              school_logo_path: profile?.school_logo_path ?? null,
+              school_name: topSchool ? "" : (profile?.school_name ?? ""),
+              school_logo_path: topSchool ? null : (profile?.school_logo_path ?? null),
             }}
-            logoUrl={await schoolLogoUrl(supabase, profile?.school_logo_path)}
+            logoUrl={topSchool ? null : await schoolLogoUrl(supabase, profile?.school_logo_path)}
           />
         </ActionForm>
       </Card>

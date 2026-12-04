@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { DEFAULT_INSTRUCTIONS } from "@/lib/assessment/header";
 import { LogoUpload } from "./LogoUpload";
 
@@ -30,26 +33,85 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
  * Cabeçalho da avaliação. Estes mesmos dados vão para a capa da prova
  * (PDF e Word) e para os cartões-resposta.
  */
+export interface SchoolOption {
+  id: string;
+  name: string;
+  logo_path: string | null;
+  logo_url: string | null;
+}
+
+const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const OTHER = "__outra";
+
 export function HeaderFields({
   value = {},
   classes,
   logoUrl,
+  schools = [],
+  defaultSchoolId,
 }: {
   value?: HeaderValues;
-  classes: { id: string; name: string }[];
+  classes: { id: string; name: string; school_id?: string | null }[];
   logoUrl?: string | null;
+  /** escolas já cadastradas: escolher uma puxa o nome, a logo e as turmas dela */
+  schools?: SchoolOption[];
+  defaultSchoolId?: string | null;
 }) {
+  const classSchool = (id: string | null | undefined) => classes.find((c) => c.id === id)?.school_id ?? null;
+  const initialSchool =
+    schools.find((s) => s.id === classSchool(value.class_id))?.id ??
+    schools.find((s) => value.school_name && fold(s.name) === fold(value.school_name))?.id ??
+    (!value.school_name ? schools.find((s) => s.id === defaultSchoolId)?.id : undefined) ??
+    (schools.length && !value.school_name ? schools[0].id : OTHER);
+  const [schoolId, setSchoolId] = useState<string>(schools.length ? initialSchool : OTHER);
+  const [classId, setClassId] = useState(value.class_id ?? "");
+  const school = schools.find((s) => s.id === schoolId) ?? null;
+  // ao trocar de escola: a logo dela (ou a que já estava, se for "outra")
+  // (na escola que já estava, vale a logo que a avaliação já tinha; se não tinha, a da escola)
+  const keepOwn = schoolId === initialSchool && !!value.school_logo_path;
+  const logoPath = school && !keepOwn ? school.logo_path : (value.school_logo_path ?? null);
+  const logoPreview = school && !keepOwn ? school.logo_url : (logoUrl ?? null);
+  const shownClasses = school ? classes.filter((c) => !c.school_id || c.school_id === school.id) : classes;
+
+  function pickSchool(id: string) {
+    setSchoolId(id);
+    const s = schools.find((x) => x.id === id);
+    if (s && classId && classSchool(classId) && classSchool(classId) !== s.id) setClassId("");
+  }
+  function pickClass(id: string) {
+    setClassId(id);
+    const sid = classSchool(id);
+    if (sid && schools.some((s) => s.id === sid)) setSchoolId(sid);
+  }
+
   return (
     <div className="space-y-5">
-      <Group title="Escola" hint="Preencha uma vez: fica salvo como padrão para as próximas avaliações.">
+      <Group title="Escola" hint={schools.length ? "Escolha a escola: o nome, a logo e as turmas dela vêm juntos." : "Preencha uma vez: fica salvo como padrão para as próximas avaliações."}>
+        {schools.length > 0 && (
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="school_pick">Escola</label>
+            <select className="field" id="school_pick" value={schoolId} onChange={(e) => pickSchool(e.target.value)}>
+              {schools.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+              <option value={OTHER}>Outra escola (digitar o nome)</option>
+            </select>
+          </div>
+        )}
         <div className="sm:col-span-2">
           <label className="label">Logo da escola</label>
-          <LogoUpload initialPath={value.school_logo_path} initialUrl={logoUrl} />
+          <LogoUpload key={schoolId} initialPath={logoPath} initialUrl={logoPreview} />
         </div>
-        <div className="sm:col-span-2">
-          <label className="label" htmlFor="school_name">Nome da escola</label>
-          <input className="field" id="school_name" name="school_name" placeholder="Ex.: Centro Educacional São Francisco" defaultValue={value.school_name ?? ""} />
-        </div>
+        {school ? (
+          <input type="hidden" name="school_name" value={school.name} />
+        ) : (
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="school_name">Nome da escola</label>
+            <input className="field" id="school_name" name="school_name" placeholder="Ex.: Centro Educacional São Francisco" defaultValue={value.school_name ?? ""} />
+          </div>
+        )}
         <div>
           <label className="label" htmlFor="applied_on">Data de aplicação</label>
           <input className="field" id="applied_on" name="applied_on" type="date" defaultValue={value.applied_on ?? ""} />
@@ -83,9 +145,9 @@ export function HeaderFields({
       <Group title="Turma" hint="O nome e o nº de cada aluno saem preenchidos automaticamente na capa e no cartão-resposta.">
         <div className="sm:col-span-2">
           <label className="label" htmlFor="class_id">Turma</label>
-          <select className="field" id="class_id" name="class_id" defaultValue={value.class_id ?? ""}>
+          <select className="field" id="class_id" name="class_id" value={classId} onChange={(e) => pickClass(e.target.value)}>
             <option value="">Sem turma (provas e cartões em branco)</option>
-            {classes.map((c) => (
+            {shownClasses.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>

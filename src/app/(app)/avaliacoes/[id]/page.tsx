@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BarChart3, Eye, FileUp, Gamepad2, Library, Plus, Trash2 } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
-import { loadAssessment, loadStudents, questionImageUrls, schoolLogoUrl } from "@/services/assessment-data";
+import { loadAssessment, loadStudents, questionImageUrls, schoolLogoUrl, schoolOptions } from "@/services/assessment-data";
 import {
   addQuestion,
   applyToClasses,
@@ -38,11 +38,12 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
   const data = await loadAssessment(supabase, id);
   if (!data) notFound();
   const { row, assessment, questions } = data;
-  const [{ data: classes }, students, logoUrl, imageUrls] = await Promise.all([
-    supabase.from("classes").select("id, name").order("name"),
+  const [{ data: classes }, students, logoUrl, imageUrls, schools] = await Promise.all([
+    supabase.from("classes").select("id, name, school_id").order("name"),
     loadStudents(supabase, row.class_id),
     schoolLogoUrl(supabase, row.school_logo_path),
     questionImageUrls(supabase, questions),
+    schoolOptions(supabase),
   ]);
 
   const objective = questions.filter((q) => q.type === "multiple_choice" || q.type === "true_false");
@@ -91,7 +92,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
               <p className="mt-2 text-[13px] text-muted">Os mesmos dados saem na capa da prova e nos cartões-resposta.</p>
               <div className="mt-4">
                 <ActionForm action={updateAssessment.bind(null, id)} submitLabel="Salvar cabeçalho" successText="Cabeçalho atualizado.">
-                  <HeaderFields classes={classes ?? []} value={{ ...row, max_score: Number(row.max_score) }} logoUrl={logoUrl} />
+                  <HeaderFields classes={classes ?? []} schools={schools} value={{ ...row, max_score: Number(row.max_score) }} logoUrl={logoUrl} />
                 </ActionForm>
               </div>
             </details>

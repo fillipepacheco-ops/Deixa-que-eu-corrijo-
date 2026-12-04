@@ -108,6 +108,15 @@ export async function schoolLogoUrl(supabase: SupabaseClient, path: string | nul
   return data?.signedUrl ?? null;
 }
 
+/** Escolas do professor com a logo pronta para mostrar (para o seletor do cabeçalho). */
+export async function schoolOptions(supabase: SupabaseClient) {
+  const { data, error } = await supabase.from("schools").select("id, name, logo_path").order("name");
+  if (error || !data) return [];
+  return Promise.all(
+    (data as { id: string; name: string; logo_path: string | null }[]).map(async (s) => ({ ...s, logo_url: await schoolLogoUrl(supabase, s.logo_path) })),
+  );
+}
+
 /** Alunos ativos da turma, na ordem de chamada. */
 export async function loadStudents(supabase: SupabaseClient, classId: string | null) {
   if (!classId) return [] as { id: string; name: string; roll_number: number | null }[];
