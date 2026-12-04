@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Brain, Check, ClipboardList, ListChecks, Loader2, Moon, NotebookPen, X } from "lucide-react";
-import { COUNCIL_FLAGS, NEURO_SUGGESTIONS } from "@/lib/council/flags";
+import { COUNCIL_FLAGS, NEURO_SUGGESTIONS, cleanPeriods, periodActive, periodLabel, type FlagPeriods } from "@/lib/council/flags";
 import { saveCouncilRecord, saveNeuro } from "@/services/council";
 
 export interface CouncilStudent {
@@ -16,10 +16,13 @@ export interface CouncilStudent {
   average: number | null;
   flags: string[];
   note: string;
+  /** Período do atestado médico / gestante: { atestado_medico: { from, to } }. */
+  periods: FlagPeriods;
 }
 
 type Assessment = { id: string; title: string; max: number };
 
+const todayISO = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
 const num = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const FLAG = Object.fromEntries(COUNCIL_FLAGS.map((f) => [f.id, f]));
 
@@ -117,7 +120,7 @@ export function CouncilBoard({
       {mode === "neuro" ? (
         <NeuroClassifier students={students} onSaved={(id, neuro) => update(id, { neuro })} />
       ) : mode === "registros" ? (
-        <RecordsGrid students={students} period={period} onSaved={(id, flags) => update(id, { flags })} />
+        <RecordsGrid students={students} period={period} onSaved={(id, flags) => update(id, { flags })} onOpen={setOpenId} />
       ) : (
         <>
           <div className="mb-3 flex flex-wrap gap-2">
@@ -148,8 +151,14 @@ export function CouncilBoard({
                         )}
                         {s.flags.map((f) =>
                           FLAG[f] ? (
-                            <span key={f} className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[FLAG[f].tone].dot}`}>
+                            <span
+                              key={f}
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                FLAG[f].dated && periodActive(s.periods[f], todayISO()) ? "bg-sky-600 text-white" : TONE[FLAG[f].tone].dot
+                              }`}
+                            >
                               {FLAG[f].label}
+                              {FLAG[f].dated && periodLabel(s.periods[f]) && ` · ${periodLabel(s.periods[f])}`}
                             </span>
                           ) : null,
                         )}
@@ -197,22 +206,29 @@ function RecordSheet({
 }) {
   const [flags, setFlags] = useState(s.flags);
   const [note, setNote] = useState(s.note);
+  const [periods, setPeriods] = useState<FlagPeriods>(s.periods ?? {});
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  const save = (nextFlags: string[], nextNote: string) =>
+  const save = (nextFlags: string[], nextNote: string, nextPeriods: FlagPeriods = periods) =>
     start(async () => {
-      const r = await saveCouncilRecord(s.id, period, nextFlags, nextNote);
+      const clean = cleanPeriods(nextFlags, nextPeriods);
+      const r = await saveCouncilRecord(s.id, period, nextFlags, nextNote, clean);
       if (r && "error" in r && r.error) setError(r.error);
       else {
         setError("");
-        onSaved({ flags: nextFlags, note: nextNote.trim() });
+        onSaved({ flags: nextFlags, note: nextNote.trim(), periods: clean });
       }
     });
   const toggle = (id: string) => {
     const next = flags.includes(id) ? flags.filter((f) => f !== id) : [...flags, id];
     setFlags(next);
     save(next, note);
+  };
+  const setDate = (id: string, key: "from" | "to", value: string) => {
+    const next = { ...periods, [id]: { ...periods[id], [key]: value || undefined } };
+    setPeriods(next);
+    save(flags, note, next);
   };
   const close = () => {
     if (note.trim() !== s.note.trim()) save(flags, note);
@@ -276,6 +292,31 @@ function RecordSheet({
           })}
         </div>
 
+        {COUNCIL_FLAGS.filter((f) => f.dated && flags.includes(f.id)).map((f) => (
+          <div key={f.id} className="mt-3 rounded-xl border border-sky-200 bg-sky-50/60 p-3">
+            <p className="mb-2 text-[13px] font-bold text-sky-900">
+              Período · {f.label}
+              {periodLabel(periods[f.id]) && <span className="font-semibold text-sky-700"> ({periodLabel(periods[f.id])})</span>}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-[12px] font-semibold text-muted">
+                De
+                <input type="date" value={periods[f.id]?.from ?? ""} onChange={(e) => setDate(f.id, "from", e.target.value)} className="field mt-0.5 py-2! text-[14px]" />
+              </label>
+              <label className="text-[12px] font-semibold text-muted">
+                Até
+                <input
+                  type="date"
+                  value={periods[f.id]?.to ?? ""}
+                  min={periods[f.id]?.from}
+                  onChange={(e) => setDate(f.id, "to", e.target.value)}
+                  className="field mt-0.5 py-2! text-[14px]"
+                />
+              </label>
+            </div>
+          </div>
+        ))}
+
         <label className="mt-4 mb-1 block text-[12px] font-bold uppercase text-muted" htmlFor="obs">
           Observação
         </label>
@@ -310,14 +351,26 @@ function RecordSheet({
 }
 
 /** Marcar os registros da turma toda de uma vez, como na planilha do conselho (cada toque salva). */
-function RecordsGrid({ students, period, onSaved }: { students: CouncilStudent[]; period: string; onSaved: (id: string, flags: string[]) => void }) {
+function RecordsGrid({
+  students,
+  period,
+  onSaved,
+  onOpen,
+}: {
+  students: CouncilStudent[];
+  period: string;
+  onSaved: (id: string, flags: string[]) => void;
+  onOpen: (id: string) => void;
+}) {
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const toggle = async (s: CouncilStudent, flag: string) => {
     const next = s.flags.includes(flag) ? s.flags.filter((f) => f !== flag) : [...s.flags, flag];
     onSaved(s.id, next);
     setBusy((b) => ({ ...b, [s.id]: true }));
-    const r = await saveCouncilRecord(s.id, period, next, s.note);
+    const r = await saveCouncilRecord(s.id, period, next, s.note, s.periods);
+    // atestado médico / gestante marcado: abre os registros para pôr o período
+    if (!s.flags.includes(flag) && COUNCIL_FLAGS.find((f) => f.id === flag)?.dated) onOpen(s.id);
     setBusy((b) => ({ ...b, [s.id]: false }));
     if (r && "error" in r && r.error) {
       onSaved(s.id, s.flags);
@@ -331,7 +384,7 @@ function RecordsGrid({ students, period, onSaved }: { students: CouncilStudent[]
   return (
     <div className="overflow-hidden rounded-2xl border border-sky-200 bg-white">
       <p className="border-b border-sky-100 bg-sky-50 px-4 py-3 text-[13px] text-sky-900">
-        Toque nos quadrinhos para marcar. Cada toque já salva. A observação de cada aluno fica no ícone da lista.
+        Toque nos quadrinhos para marcar. Cada toque já salva. No atestado médico e na gestante, abre para você pôr o período (de/até).
         {error && <span className="ml-2 font-bold text-red-700">{error}</span>}
       </p>
       <div className="overflow-x-auto">
@@ -372,6 +425,11 @@ function RecordsGrid({ students, period, onSaved }: { students: CouncilStudent[]
                           {on && <Check size={15} strokeWidth={3} />}
                         </span>
                       </button>
+                      {on && f.dated && (
+                        <button type="button" onClick={() => onOpen(s.id)} className="-mt-1 mb-1 block w-full px-1 text-[10px] font-bold leading-tight text-sky-800 underline">
+                          {periodLabel(s.periods[f.id]) || "pôr período"}
+                        </button>
+                      )}
                     </td>
                   );
                 })}

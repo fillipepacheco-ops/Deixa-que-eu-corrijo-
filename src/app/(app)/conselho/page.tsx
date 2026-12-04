@@ -5,7 +5,7 @@ import { classIdsOfCurrent } from "@/services/school-context";
 import { loadClassResults } from "@/services/results-data";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
 import { CouncilBoard, type CouncilStudent } from "@/components/council/CouncilBoard";
-import { periodKey, termAverage } from "@/lib/council/flags";
+import { periodKey, termAverage, type FlagPeriods } from "@/lib/council/flags";
 import { termFromDate } from "@/lib/assessment/term";
 
 export const metadata: Metadata = { title: "Conselho de Classe" };
@@ -46,10 +46,10 @@ export default async function ConselhoPage({ searchParams }: { searchParams: Pro
   // neurodivergência (coluna nova: sem a atualização 0022, fica vazia) e registros do bimestre
   const [neuroRes, obsRes] = await Promise.all([
     supabase.from("students").select("id, neuro").eq("class_id", classId),
-    supabase.from("student_observations").select("student_id, flags, note").eq("period", period),
+    supabase.from("student_observations").select("student_id, flags, note, periods").eq("period", period),
   ]);
   const neuro = new Map(((neuroRes.error ? [] : neuroRes.data) ?? []).map((s) => [s.id as string, (s.neuro as string | null) ?? null]));
-  const obs = new Map(((obsRes.data ?? []) as { student_id: string; flags: string[]; note: string | null }[]).map((o) => [o.student_id, o]));
+  const obs = new Map(((obsRes.data ?? []) as { student_id: string; flags: string[]; note: string | null; periods?: FlagPeriods | null }[]).map((o) => [o.student_id, o]));
 
   const students: CouncilStudent[] = (res?.students ?? []).map((s) => {
     const scores = assessments.map((a) => (a.scores.has(s.id) ? { score: a.scores.get(s.id)!, max: a.max_score } : null));
@@ -64,6 +64,7 @@ export default async function ConselhoPage({ searchParams }: { searchParams: Pro
       average: termAverage(scores.filter((x): x is { score: number; max: number } => x !== null)),
       flags: obs.get(s.id)?.flags ?? [],
       note: obs.get(s.id)?.note ?? "",
+      periods: obs.get(s.id)?.periods ?? {},
     };
   });
 
