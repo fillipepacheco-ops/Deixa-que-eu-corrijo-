@@ -66,3 +66,20 @@ export async function adminDeleteUser(userId: string) {
   if (error) throw new Error(error.message);
   revalidatePath("/gestao");
 }
+
+/** Aba Gestão: anotar/corrigir o WhatsApp do assinante. */
+export async function adminSetPhone(userId: string, formData: FormData) {
+  const phone = String(formData.get("phone") ?? "").replace(/[^\d+()\s-]/g, "").trim().slice(0, 30);
+  const supabase = await createClient();
+  const { error } = await supabase.from("subscriptions").update({ phone: phone || null }).eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/gestao");
+}
+
+/** O próprio professor informa o WhatsApp (página da assinatura). */
+export async function saveMyPhone(formData: FormData) {
+  const phone = String(formData.get("phone") ?? "").replace(/[^\d+()\s-]/g, "").trim().slice(0, 30);
+  const supabase = await createClient();
+  await supabase.rpc("set_my_phone", { p_phone: phone });
+  revalidatePath("/assinatura");
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { saveMyPhone } from "@/services/billing";
 import { redirect } from "next/navigation";
 import { CheckCircle2, CreditCard, LogOut, PauseCircle } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
@@ -111,6 +112,18 @@ export default async function AssinaturaPage() {
             </li>
             <li>3. Após a confirmação do pagamento, o acesso é liberado por 30 dias.</li>
           </ol>
+
+          {!access.isAdmin && (
+            <form action={saveMyPhone} className="mt-5 rounded-xl bg-brand-50/60 p-3">
+              <label className="label" htmlFor="phone">
+                Seu WhatsApp (para avisos de pagamento e suporte)
+              </label>
+              <div className="flex gap-2">
+                <input className="field" id="phone" name="phone" type="tel" inputMode="tel" placeholder="(61) 99999-9999" defaultValue={access.sub?.phone ?? ""} />
+                <button className="shrink-0 rounded-xl bg-brand-900 px-4 text-[14px] font-bold text-white">Salvar</button>
+              </div>
+            </form>
+          )}
 
           {ok && (
             <Link href="/dashboard" className="mt-6 block rounded-xl bg-brand-50 px-4 py-3 text-center text-[15px] font-bold text-brand-900 hover:bg-brand-100">

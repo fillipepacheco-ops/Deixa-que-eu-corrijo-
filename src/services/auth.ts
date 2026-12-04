@@ -34,7 +34,9 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const plan = formData.get("plan") === "direcao" ? "direcao" : "professor";
+  const phone = String(formData.get("phone") ?? "").replace(/[^\d+()\s-]/g, "").trim().slice(0, 30);
   if (!fullName || !email) return { error: "Informe nome e e-mail." };
+  if (formData.has("phone") && phone.replace(/\D/g, "").length < 10) return { error: "Informe o WhatsApp com DDD." };
   if (password.length < 8) return { error: "A senha precisa ter pelo menos 8 caracteres." };
 
   const supabase = await createClient();
@@ -42,7 +44,7 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, plan }, emailRedirectTo: `${origin}/auth/confirm` },
+    options: { data: { full_name: fullName, plan, phone }, emailRedirectTo: `${origin}/auth/confirm` },
   });
   if (error) return { error: translate(error.message) };
   if (!data.session) {

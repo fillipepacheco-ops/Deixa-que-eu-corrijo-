@@ -6,7 +6,7 @@ import { SwipeRow } from "@/components/ui/SwipeRow";
 
 type State = { error?: string; ok?: boolean; message?: string };
 
-const REASONS = ["Transferido", "Desistente", "Remanejado de turma", "Outro motivo"];
+const REASONS = ["Transferido", "Desistente", "Remanejado de turma", "Atestado longo", "Gestante", "Outro motivo"];
 const brDate = (iso: string | null | undefined) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
 /**

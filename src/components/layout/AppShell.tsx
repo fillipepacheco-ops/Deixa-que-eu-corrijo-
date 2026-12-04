@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { signOut } from "@/services/auth";
 import { NAV, type NavItem } from "./nav";
 import { SchoolSwitcher } from "./SchoolSwitcher";
+import { Presence } from "./Presence";
 
 function NavLink({ item, active, onClick }: { item: NavItem; active: boolean; onClick?: () => void }) {
   const Icon = item.icon;
@@ -61,6 +62,7 @@ export function AppShell({
 
   const sidebar = (
     <div className="flex h-full flex-col bg-brand-900 px-3 py-5">
+      <Presence />
       <div className="px-2 pb-4">
         <Logo onDark height={42} />
       </div>

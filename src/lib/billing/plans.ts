@@ -51,6 +51,36 @@ export interface Subscription {
   guest?: boolean;
   /** Na lixeira desde (apagada de vez 30 dias depois). */
   deleted_at?: string | null;
+  /** WhatsApp informado no cadastro (ou pelo gestor). */
+  phone?: string | null;
+  /** Última vez que o app esteve aberto (aviso a cada minuto). */
+  last_seen_at?: string | null;
+}
+
+/** Link do WhatsApp com a mensagem pronta. Número sem DDI ganha o 55 do Brasil. */
+export function whatsappLink(phone: string | null | undefined, text: string): string | null {
+  let d = (phone ?? "").replace(/\D/g, "");
+  if (!d) return null;
+  if (d.startsWith("0")) d = d.replace(/^0+/, "");
+  if (d.length === 10 || d.length === 11) d = `55${d}`;
+  if (d.length < 12) return null;
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}
+
+/** Online = app aberto no último 2,5 minutos. */
+export const ONLINE_MS = 150_000;
+
+/** "agora", "há 5 min", "há 3 h", "ontem", "há 12 dias". */
+export function lastSeenLabel(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return "nunca entrou";
+  const ms = now - new Date(iso).getTime();
+  if (ms < ONLINE_MS) return "online agora";
+  const min = Math.round(ms / 60_000);
+  if (min < 60) return `há ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `há ${h} h`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "ontem" : `há ${d} dias`;
 }
 
 export type AccessState =

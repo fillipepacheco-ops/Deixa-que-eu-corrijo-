@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArchiveRestore, Search, Trash2, Undo2 } from "lucide-react";
+import { ArchiveRestore, MessageCircle, Search, Trash2, Undo2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccess } from "@/services/access";
-import { adminChangePlan, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSubscription } from "@/services/billing";
+import { adminChangePlan, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSetPhone, adminSubscription } from "@/services/billing";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { buttonClass } from "@/components/ui/button";
@@ -12,8 +12,11 @@ import {
   PLANS,
   STATE_LABEL,
   accessState,
+  ONLINE_MS,
   blockDate,
   brDate,
+  lastSeenLabel,
+  whatsappLink,
   daysBetween,
   todayISO,
   type AccessState,
@@ -22,8 +25,9 @@ import {
 
 export const metadata: Metadata = { title: "Gestão" };
 
-const FILTERS: { id: "todos" | "lixeira" | AccessState; label: string }[] = [
+const FILTERS: { id: "todos" | "lixeira" | "online" | AccessState; label: string }[] = [
   { id: "todos", label: "Todos" },
+  { id: "online", label: "Online agora" },
   { id: "em_dia", label: "Em dia" },
   { id: "vencendo", label: "Vencendo" },
   { id: "atrasado", label: "Atrasados" },
@@ -69,10 +73,13 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const trash = all.filter((s) => s.deleted_at);
   const rows = all.filter((s) => !s.deleted_at);
 
-  const count = (id: string) => (id === "lixeira" ? trash.length : id === "todos" ? rows.length : rows.filter((r) => r.state === id).length);
+  const nowMs = Date.now();
+  const isOnline = (r: { last_seen_at?: string | null }) => !!r.last_seen_at && nowMs - new Date(r.last_seen_at).getTime() < ONLINE_MS;
+  const count = (id: string) =>
+    id === "lixeira" ? trash.length : id === "todos" ? rows.length : id === "online" ? rows.filter(isOnline).length : rows.filter((r) => r.state === id).length;
   const term = q.trim().toLowerCase();
   const shown = (f === "lixeira" ? trash : rows)
-    .filter((r) => f === "todos" || f === "lixeira" || r.state === f)
+    .filter((r) => f === "todos" || f === "lixeira" || (f === "online" ? isOnline(r) : r.state === f))
     .filter((r) => !term || `${r.full_name ?? ""} ${r.email ?? ""}`.toLowerCase().includes(term));
 
   const paying = rows.filter((r) => r.state === "em_dia" || r.state === "vencendo" || r.state === "atrasado");
@@ -164,8 +171,23 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
               <Card key={r.user_id} className="p-4">
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[16px] font-extrabold text-brand-900">{r.full_name || "(sem nome)"}</p>
+                    <p className="flex items-center gap-2 truncate text-[16px] font-extrabold text-brand-900">
+                      <span
+                        className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${isOnline(r) ? "bg-green-500 ring-4 ring-green-100" : "bg-gray-300"}`}
+                        title={isOnline(r) ? "Online agora" : "Offline"}
+                      />
+                      <span className="truncate">{r.full_name || "(sem nome)"}</span>
+                    </p>
                     <p className="truncate text-[13px] text-muted">{r.email}</p>
+                    <p className={`text-[12px] font-semibold ${isOnline(r) ? "text-green-700" : "text-muted"}`}>
+                      {isOnline(r)
+                        ? "Online agora"
+                        : `Último acesso: ${lastSeenLabel(r.last_seen_at, nowMs)}${
+                            r.last_seen_at
+                              ? ` (${new Date(r.last_seen_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })})`
+                              : ""
+                          }`}
+                    </p>
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${BADGE[r.state]}`}>
                     {r.state === "aguardando" && r.guest ? "Convidado · Prova Multi" : STATE_LABEL[r.state]}
@@ -185,6 +207,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                     {left !== null && left < 0 && r.paid_until && ` (bloqueio em ${brDate(blockDate(r.paid_until))})`}
                   </span>
                 </div>
+                <WhatsRow r={r} />
                 <details className="mt-2">
                   <summary className="cursor-pointer text-[13px] font-bold text-brand-700">Mudar o vencimento</summary>
                   <form action={adminSetPaidUntil.bind(null, r.user_id)} className="mt-2 flex flex-wrap items-center gap-2">
@@ -239,5 +262,46 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
         </div>
       )}
     </>
+  );
+}
+
+/** WhatsApp do assinante: cobrar, pedir feedback ou anotar o número. */
+function WhatsRow({ r }: { r: Subscription & { state: AccessState } }) {
+  const first = (r.full_name ?? "").trim().split(/\s+/)[0] || "professor(a)";
+  const plan = PLANS[r.plan];
+  const venc = r.paid_until ? brDate(r.paid_until) : null;
+  const charge =
+    r.state === "aguardando"
+      ? `Olá, ${first}! Tudo bem? Aqui é o Fillipe, do Deixa que eu Corrijo. Vi que você criou sua conta, mas o pagamento ainda não foi confirmado. Para liberar o app (plano ${plan.name}, ${plan.price}/mês), é só pagar por este link: ${plan.link}`
+      : `Olá, ${first}! Tudo bem? Aqui é o Fillipe, do Deixa que eu Corrijo. Passando para lembrar da sua mensalidade (plano ${plan.name}, ${plan.price})${
+          venc ? `, com vencimento em ${venc}` : ""
+        }. Para pagar, é só usar este link: ${plan.link}. Qualquer dúvida, estou à disposição!`;
+  const feedback = `Olá, ${first}! Aqui é o Fillipe, do Deixa que eu Corrijo. Queria saber como está sendo a sua experiência com o app: o que mais tem ajudado e o que podemos melhorar? Sua opinião é muito importante para nós! 💚`;
+  const chargeUrl = whatsappLink(r.phone, charge);
+  const fbUrl = whatsappLink(r.phone, feedback);
+  const btn = "inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2 text-[13px] font-bold text-white shadow-sm active:scale-[0.98]";
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      {chargeUrl && fbUrl ? (
+        <>
+          <a href={chargeUrl} target="_blank" rel="noopener noreferrer" className={btn}>
+            <MessageCircle size={15} /> Cobrar no WhatsApp
+          </a>
+          <a href={fbUrl} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#128C7E]!`}>
+            <MessageCircle size={15} /> Pedir feedback
+          </a>
+          <span className="text-[12px] text-muted">{r.phone}</span>
+        </>
+      ) : (
+        <span className="text-[12px] font-semibold text-amber-800">Sem WhatsApp cadastrado</span>
+      )}
+      <details className="text-[13px]">
+        <summary className="cursor-pointer font-bold text-brand-700">{r.phone ? "Trocar número" : "Anotar número"}</summary>
+        <form action={adminSetPhone.bind(null, r.user_id)} className="mt-2 flex flex-wrap items-center gap-2">
+          <input type="tel" name="phone" defaultValue={r.phone ?? ""} placeholder="(61) 99999-9999" className="field w-48! py-1.5!" />
+          <button className={buttonClass("secondary")}>Salvar</button>
+        </form>
+      </details>
+    </div>
   );
 }

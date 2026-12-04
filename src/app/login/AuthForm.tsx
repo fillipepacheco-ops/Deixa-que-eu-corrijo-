@@ -33,6 +33,12 @@ export function AuthForm({
             <input className="field" id="full_name" name="full_name" autoComplete="name" required />
           </div>
         )}
+        {mode === "criar" && (
+          <div>
+            <label className="label" htmlFor="phone">WhatsApp (com DDD)</label>
+            <input className="field" id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(61) 99999-9999" required />
+          </div>
+        )}
         <div>
           <label className="label" htmlFor="email">E-mail</label>
           <input
