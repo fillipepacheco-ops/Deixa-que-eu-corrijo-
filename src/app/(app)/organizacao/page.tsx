@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, CheckCircle2, Clock, Trash2, Users } from "lucide-react";
+import { Building2, CheckCircle2, ChevronDown, Clock, MessageCircle, Plus, Trash2, Users } from "lucide-react";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { Card, PageHeader } from "@/components/ui/PageHeader";
@@ -8,7 +8,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { ShareButtons } from "@/components/multi/InviteShare";
 import { buttonClass } from "@/components/ui/button";
 import { addOrgTeachers, createOrganization, removeOrgTeacher, renameOrganization } from "@/services/organizations";
-import { brDate } from "@/lib/billing/plans";
+import { brDate, whatsappLink } from "@/lib/billing/plans";
 
 export const metadata: Metadata = { title: "Organização" };
 
@@ -25,10 +25,39 @@ interface Member {
   org_id: string;
   full_name: string;
   email: string;
+  phone?: string | null;
   user_id: string | null;
 }
 
 const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function Status({ o }: { o: Org }) {
+  if (o.status === "active")
+    return (
+      <span className="text-brand-700">
+        <CheckCircle2 size={14} className="mr-1 inline" />
+        Ativa{o.paid_until ? ` · pago até ${brDate(o.paid_until)}` : ""}
+      </span>
+    );
+  if (o.status === "suspended") return <span className="text-red-700">Suspensa</span>;
+  return (
+    <span className="text-amber-800">
+      <Clock size={14} className="mr-1 inline" />
+      Aguardando o primeiro pagamento
+    </span>
+  );
+}
+
+function NewSchoolForm({ first }: { first: boolean }) {
+  return (
+    <ActionForm action={createOrganization} submitLabel={first ? "Criar organização" : "Cadastrar escola"} resetOnSuccess>
+      <label className="label" htmlFor="org-name">
+        Nome da escola
+      </label>
+      <input className="field" id="org-name" name="name" placeholder="Ex.: Escola Master" required />
+    </ActionForm>
+  );
+}
 
 export default async function OrganizacaoPage() {
   const supabase = await createClient();
@@ -47,11 +76,22 @@ export default async function OrganizacaoPage() {
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "deixa-que-eu-corrijo.vercel.app"}`;
 
+  const rows = mine.map((o) => {
+    const list = members.filter((m) => m.org_id === o.id);
+    return { o, list, linked: list.filter((m) => m.user_id).length, total: list.length * o.seat_cents };
+  });
+  const sum = {
+    teachers: rows.reduce((a, r) => a + r.list.length, 0),
+    linked: rows.reduce((a, r) => a + r.linked, 0),
+    total: rows.reduce((a, r) => a + r.total, 0),
+    active: rows.filter((r) => r.o.status === "active").length,
+  };
+
   return (
     <>
       <PageHeader
         title="Organização"
-        description="Plano escola: a direção cadastra os professores (nome e e-mail) e a escola paga uma assinatura por professor cadastrado. Cada professor entra com o próprio e-mail e usa o app completo."
+        description="Plano escola: a direção cadastra os professores (nome, e-mail e WhatsApp) e a escola paga uma assinatura por professor cadastrado. Cada professor entra com o próprio e-mail e usa o app completo."
       />
       {missing && (
         <p className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-[14px] text-amber-900">
@@ -68,41 +108,97 @@ export default async function OrganizacaoPage() {
         </Card>
       ))}
 
-      {mine.map((o) => {
-        const list = members.filter((m) => m.org_id === o.id);
-        const total = list.length * o.seat_cents;
-        const linked = list.filter((m) => m.user_id).length;
+      {rows.length > 0 && (
+        <Card className="mb-6 p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[18px] font-extrabold text-brand-900">Resumo de todas as escolas</h2>
+            <details className="group relative">
+              <summary className={`${buttonClass("primary")} cursor-pointer list-none gap-1.5`}>
+                <Plus size={16} /> Cadastrar outra escola
+              </summary>
+              <div className="mt-3 w-[min(22rem,80vw)] rounded-2xl border border-line bg-white p-4 shadow-lg sm:absolute sm:right-0 sm:z-20">
+                <NewSchoolForm first={false} />
+              </div>
+            </details>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="rounded-xl bg-brand-50/70 p-3">
+              <p className="text-[12px] font-semibold text-muted">Escolas</p>
+              <p className="text-[26px] font-extrabold text-brand-900">{rows.length}</p>
+              <p className="text-[12px] text-muted">{sum.active} ativas</p>
+            </div>
+            <div className="rounded-xl bg-brand-50/70 p-3">
+              <p className="text-[12px] font-semibold text-muted">Professores</p>
+              <p className="text-[26px] font-extrabold text-brand-900">{sum.teachers}</p>
+            </div>
+            <div className="rounded-xl bg-brand-50/70 p-3">
+              <p className="text-[12px] font-semibold text-muted">Já entraram</p>
+              <p className="text-[26px] font-extrabold text-brand-900">{sum.linked}</p>
+              <p className="text-[12px] text-muted">{sum.teachers - sum.linked} sem conta ainda</p>
+            </div>
+            <div className="rounded-xl bg-brand-900 p-3 text-white">
+              <p className="text-[12px] font-semibold text-white/70">Total por mês</p>
+              <p className="text-[26px] font-extrabold">{money(sum.total)}</p>
+            </div>
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-[14px]">
+              <thead>
+                <tr className="border-b border-line text-[12px] uppercase text-muted">
+                  <th className="py-2 pr-3 font-bold">Escola</th>
+                  <th className="py-2 pr-3 font-bold">Situação</th>
+                  <th className="py-2 pr-3 text-right font-bold">Professores</th>
+                  <th className="py-2 pr-3 text-right font-bold">Entraram</th>
+                  <th className="py-2 text-right font-bold">Por mês</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map(({ o, list, linked, total }) => (
+                  <tr key={o.id}>
+                    <td className="py-2.5 pr-3">
+                      <a href={`#org-${o.id}`} className="font-bold text-brand-900 underline-offset-2 hover:underline">
+                        {o.name}
+                      </a>
+                    </td>
+                    <td className="py-2.5 pr-3 text-[13px] font-semibold">
+                      <Status o={o} />
+                    </td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{list.length}</td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{linked}</td>
+                    <td className="py-2.5 text-right font-bold tabular-nums">{money(total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {rows.map(({ o, list, linked, total }) => {
         const inviteText =
           `Olá, professores! A ${o.name} assinou o *Deixa que eu Corrijo* para vocês: provas prontas em PDF e Word, correção pela câmera do celular, notas para o diário e modo game.\n\n` +
           `Crie a sua conta com o seu e-mail (é por conta da escola):\n\n` +
           list.map((m, i) => `*${i + 1}. ${m.full_name}*\n${origin}/login?modo=criar&email=${encodeURIComponent(m.email)}`).join("\n\n");
+        const personal = (m: Member) =>
+          `Olá, ${m.full_name.split(" ")[0]}! A ${o.name} assinou o *Deixa que eu Corrijo* para você: provas prontas, correção pela câmera do celular e notas para o diário.\n\n` +
+          `Crie a sua conta com este e-mail (${m.email}), é por conta da escola:\n${origin}/login?modo=criar&email=${encodeURIComponent(m.email)}`;
         return (
-          <section key={o.id} className="mb-8 space-y-4">
-            <Card className="p-5">
-              <div className="flex flex-wrap items-start gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-                  <Building2 size={24} />
+          <details key={o.id} id={`org-${o.id}`} open={rows.length === 1} className="group mb-5 scroll-mt-4 rounded-2xl border border-line bg-white">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-5">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+                <Building2 size={24} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[19px] font-extrabold text-brand-900">{o.name}</span>
+                <span className="block text-[13px] font-semibold">
+                  <Status o={o} /> <span className="text-muted">· {list.length} prof. · {money(total)}/mês</span>
                 </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-[20px] font-extrabold text-brand-900">{o.name}</h2>
-                  <p className="text-[13px] font-semibold">
-                    {o.status === "active" ? (
-                      <span className="text-brand-700">
-                        <CheckCircle2 size={14} className="mr-1 inline" />
-                        Ativa{o.paid_until ? ` · pago até ${brDate(o.paid_until)}` : ""}
-                      </span>
-                    ) : o.status === "suspended" ? (
-                      <span className="text-red-700">Suspensa</span>
-                    ) : (
-                      <span className="text-amber-800">
-                        <Clock size={14} className="mr-1 inline" />
-                        Aguardando o primeiro pagamento
-                      </span>
-                    )}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              </span>
+              <ChevronDown size={20} className="shrink-0 text-muted transition group-open:rotate-180" />
+            </summary>
+
+            <div className="space-y-4 border-t border-line p-5">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-brand-50/70 p-3">
                   <p className="text-[12px] font-semibold text-muted">Professores cadastrados</p>
                   <p className="text-[26px] font-extrabold text-brand-900">{list.length}</p>
@@ -116,79 +212,97 @@ export default async function OrganizacaoPage() {
                   <p className="text-[26px] font-extrabold">{money(total)}</p>
                 </div>
               </div>
-              <p className="mt-3 text-[13px] text-muted">
+              <p className="text-[13px] text-muted">
                 A escola paga {list.length} × {money(o.seat_cents)} = <b className="text-ink">{money(total)}</b> por mês. Depois da confirmação do pagamento, todos os
                 professores cadastrados ficam liberados por 30 dias. Professor novo cadastrado entra na próxima mensalidade.
               </p>
-              <details className="mt-3">
+              <details>
                 <summary className="cursor-pointer text-[13px] font-bold text-brand-700">Trocar o nome</summary>
                 <form action={renameOrganization.bind(null, o.id)} className="mt-2 flex gap-2">
                   <input name="name" defaultValue={o.name} className="field" />
                   <button className={buttonClass("secondary")}>Salvar</button>
                 </form>
               </details>
-            </Card>
 
-            <Card className="p-5">
-              <h3 className="mb-3 flex items-center gap-2 text-[16px] font-extrabold text-brand-900">
-                <Users size={18} /> Cadastrar professores
-              </h3>
-              <ActionForm action={addOrgTeachers.bind(null, o.id)} submitLabel="Cadastrar" resetOnSuccess className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="label" htmlFor={`n-${o.id}`}>Nome completo</label>
-                    <input className="field" id={`n-${o.id}`} name="full_name" />
+              <div className="rounded-2xl border border-line p-4">
+                <h3 className="mb-3 flex items-center gap-2 text-[16px] font-extrabold text-brand-900">
+                  <Users size={18} /> Cadastrar professor
+                </h3>
+                <ActionForm action={addOrgTeachers.bind(null, o.id)} submitLabel="Cadastrar" resetOnSuccess className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="label" htmlFor={`n-${o.id}`}>
+                        Nome completo *
+                      </label>
+                      <input className="field" id={`n-${o.id}`} name="full_name" autoComplete="off" />
+                    </div>
+                    <div>
+                      <label className="label" htmlFor={`e-${o.id}`}>
+                        E-mail *
+                      </label>
+                      <input className="field" id={`e-${o.id}`} name="email" type="email" autoComplete="off" />
+                    </div>
+                    <div>
+                      <label className="label" htmlFor={`w-${o.id}`}>
+                        WhatsApp com DDD *
+                      </label>
+                      <input className="field" id={`w-${o.id}`} name="phone" type="tel" inputMode="tel" placeholder="(61) 99999-9999" autoComplete="off" />
+                    </div>
                   </div>
-                  <div>
-                    <label className="label" htmlFor={`e-${o.id}`}>E-mail</label>
-                    <input className="field" id={`e-${o.id}`} name="email" type="email" />
-                  </div>
-                </div>
-                <details>
-                  <summary className="cursor-pointer text-[13px] font-bold text-brand-700">Cadastrar vários de uma vez</summary>
-                  <textarea
-                    name="list"
-                    className="field mt-2 min-h-32 text-[14px]"
-                    placeholder={"Um por linha: Nome; e-mail\nAna Souza; ana@escola.com\nCarlos Lima; carlos@escola.com"}
-                  />
-                </details>
-              </ActionForm>
-            </Card>
-
-            <Card className="divide-y divide-line">
-              <div className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <p className="text-[14px] font-bold text-brand-900">
-                  {list.length} {list.length === 1 ? "professor" : "professores"} · {linked} já {linked === 1 ? "entrou" : "entraram"}
-                </p>
-                {list.length > 0 && <ShareButtons text={inviteText} copyLabel="Copiar convite do grupo" whatsLabel="Mandar no grupo" />}
+                  <details>
+                    <summary className="cursor-pointer text-[13px] font-bold text-brand-700">Cadastrar vários de uma vez</summary>
+                    <textarea
+                      name="list"
+                      className="field mt-2 min-h-32 text-[14px]"
+                      placeholder={"Um por linha: Nome; e-mail; WhatsApp\nAna Souza; ana@escola.com; 61 99999-1234\nCarlos Lima; carlos@escola.com; 61 98888-4321"}
+                    />
+                  </details>
+                </ActionForm>
               </div>
-              {list.map((m) => (
-                <div key={m.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-brand-900">{m.full_name}</p>
-                    <p className="truncate text-[13px] text-muted">{m.email}</p>
-                  </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${m.user_id ? "bg-brand-50 text-brand-700" : "bg-amber-50 text-amber-800"}`}>
-                    {m.user_id ? "Conta ativa" : "Ainda não criou a conta"}
-                  </span>
-                  <ConfirmButton variant="secondary" action={removeOrgTeacher.bind(null, m.id)} message={`Tirar ${m.full_name} da organização? Ele perde o acesso pago pela escola.`}>
-                    <Trash2 size={15} />
-                  </ConfirmButton>
+
+              <div className="divide-y divide-line rounded-2xl border border-line">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+                  <p className="text-[14px] font-bold text-brand-900">
+                    {list.length} {list.length === 1 ? "professor" : "professores"} · {linked} já {linked === 1 ? "entrou" : "entraram"}
+                  </p>
+                  {list.length > 0 && <ShareButtons text={inviteText} copyLabel="Copiar convite do grupo" whatsLabel="Mandar no grupo" />}
                 </div>
-              ))}
-            </Card>
-          </section>
+                {list.map((m) => {
+                  const wa = whatsappLink(m.phone, personal(m));
+                  return (
+                    <div key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-brand-900">{m.full_name}</p>
+                        <p className="truncate text-[13px] text-muted">
+                          {m.email}
+                          {m.phone ? ` · ${m.phone}` : <span className="text-amber-700"> · sem WhatsApp</span>}
+                        </p>
+                      </div>
+                      <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${m.user_id ? "bg-brand-50 text-brand-700" : "bg-amber-50 text-amber-800"}`}>
+                        {m.user_id ? "Conta ativa" : "Ainda não criou a conta"}
+                      </span>
+                      {wa && (
+                        <a href={wa} target="_blank" rel="noreferrer" className={`${buttonClass("secondary")} gap-1.5`} title="Mandar convite no WhatsApp">
+                          <MessageCircle size={15} /> {m.user_id ? "WhatsApp" : "Convidar"}
+                        </a>
+                      )}
+                      <ConfirmButton variant="secondary" action={removeOrgTeacher.bind(null, m.id)} message={`Tirar ${m.full_name} da organização? Ele perde o acesso pago pela escola.`}>
+                        <Trash2 size={15} />
+                      </ConfirmButton>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </details>
         );
       })}
 
-      {!missing && mine.length === 0 && (
+      {!missing && rows.length === 0 && (
         <Card className="max-w-xl p-5">
           <h2 className="mb-1 text-[17px] font-extrabold text-brand-900">Criar a organização da escola</h2>
-          <p className="mb-4 text-[14px] text-muted">Para a direção: depois de criar, cadastre os professores. O valor é por professor cadastrado.</p>
-          <ActionForm action={createOrganization} submitLabel="Criar organização">
-            <label className="label" htmlFor="org-name">Nome da escola</label>
-            <input className="field" id="org-name" name="name" placeholder="Ex.: Escola Master" required />
-          </ActionForm>
+          <p className="mb-4 text-[14px] text-muted">Para a direção: depois de criar, cadastre os professores. O valor é por professor cadastrado. Dá para cadastrar mais de uma escola.</p>
+          <NewSchoolForm first />
         </Card>
       )}
     </>

@@ -2,10 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { EMAIL, parseTeacherLine } from "@/lib/org/teachers";
 
 type State = { error?: string; ok?: boolean; message?: string };
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** A direção cria a organização (escola) que vai pagar pelos professores. */
 export async function createOrganization(_: State, formData: FormData): Promise<State> {
@@ -22,33 +21,44 @@ export async function createOrganization(_: State, formData: FormData): Promise<
 }
 
 /**
- * Cadastra professores: um por linha, "Nome; e-mail" (ou "Nome, e-mail" / "Nome <e-mail>").
- * Quem já está na lista só tem o nome atualizado.
+ * Cadastra professores: nome completo, e-mail e WhatsApp (todos obrigatórios).
+ * Vários de uma vez: um por linha, "Nome; e-mail; WhatsApp". Quem já está na lista é atualizado.
  */
 export async function addOrgTeachers(orgId: string, _: State, formData: FormData): Promise<State> {
   const raw = String(formData.get("list") ?? "");
-  const single = { name: String(formData.get("full_name") ?? "").trim(), email: String(formData.get("email") ?? "").trim() };
+  const single = {
+    name: String(formData.get("full_name") ?? "").trim(),
+    email: String(formData.get("email") ?? "").trim(),
+    phone: String(formData.get("phone") ?? "").trim(),
+  };
   const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const parsed: { full_name: string; email: string }[] = [];
-  const bad: string[] = [];
-  if (single.name || single.email) lines.unshift(`${single.name}; ${single.email}`);
-  for (const l of lines) {
-    const m = /([^\s<>;,]+@[^\s<>;,]+\.[^\s<>;,]+)/.exec(l);
-    const email = m?.[1].toLowerCase() ?? "";
-    const name = l.replace(m?.[0] ?? "", "").replace(/[<>;,\t]+/g, " ").replace(/\s+/g, " ").trim();
-    if (!EMAIL.test(email) || !name) bad.push(l);
-    else parsed.push({ full_name: name.slice(0, 120), email });
+  if (single.name || single.email || single.phone) {
+    if (!single.name) return { error: "Informe o nome completo do professor." };
+    if (!EMAIL.test(single.email)) return { error: "Informe um e-mail válido." };
+    if (single.phone.replace(/\D/g, "").length < 10) return { error: "Informe o WhatsApp com DDD." };
+    lines.unshift(`${single.name}; ${single.email}; ${single.phone}`);
   }
-  if (!parsed.length) return { error: bad.length ? `Não entendi: ${bad.slice(0, 3).join(" | ")}. Use "Nome; e-mail".` : "Informe o nome e o e-mail do professor." };
+  const parsed: { full_name: string; email: string; phone: string }[] = [];
+  const bad: string[] = [];
+  for (const l of lines) {
+    const t = parseTeacherLine(l);
+    if (t) parsed.push(t);
+    else bad.push(l);
+  }
+  if (!parsed.length)
+    return { error: bad.length ? `Não entendi: ${bad.slice(0, 3).join(" | ")}. Use "Nome; e-mail; WhatsApp".` : "Informe nome completo, e-mail e WhatsApp do professor." };
   const supabase = await createClient();
   const { error } = await supabase
     .from("organization_members")
     .upsert(parsed.map((p) => ({ ...p, org_id: orgId })), { onConflict: "org_id,email" });
-  if (error) return { error: error.message };
+  if (error) {
+    if (/phone/i.test(error.message)) return { error: "Rode a atualização 0023 no Supabase para salvar o WhatsApp." };
+    return { error: error.message };
+  }
   revalidatePath("/organizacao");
   return {
     ok: true,
-    message: `${parsed.length} ${parsed.length === 1 ? "professor cadastrado" : "professores cadastrados"}.${bad.length ? ` Ficaram de fora: ${bad.join(" | ")}` : ""}`,
+    message: `${parsed.length} ${parsed.length === 1 ? "professor cadastrado" : "professores cadastrados"}.${bad.length ? ` Ficaram de fora (falta nome, e-mail ou WhatsApp): ${bad.join(" | ")}` : ""}`,
   };
 }
 

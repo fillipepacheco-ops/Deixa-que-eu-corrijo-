@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Brain, Check, ClipboardList, Loader2, Moon, NotebookPen, X } from "lucide-react";
+import { Brain, Check, ClipboardList, ListChecks, Loader2, Moon, NotebookPen, X } from "lucide-react";
 import { COUNCIL_FLAGS, NEURO_SUGGESTIONS } from "@/lib/council/flags";
 import { saveCouncilRecord, saveNeuro } from "@/services/council";
 
@@ -49,7 +49,7 @@ export function CouncilBoard({
   const [students, setStudents] = useState(initial);
   const [filter, setFilter] = useState<"todos" | "neuro" | "registros" | "abaixo">("todos");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [classify, setClassify] = useState(false);
+  const [mode, setMode] = useState<"lista" | "neuro" | "registros">("lista");
   const update = (id: string, patch: Partial<CouncilStudent>) => setStudents((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
 
   const active = students.filter((s) => !s.inactive);
@@ -87,19 +87,37 @@ export function CouncilBoard({
             {classAvg !== null && ` · média da turma ${num(classAvg)}`}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setClassify(!classify)}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
-            classify ? "bg-violet-700 text-white" : "bg-violet-50 text-violet-800 ring-1 ring-violet-200"
-          }`}
-        >
-          <Brain size={16} /> {classify ? "Voltar à lista" : "Classificar neurodivergência"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {mode !== "lista" && (
+            <button type="button" onClick={() => setMode("lista")} className="rounded-xl bg-brand-900 px-3.5 py-2 text-[14px] font-bold text-white">
+              Voltar à lista
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMode(mode === "registros" ? "lista" : "registros")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
+              mode === "registros" ? "bg-sky-700 text-white" : "bg-sky-50 text-sky-800 ring-1 ring-sky-200"
+            }`}
+          >
+            <ListChecks size={16} /> Marcar registros da turma
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode(mode === "neuro" ? "lista" : "neuro")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
+              mode === "neuro" ? "bg-violet-700 text-white" : "bg-violet-50 text-violet-800 ring-1 ring-violet-200"
+            }`}
+          >
+            <Brain size={16} /> Classificar neurodivergência
+          </button>
+        </div>
       </div>
 
-      {classify ? (
+      {mode === "neuro" ? (
         <NeuroClassifier students={students} onSaved={(id, neuro) => update(id, { neuro })} />
+      ) : mode === "registros" ? (
+        <RecordsGrid students={students} period={period} onSaved={(id, flags) => update(id, { flags })} />
       ) : (
         <>
           <div className="mb-3 flex flex-wrap gap-2">
@@ -286,6 +304,81 @@ function RecordSheet({
             Pronto
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Marcar os registros da turma toda de uma vez, como na planilha do conselho (cada toque salva). */
+function RecordsGrid({ students, period, onSaved }: { students: CouncilStudent[]; period: string; onSaved: (id: string, flags: string[]) => void }) {
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState("");
+  const toggle = async (s: CouncilStudent, flag: string) => {
+    const next = s.flags.includes(flag) ? s.flags.filter((f) => f !== flag) : [...s.flags, flag];
+    onSaved(s.id, next);
+    setBusy((b) => ({ ...b, [s.id]: true }));
+    const r = await saveCouncilRecord(s.id, period, next, s.note);
+    setBusy((b) => ({ ...b, [s.id]: false }));
+    if (r && "error" in r && r.error) {
+      onSaved(s.id, s.flags);
+      setError(r.error);
+    } else setError("");
+  };
+  const HEAD: Record<string, string> = { atencao: "bg-sky-100 text-sky-900", bom: "bg-brand-100 text-brand-900", apoio: "bg-amber-100 text-amber-900" };
+  const CELL: Record<string, string> = { atencao: "bg-sky-50/60", bom: "bg-brand-50/60", apoio: "bg-amber-50/60" };
+  const BOX: Record<string, string> = { atencao: "bg-sky-600 border-sky-600", bom: "bg-brand-700 border-brand-700", apoio: "bg-amber-500 border-amber-500" };
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-sky-200 bg-white">
+      <p className="border-b border-sky-100 bg-sky-50 px-4 py-3 text-[13px] text-sky-900">
+        Toque nos quadrinhos para marcar. Cada toque já salva. A observação de cada aluno fica no ícone da lista.
+        {error && <span className="ml-2 font-bold text-red-700">{error}</span>}
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[13px]">
+          <thead>
+            <tr>
+              <th className="sticky left-0 z-10 min-w-44 bg-white px-3 py-2 text-left text-[12px] font-bold uppercase text-muted">Aluno</th>
+              {COUNCIL_FLAGS.map((f) => (
+                <th key={f.id} className={`min-w-20 px-1.5 py-2 text-center text-[11px] font-extrabold uppercase leading-tight ${HEAD[f.tone]}`}>
+                  {f.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {students.map((s) => (
+              <tr key={s.id} className={s.inactive ? "opacity-60" : ""}>
+                <td className={`sticky left-0 z-10 px-3 py-2 ${s.neuro ? "bg-violet-50" : "bg-white"}`}>
+                  <span className="flex items-center gap-2">
+                    <span className="w-5 shrink-0 text-right text-[12px] font-bold tabular-nums text-muted">{s.roll ?? "–"}</span>
+                    <span className="max-w-40 truncate font-semibold text-brand-900">{s.name}</span>
+                    {s.neuro && <Brain size={12} className="shrink-0 text-violet-600" />}
+                    {busy[s.id] && <Loader2 size={12} className="shrink-0 animate-spin text-muted" />}
+                  </span>
+                </td>
+                {COUNCIL_FLAGS.map((f) => {
+                  const on = s.flags.includes(f.id);
+                  return (
+                    <td key={f.id} className={`p-0 text-center ${CELL[f.tone]}`}>
+                      <button
+                        type="button"
+                        onClick={() => toggle(s, f.id)}
+                        aria-pressed={on}
+                        aria-label={`${f.label}: ${s.name}`}
+                        className="grid h-11 w-full place-items-center active:scale-90"
+                      >
+                        <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${on ? `${BOX[f.tone]} text-white` : "border-gray-300 bg-white"}`}>
+                          {on && <Check size={15} strokeWidth={3} />}
+                        </span>
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
