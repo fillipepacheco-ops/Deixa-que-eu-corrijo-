@@ -26,9 +26,10 @@ import {
 
 export const metadata: Metadata = { title: "Gestão" };
 
-const FILTERS: { id: "todos" | "lixeira" | "online" | AccessState; label: string }[] = [
+const FILTERS: { id: "todos" | "lixeira" | "online" | "sem_whats" | AccessState; label: string }[] = [
   { id: "todos", label: "Todos" },
   { id: "online", label: "Online agora" },
+  { id: "sem_whats", label: "Sem WhatsApp" },
   { id: "em_dia", label: "Em dia" },
   { id: "vencendo", label: "Vencendo" },
   { id: "atrasado", label: "Atrasados" },
@@ -79,10 +80,18 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const nowMs = Date.now();
   const isOnline = (r: { last_seen_at?: string | null }) => !!r.last_seen_at && nowMs - new Date(r.last_seen_at).getTime() < ONLINE_MS;
   const count = (id: string) =>
-    id === "lixeira" ? trash.length : id === "todos" ? rows.length : id === "online" ? rows.filter(isOnline).length : rows.filter((r) => r.state === id).length;
+    id === "lixeira"
+      ? trash.length
+      : id === "todos"
+        ? rows.length
+        : id === "online"
+          ? rows.filter(isOnline).length
+          : id === "sem_whats"
+            ? rows.filter((r) => !r.phone).length
+            : rows.filter((r) => r.state === id).length;
   const term = q.trim().toLowerCase();
   const shown = (f === "lixeira" ? trash : rows)
-    .filter((r) => f === "todos" || f === "lixeira" || (f === "online" ? isOnline(r) : r.state === f))
+    .filter((r) => f === "todos" || f === "lixeira" || (f === "online" ? isOnline(r) : f === "sem_whats" ? !r.phone : r.state === f))
     .filter((r) => !term || `${r.full_name ?? ""} ${r.email ?? ""}`.toLowerCase().includes(term));
 
   const paying = rows.filter((r) => r.state === "em_dia" || r.state === "vencendo" || r.state === "atrasado");
@@ -355,11 +364,17 @@ function WhatsRow({ r }: { r: Subscription & { state: AccessState } }) {
       ) : (
         <span className="text-[12px] font-semibold text-amber-800">Sem WhatsApp cadastrado</span>
       )}
-      <details className="text-[13px]">
-        <summary className="cursor-pointer font-bold text-brand-700">{r.phone ? "Trocar número" : "Anotar número"}</summary>
+      <details className="w-full text-[13px] sm:w-auto">
+        <summary
+          className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 py-2 font-bold ${
+            r.phone ? "text-brand-700 ring-1 ring-line" : "bg-amber-50 text-amber-900 ring-1 ring-amber-300"
+          }`}
+        >
+          <MessageCircle size={15} /> {r.phone ? "Trocar número" : "+ Adicionar WhatsApp"}
+        </summary>
         <form action={adminSetPhone.bind(null, r.user_id)} className="mt-2 flex flex-wrap items-center gap-2">
-          <input type="tel" name="phone" defaultValue={r.phone ?? ""} placeholder="(61) 99999-9999" className="field w-48! py-1.5!" />
-          <button className={buttonClass("secondary")}>Salvar</button>
+          <input type="tel" name="phone" inputMode="tel" defaultValue={r.phone ?? ""} placeholder="(61) 99999-9999" className="field w-52! py-2!" required />
+          <button className={buttonClass("primary")}>Salvar número</button>
         </form>
       </details>
     </div>
