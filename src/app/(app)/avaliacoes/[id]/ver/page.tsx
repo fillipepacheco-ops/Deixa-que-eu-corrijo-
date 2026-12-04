@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PdfViewer } from "@/components/viewer/PdfViewer";
 import { FileButton } from "@/components/assessments/FileButton";
 import { buttonClass } from "@/components/ui/button";
-import { fileSlug } from "@/lib/assessment/header";
+import { fileTitle } from "@/lib/assessment/header";
 import { PrintPanel } from "@/components/assessments/PrintPanel";
 import { loadAssessment, loadStudents } from "@/services/assessment-data";
 import { sheetQuestionsFrom } from "@/lib/answer-sheet/layout";
@@ -30,7 +30,6 @@ export default async function VerProvaPage({
 
   const isCard = doc === "cartao";
   const src = isCard ? `/api/avaliacoes/${id}/cartoes` : `/api/avaliacoes/${id}/pdf?modo=branco`;
-  const slug = fileSlug(a.title);
   const tab = (active: boolean) =>
     `inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[14px] font-semibold transition ${
       active ? "bg-white text-brand-900 shadow-sm" : "text-brand-700 hover:bg-white/60"
@@ -62,7 +61,7 @@ export default async function VerProvaPage({
           <FileButton
             key={src}
             href={src}
-            filename={isCard ? `cartoes-${slug}.pdf` : `${slug}.pdf`}
+            filename={`${fileTitle(a.title, a.class_name, isCard ? "Cartões" : "")}.pdf`}
             mime="application/pdf"
             icon={<FileDown size={24} />}
             title="Imprimir ou salvar"
@@ -82,7 +81,7 @@ export default async function VerProvaPage({
       <div className="mt-6">
         <PrintPanel
           assessmentId={id}
-          slug={slug}
+          title={a.title}
           students={students}
           className={a.class_name ?? null}
           hasQuestions={data.questions.length > 0}

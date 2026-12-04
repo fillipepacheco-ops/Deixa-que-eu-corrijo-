@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { columnText, combineScores, formatNumber, formatRaw, passes, sortStudents, tableText, type Combine, type DiaryFormat } from "@/lib/results/diary";
-import { formatDateBR } from "@/lib/assessment/header";
+import { fileTitle, formatDateBR } from "@/lib/assessment/header";
 import { FileButton } from "@/components/assessments/FileButton";
 import { CopyButton } from "./CopyButton";
 import { DiaryFormatCard } from "./DiaryFormatCard";
@@ -76,7 +76,8 @@ export function ClassBoard({
   const fmtParam = encodeURIComponent(JSON.stringify(fmt));
   const query = `ids=${chosen.map((a) => a.id).join(",")}&juntar=${combine}&formato=${fmtParam}`;
 
-  const resultColumn = () => columnText(results.map((r, i) => (ordered[i].inactive && !chosen.some((a) => a.scores[ordered[i].id] !== undefined) ? "" : formatNumber(r.value, fmt))));
+  const fmtCopy = { ...fmt, decimal: "." as const }; // na cópia, decimal com ponto
+  const resultColumn = () => columnText(results.map((r, i) => (ordered[i].inactive && !chosen.some((a) => a.scores[ordered[i].id] !== undefined) ? "" : formatNumber(r.value, fmtCopy))));
   const fullTable = () =>
     tableText([
       ["Nº", ...(fmt.showRegistration ? ["Matrícula"] : []), "Aluno", ...chosen.map((a) => a.title), resultLabel],
@@ -84,8 +85,8 @@ export function ClassBoard({
         s.roll_number ? String(s.roll_number) : "",
         ...(fmt.showRegistration ? [s.registration ?? ""] : []),
         s.name,
-        ...chosen.map((a) => (a.scores[s.id] === undefined ? fmt.absent : num(a.scores[s.id]))),
-        ordered[i].inactive && !chosen.some((a) => a.scores[s.id] !== undefined) ? "" : formatNumber(results[i].value, fmt),
+        ...chosen.map((a) => (a.scores[s.id] === undefined ? fmt.absent : formatRaw(a.scores[s.id], "."))),
+        ordered[i].inactive && !chosen.some((a) => a.scores[s.id] !== undefined) ? "" : formatNumber(results[i].value, fmtCopy),
       ]),
     ]);
 
@@ -158,10 +159,15 @@ export function ClassBoard({
           ) : (
             <div className="grid gap-2.5 sm:grid-cols-2">
               <CopyButton primary text={resultColumn} label="Copiar só o resultado" hint="Uma nota por linha, na ordem da lista" />
+              <CopyButton
+                text={() => tableText([["Aluno", resultLabel], ...ordered.map((s, i) => [s.name, ordered[i].inactive && !chosen.some((a) => a.scores[s.id] !== undefined) ? "" : formatNumber(results[i].value, fmtCopy)])])}
+                label="Copiar nome e nota"
+                hint="Só o nome completo e o resultado"
+              />
               <CopyButton text={fullTable} label="Copiar a tabela inteira" hint="Cole numa planilha: cada coisa na sua coluna" />
               <FileButton
                 href={`/api/resultados/turma/${classId}/arquivo?tipo=pdf&${query}`}
-                filename={`notas-turma-${className}.pdf`.replace(/\s+/g, "-")}
+                filename={`${fileTitle("Notas da turma", className)}.pdf`}
                 mime="application/pdf"
                 title="Notas da turma (PDF)"
                 subtitle="Para imprimir ou arquivar"
@@ -169,7 +175,7 @@ export function ClassBoard({
               />
               <FileButton
                 href={`/api/resultados/turma/${classId}/arquivo?tipo=planilha&${query}`}
-                filename={`notas-turma-${className}.csv`.replace(/\s+/g, "-")}
+                filename={`${fileTitle("Notas da turma", className)}.csv`}
                 mime="text/csv"
                 title="Planilha (Excel)"
                 subtitle="Abre no Excel, Google Planilhas e Numbers"

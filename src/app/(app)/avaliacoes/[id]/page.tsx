@@ -23,7 +23,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { HeaderFields } from "@/components/assessments/HeaderFields";
 import { QuestionEditor } from "@/components/assessments/QuestionEditor";
 import { PrintPanel } from "@/components/assessments/PrintPanel";
-import { fileSlug, formatDateBR } from "@/lib/assessment/header";
+import { formatDateBR } from "@/lib/assessment/header";
 import { QUESTION_TYPE_NAMES } from "@/lib/assessment/question-form";
 import type { QuestionType } from "@/lib/models/types";
 
@@ -46,7 +46,6 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
   ]);
 
   const objective = questions.filter((q) => q.type === "multiple_choice" || q.type === "true_false");
-  const slug = fileSlug(assessment.title);
 
   return (
     <>
@@ -77,7 +76,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
       {/* Impressão: turma toda ou um aluno (prova, cartão ou os dois juntos) */}
       <PrintPanel
         assessmentId={id}
-        slug={slug}
+        title={assessment.title}
         students={students}
         className={assessment.class_name ?? null}
         hasQuestions={questions.length > 0}

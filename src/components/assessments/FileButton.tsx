@@ -66,7 +66,8 @@ export function FileButton({
 
   async function share(file: File) {
     try {
-      await navigator.share({ files: [file], title: file.name });
+      // só o arquivo: com "title" o iPad/iPhone salva também um "texto N" junto no Arquivos
+      await navigator.share({ files: [file] });
     } catch (e) {
       // cancelado pelo usuário: tudo bem. Outro erro: tenta baixar.
       if (!(e instanceof DOMException && e.name === "AbortError")) download(file);

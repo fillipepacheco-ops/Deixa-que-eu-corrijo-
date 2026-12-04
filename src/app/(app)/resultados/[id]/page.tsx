@@ -55,6 +55,7 @@ export default async function ResultadoPage({ params }: { params: Promise<{ id: 
           <ResultsBoard
             assessmentId={id}
             title={a.title}
+            className={a.class_name}
             maxScore={a.max_score}
             school={res.school}
             initialFormat={res.format}

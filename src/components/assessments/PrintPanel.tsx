@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FileDown, FileStack, FileText, Printer, ScanLine, User, Users } from "lucide-react";
 import { FileButton } from "./FileButton";
+import { fileTitle } from "@/lib/assessment/header";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -12,14 +13,14 @@ const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
  */
 export function PrintPanel({
   assessmentId,
-  slug,
+  title,
   students,
   className,
   hasQuestions,
   hasObjective,
 }: {
   assessmentId: string;
-  slug: string;
+  title: string;
   students: { id: string; name: string; roll_number: number | null }[];
   className: string | null;
   hasQuestions: boolean;
@@ -31,8 +32,9 @@ export function PrintPanel({
   const one = chosen.length === 1 ? chosen[0] : null;
   const base = `/api/avaliacoes/${assessmentId}/imprimir`;
   const who = scope === "aluno" && chosen.length ? `&aluno=${chosen.map((s) => s.id).join(",")}` : "";
-  const slugOf = (n: string) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
-  const whoSlug = scope === "aluno" && chosen.length ? (one ? `-${slugOf(one.name)}` : `-${chosen.length}-alunos`) : "";
+  // nome do arquivo: "1ºK - Avaliação de Recuperação - 2ºBimestre" (+ o aluno, se for de um só)
+  const who1 = scope === "aluno" && chosen.length ? (one ? one.name : `${chosen.length} alunos`) : "";
+  const name = (kind: string, ext = "pdf") => `${fileTitle(title, className, [kind, who1].filter(Boolean).join(" - "))}.${ext}`;
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   const noQ = hasQuestions ? undefined : "Adicione questões primeiro";
@@ -92,7 +94,7 @@ export function PrintPanel({
         <FileButton
           key={`kit${who}`}
           href={`${base}?doc=kit${who}`}
-          filename={`${slug}-prova-e-cartao${whoSlug}.pdf`}
+          filename={name("")}
           mime="application/pdf"
           icon={<FileStack size={24} />}
           title="Prova + cartão"
@@ -102,7 +104,7 @@ export function PrintPanel({
         <FileButton
           key={`prova${who}`}
           href={`${base}?doc=prova${who}`}
-          filename={`${slug}-provas${whoSlug}.pdf`}
+          filename={name("Provas")}
           mime="application/pdf"
           icon={<FileDown size={24} />}
           title={scope === "turma" ? "Provas da turma" : one ? "Prova do aluno" : "Provas dos marcados"}
@@ -112,7 +114,7 @@ export function PrintPanel({
         <FileButton
           key={`cartao${who}`}
           href={`${base}?doc=cartao${who}`}
-          filename={`${slug}-cartoes${whoSlug}.pdf`}
+          filename={name("Cartões")}
           mime="application/pdf"
           icon={<ScanLine size={24} />}
           title={scope === "turma" ? "Cartões da turma" : one ? "Cartão do aluno" : "Cartões dos marcados"}
@@ -123,7 +125,7 @@ export function PrintPanel({
           <>
             <FileButton
               href={`${base}?doc=prova&branco=1`}
-              filename={`${slug}-em-branco.pdf`}
+              filename={name("Em branco")}
               mime="application/pdf"
               icon={<FileDown size={24} />}
               title="Prova em branco"
@@ -132,7 +134,7 @@ export function PrintPanel({
             />
             <FileButton
               href={`/api/avaliacoes/${assessmentId}/docx`}
-              filename={`${slug}.docx`}
+              filename={name("", "docx")}
               mime={DOCX}
               icon={<FileText size={24} />}
               title="Prova no Word"

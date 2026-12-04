@@ -16,6 +16,7 @@ import {
   type DiaryFormat,
 } from "@/lib/results/diary";
 import { FileButton } from "@/components/assessments/FileButton";
+import { fileTitle } from "@/lib/assessment/header";
 import { saveManualScore } from "@/services/results";
 import { CopyButton } from "./CopyButton";
 import { DiaryFormatCard } from "./DiaryFormatCard";
@@ -57,6 +58,7 @@ function useLaunched(key: string) {
 export function ResultsBoard({
   assessmentId,
   title,
+  className,
   maxScore,
   school,
   initialFormat,
@@ -65,6 +67,7 @@ export function ResultsBoard({
 }: {
   assessmentId: string;
   title: string;
+  className?: string | null;
   maxScore: number;
   school: string;
   initialFormat: DiaryFormat;
@@ -96,11 +99,15 @@ export function ResultsBoard({
     setLaunched(next);
   }
 
-  const notesColumn = () => columnText(ordered.map(cell));
+  // na cópia (para colar no diário/planilha) o decimal vai sempre com ponto: 7.5
+  const fmtCopy = { ...fmt, decimal: "." as const };
+  const cellCopy = (r: BoardRow) => (r.inactive && r.score === null ? "" : diaryText(r.score, maxScore, fmtCopy));
+  const notesColumn = () => columnText(ordered.map(cellCopy));
+  const nameAndScore = () => tableText([["Aluno", "Nota"], ...ordered.map((r) => [r.name, cellCopy(r)])]);
   const fullTable = () =>
     tableText([
       ["Nº", ...(fmt.showRegistration ? ["Matrícula"] : []), "Aluno", "Nota"],
-      ...ordered.map((r) => [r.roll_number ? String(r.roll_number) : "", ...(fmt.showRegistration ? [r.registration ?? ""] : []), r.name, cell(r)]),
+      ...ordered.map((r) => [r.roll_number ? String(r.roll_number) : "", ...(fmt.showRegistration ? [r.registration ?? ""] : []), r.name, cellCopy(r)]),
     ]);
 
   return (
@@ -129,10 +136,11 @@ export function ResultsBoard({
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <CopyButton primary text={notesColumn} label="Copiar só as notas" hint="Uma por linha, na ordem da lista — cole na coluna do diário" />
+            <CopyButton text={nameAndScore} label="Copiar nome e nota" hint="Só o nome completo e a nota de cada aluno" />
             <CopyButton text={fullTable} label="Copiar nº, nome e nota" hint="Cole numa planilha: cada coisa cai na sua coluna" />
             <FileButton
               href={`/api/resultados/${assessmentId}/arquivo?tipo=pdf&formato=${fmtParam}`}
-              filename={`notas-${title}.pdf`.replace(/\s+/g, "-")}
+              filename={`${fileTitle(title, className, "Notas")}.pdf`}
               mime="application/pdf"
               title="Lista de notas (PDF)"
               subtitle="Para imprimir, conferir ou arquivar"
@@ -140,7 +148,7 @@ export function ResultsBoard({
             />
             <FileButton
               href={`/api/resultados/${assessmentId}/arquivo?tipo=planilha&formato=${fmtParam}`}
-              filename={`notas-${title}.csv`.replace(/\s+/g, "-")}
+              filename={`${fileTitle(title, className, "Notas")}.csv`}
               mime="text/csv"
               title="Planilha (Excel)"
               subtitle="Abre no Excel, Google Planilhas e Numbers"

@@ -74,4 +74,18 @@ export function fileSlug(s: string): string {
   );
 }
 
+/**
+ * Nome legível do arquivo: "1ºK - Avaliação de Recuperação - 2ºBimestre".
+ * Turma + título (sem repetir a turma se o título já começa com ela); só tira os caracteres
+ * que o Windows/iPad não aceitam em nome de arquivo.
+ */
+export function fileTitle(title: string, className?: string | null, extra?: string): string {
+  const clean = (x: string) => x.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim();
+  const t = clean(title) || "Avaliação";
+  const c = clean(className ?? "");
+  const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const parts = [c && !fold(t).startsWith(fold(c)) ? c : "", t, extra ? clean(extra) : ""].filter(Boolean);
+  return parts.join(" - ").slice(0, 120);
+}
+
 export const QUESTION_LABEL = (n: number) => `QUESTÃO ${String(n).padStart(2, "0")}`;

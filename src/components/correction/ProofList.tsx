@@ -20,7 +20,7 @@ async function shareProof(url: string, name: string) {
     const blob = await (await fetch(url)).blob();
     const file = new File([blob], `comprovante-${name.toLowerCase().replace(/\s+/g, "-")}.jpg`, { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: `Comprovante de correção — ${name}` });
+      await navigator.share({ files: [file] }); // sem title: o iPad salvaria um "texto N" junto
       return;
     }
     const a = document.createElement("a");
