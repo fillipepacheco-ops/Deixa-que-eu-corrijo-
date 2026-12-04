@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArchiveRestore, MessageCircle, Search, Trash2, Undo2 } from "lucide-react";
+import { ArchiveRestore, Gift, MessageCircle, Search, Trash2, Undo2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccess } from "@/services/access";
 import { adminOrg, adminOrgPrice } from "@/services/organizations";
-import { adminChangePlan, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSetPhone, adminSubscription } from "@/services/billing";
+import { adminChangePlan, adminGrantFree, adminRemoveFreeInvite, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSetPhone, adminSubscription } from "@/services/billing";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { ActionForm } from "@/components/ui/ActionForm";
 import { buttonClass } from "@/components/ui/button";
 import {
   PLANS,
@@ -26,10 +27,11 @@ import {
 
 export const metadata: Metadata = { title: "Gestão" };
 
-const FILTERS: { id: "todos" | "lixeira" | "online" | "sem_whats" | AccessState; label: string }[] = [
+const FILTERS: { id: "todos" | "lixeira" | "online" | "sem_whats" | "gratis" | AccessState; label: string }[] = [
   { id: "todos", label: "Todos" },
   { id: "online", label: "Online agora" },
   { id: "sem_whats", label: "Sem WhatsApp" },
+  { id: "gratis", label: "Gratuitos" },
   { id: "em_dia", label: "Em dia" },
   { id: "vencendo", label: "Vencendo" },
   { id: "atrasado", label: "Atrasados" },
@@ -63,15 +65,16 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const { f = "todos", q = "" } = await searchParams;
   // contas na lixeira há mais de 30 dias são apagadas de vez
   await supabase.rpc("admin_purge_trash");
-  const [{ data, error }, { data: changes }, { data: orgData }, { data: orgMembers }] = await Promise.all([
+  const [{ data, error }, { data: changes }, { data: orgData }, { data: orgMembers }, { data: freeInvites }] = await Promise.all([
     supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
     supabase.from("subscription_changes").select("user_id, action, at").eq("undone", false).order("at", { ascending: false }),
     supabase.from("organizations").select("*").order("created_at", { ascending: false }),
     supabase.from("organization_members").select("org_id, user_id"),
+    supabase.from("free_access_invites").select("email, created_at").order("created_at", { ascending: false }),
   ]);
   const lastChange = new Map<string, { action: string; at: string }>();
   for (const c of changes ?? []) if (!lastChange.has(c.user_id)) lastChange.set(c.user_id, c);
-  const ACTION_NAME: Record<string, string> = { pagou: "+30 dias", suspender: "suspensão", reativar: "reativação", plano: "troca de plano", data: "mudança de vencimento" };
+  const ACTION_NAME: Record<string, string> = { pagou: "+30 dias", suspender: "suspensão", reativar: "reativação", plano: "troca de plano", data: "mudança de vencimento", gratis: "acesso gratuito", tirar_gratis: "fim do acesso gratuito" };
   const today = todayISO();
   const all = ((data ?? []) as Subscription[]).filter((s) => s.user_id !== user.id).map((s) => ({ ...s, state: accessState(s, today) }));
   const trash = all.filter((s) => s.deleted_at);
@@ -88,13 +91,15 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
           ? rows.filter(isOnline).length
           : id === "sem_whats"
             ? rows.filter((r) => !r.phone).length
-            : rows.filter((r) => r.state === id).length;
+            : id === "gratis"
+              ? rows.filter((r) => r.free).length
+              : rows.filter((r) => r.state === id).length;
   const term = q.trim().toLowerCase();
   const shown = (f === "lixeira" ? trash : rows)
-    .filter((r) => f === "todos" || f === "lixeira" || (f === "online" ? isOnline(r) : f === "sem_whats" ? !r.phone : r.state === f))
+    .filter((r) => f === "todos" || f === "lixeira" || (f === "online" ? isOnline(r) : f === "sem_whats" ? !r.phone : f === "gratis" ? !!r.free : r.state === f))
     .filter((r) => !term || `${r.full_name ?? ""} ${r.email ?? ""}`.toLowerCase().includes(term));
 
-  const paying = rows.filter((r) => r.state === "em_dia" || r.state === "vencendo" || r.state === "atrasado");
+  const paying = rows.filter((r) => !r.free && (r.state === "em_dia" || r.state === "vencendo" || r.state === "atrasado"));
   const mrr = paying.reduce((sum, r) => sum + PLANS[r.plan].cents, 0);
 
   return (
@@ -110,6 +115,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
         <Card className="p-4">
           <p className="text-[13px] font-semibold text-muted">Assinantes ativos</p>
           <p className="text-[28px] font-extrabold text-brand-900">{paying.length}</p>
+          {count("gratis") > 0 && <p className="text-[12px] text-muted">+ {count("gratis")} com acesso gratuito</p>}
         </Card>
         <Card className="p-4">
           <p className="text-[13px] font-semibold text-muted">Receita mensal</p>
@@ -120,6 +126,40 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
           <p className="text-[28px] font-extrabold text-red-700">{count("atrasado") + count("bloqueado") + rows.filter((r) => r.state === "aguardando" && !r.guest).length}</p>
         </Card>
       </div>
+
+      <details className="mb-6 rounded-2xl border border-violet-200 bg-violet-50/50" open={(freeInvites ?? []).length > 0}>
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[15px] font-extrabold text-violet-900">
+          <Gift size={18} /> Dar acesso gratuito
+          {(freeInvites ?? []).length > 0 && (
+            <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">{(freeInvites ?? []).length} aguardando conta</span>
+          )}
+        </summary>
+        <div className="border-t border-violet-200 px-4 py-4">
+          <p className="mb-3 text-[13px] text-violet-900">
+            Acesso completo, sem vencimento e sem cobrança. Se a pessoa já tem conta, libera na hora; se ainda não tem, libera sozinho quando ela criar a conta com
+            este e-mail. Para quem já aparece na lista abaixo, dá também para usar o botão <b>Acesso gratuito</b> no cartão dela.
+          </p>
+          <ActionForm action={adminGrantFree} submitLabel="Liberar acesso gratuito" resetOnSuccess className="max-w-md">
+            <label className="label" htmlFor="free-email">
+              E-mail da pessoa
+            </label>
+            <input className="field" id="free-email" name="email" type="email" placeholder="nome@exemplo.com" required />
+          </ActionForm>
+          {(freeInvites ?? []).length > 0 && (
+            <ul className="mt-4 divide-y divide-violet-100 rounded-xl border border-violet-200 bg-white">
+              {(freeInvites as { email: string; created_at: string }[]).map((i) => (
+                <li key={i.email} className="flex items-center gap-3 px-3 py-2 text-[14px]">
+                  <span className="min-w-0 flex-1 truncate font-semibold text-ink">{i.email}</span>
+                  <span className="text-[12px] text-muted">ainda não criou a conta</span>
+                  <ConfirmButton variant="secondary" action={adminRemoveFreeInvite.bind(null, i.email)} message={`Cancelar o acesso gratuito reservado para ${i.email}?`}>
+                    <Trash2 size={14} />
+                  </ConfirmButton>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
 
       {(orgData ?? []).length > 0 && (
         <section className="mb-7">
@@ -258,9 +298,15 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                           }`}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${BADGE[r.state]}`}>
-                    {r.state === "aguardando" && r.guest ? "Convidado · Prova Multi" : STATE_LABEL[r.state]}
-                  </span>
+                  {r.free && r.status === "active" ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-1 text-[12px] font-bold text-violet-800">
+                      <Gift size={12} /> Acesso gratuito
+                    </span>
+                  ) : (
+                    <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${BADGE[r.state]}`}>
+                      {r.state === "aguardando" && r.guest ? "Convidado · Prova Multi" : STATE_LABEL[r.state]}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
                   <form action={adminChangePlan.bind(null, r.user_id)} className="flex items-center gap-1.5">
@@ -270,11 +316,15 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                     </select>
                     <button className="font-bold text-brand-700">ok</button>
                   </form>
+                  {r.free ? (
+                    <span className="font-semibold text-violet-800">Gratuito · sem vencimento</span>
+                  ) : (
                   <span>
                     Pago até <b className="text-ink">{brDate(r.paid_until)}</b>
                     {left !== null && left >= 0 && ` (faltam ${left} dias)`}
                     {left !== null && left < 0 && r.paid_until && ` (bloqueio em ${brDate(blockDate(r.paid_until))})`}
                   </span>
+                  )}
                 </div>
                 <WhatsRow r={r} />
                 <details className="mt-2">
@@ -294,6 +344,23 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                   <form action={adminSubscription.bind(null, r.user_id, "pagou", undefined)}>
                     <button className={buttonClass("primary")}>Confirmar pagamento (+30 dias)</button>
                   </form>
+                  {r.free ? (
+                    <ConfirmButton
+                      variant="secondary"
+                      action={adminSubscription.bind(null, r.user_id, "tirar_gratis", undefined)}
+                      message={`Tirar o acesso gratuito de ${r.full_name || r.email}? Volta a ser assinante comum, vencendo hoje (bloqueia em 14 dias se não pagar).`}
+                    >
+                      <Gift size={15} /> Tirar acesso gratuito
+                    </ConfirmButton>
+                  ) : (
+                    <ConfirmButton
+                      variant="secondary"
+                      action={adminSubscription.bind(null, r.user_id, "gratis", undefined)}
+                      message={`Dar acesso gratuito para ${r.full_name || r.email}? Acesso completo, sem vencimento e sem cobrança, até você tirar.`}
+                    >
+                      <Gift size={15} /> Acesso gratuito
+                    </ConfirmButton>
+                  )}
                   {r.status === "suspended" ? (
                     <form action={adminSubscription.bind(null, r.user_id, "reativar", undefined)}>
                       <button className={buttonClass("secondary")}>Reativar</button>

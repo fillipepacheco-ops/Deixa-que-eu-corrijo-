@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, CheckCircle2, ChevronDown, Clock, MessageCircle, Plus, Trash2, Users } from "lucide-react";
+import { Building2, CheckCircle2, ChevronDown, Clock, MessageCircle, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { Card, PageHeader } from "@/components/ui/PageHeader";
@@ -7,7 +7,7 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { ShareButtons } from "@/components/multi/InviteShare";
 import { buttonClass } from "@/components/ui/button";
-import { addOrgTeachers, createOrganization, removeOrgTeacher, renameOrganization } from "@/services/organizations";
+import { addOrgTeachers, createOrganization, removeOrgTeacher, renameOrganization, setOrgRole } from "@/services/organizations";
 import { brDate, whatsappLink } from "@/lib/billing/plans";
 
 export const metadata: Metadata = { title: "Organização" };
@@ -26,6 +26,7 @@ interface Member {
   full_name: string;
   email: string;
   phone?: string | null;
+  role?: "professor" | "coordenador";
   user_id: string | null;
 }
 
@@ -71,17 +72,20 @@ export default async function OrganizacaoPage() {
   const missing = !!orgRes.error;
   const orgs = (orgRes.data ?? []) as Org[];
   const members = (memRes.data ?? []) as Member[];
-  const mine = orgs.filter((o) => o.owner_id === user?.id);
-  const asTeacher = orgs.filter((o) => o.owner_id !== user?.id);
+  // administra: a direção que criou ou um coordenador cadastrado (já com a conta ligada)
+  const coordinates = (o: Org) => members.some((m) => m.org_id === o.id && m.user_id === user?.id && m.role === "coordenador");
+  const mine = orgs.filter((o) => o.owner_id === user?.id || coordinates(o));
+  const asTeacher = orgs.filter((o) => !mine.includes(o));
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "deixa-que-eu-corrijo.vercel.app"}`;
 
   const rows = mine.map((o) => {
     const list = members.filter((m) => m.org_id === o.id);
-    return { o, list, linked: list.filter((m) => m.user_id).length, total: list.length * o.seat_cents };
+    return { o, list, linked: list.filter((m) => m.user_id).length, total: list.length * o.seat_cents, coord: list.filter((m) => m.role === "coordenador").length };
   });
   const sum = {
     teachers: rows.reduce((a, r) => a + r.list.length, 0),
+    coord: rows.reduce((a, r) => a + r.coord, 0),
     linked: rows.reduce((a, r) => a + r.linked, 0),
     total: rows.reduce((a, r) => a + r.total, 0),
     active: rows.filter((r) => r.o.status === "active").length,
@@ -128,8 +132,11 @@ export default async function OrganizacaoPage() {
               <p className="text-[12px] text-muted">{sum.active} ativas</p>
             </div>
             <div className="rounded-xl bg-brand-50/70 p-3">
-              <p className="text-[12px] font-semibold text-muted">Professores</p>
+              <p className="text-[12px] font-semibold text-muted">Cadastrados</p>
               <p className="text-[26px] font-extrabold text-brand-900">{sum.teachers}</p>
+              <p className="text-[12px] text-muted">
+                {sum.coord} {sum.coord === 1 ? "coordenador" : "coordenadores"}
+              </p>
             </div>
             <div className="rounded-xl bg-brand-50/70 p-3">
               <p className="text-[12px] font-semibold text-muted">Já entraram</p>
@@ -147,7 +154,7 @@ export default async function OrganizacaoPage() {
                 <tr className="border-b border-line text-[12px] uppercase text-muted">
                   <th className="py-2 pr-3 font-bold">Escola</th>
                   <th className="py-2 pr-3 font-bold">Situação</th>
-                  <th className="py-2 pr-3 text-right font-bold">Professores</th>
+                  <th className="py-2 pr-3 text-right font-bold">Cadastrados</th>
                   <th className="py-2 pr-3 text-right font-bold">Entraram</th>
                   <th className="py-2 text-right font-bold">Por mês</th>
                 </tr>
@@ -174,7 +181,7 @@ export default async function OrganizacaoPage() {
         </Card>
       )}
 
-      {rows.map(({ o, list, linked, total }) => {
+      {rows.map(({ o, list, linked, total, coord }) => {
         const inviteText =
           `Olá, professores! A ${o.name} assinou o *Deixa que eu Corrijo* para vocês: provas prontas em PDF e Word, correção pela câmera do celular, notas para o diário e modo game.\n\n` +
           `Crie a sua conta com o seu e-mail (é por conta da escola):\n\n` +
@@ -191,7 +198,11 @@ export default async function OrganizacaoPage() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[19px] font-extrabold text-brand-900">{o.name}</span>
                 <span className="block text-[13px] font-semibold">
-                  <Status o={o} /> <span className="text-muted">· {list.length} prof. · {money(total)}/mês</span>
+                  <Status o={o} />{" "}
+                  <span className="text-muted">
+                    · {list.length} cadastrados{coord ? ` (${coord} coord.)` : ""} · {money(total)}/mês
+                    {o.owner_id !== user?.id && " · você é coordenador(a)"}
+                  </span>
                 </span>
               </span>
               <ChevronDown size={20} className="shrink-0 text-muted transition group-open:rotate-180" />
@@ -200,7 +211,7 @@ export default async function OrganizacaoPage() {
             <div className="space-y-4 border-t border-line p-5">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-brand-50/70 p-3">
-                  <p className="text-[12px] font-semibold text-muted">Professores cadastrados</p>
+                  <p className="text-[12px] font-semibold text-muted">Professores e coordenadores</p>
                   <p className="text-[26px] font-extrabold text-brand-900">{list.length}</p>
                 </div>
                 <div className="rounded-xl bg-brand-50/70 p-3">
@@ -226,10 +237,23 @@ export default async function OrganizacaoPage() {
 
               <div className="rounded-2xl border border-line p-4">
                 <h3 className="mb-3 flex items-center gap-2 text-[16px] font-extrabold text-brand-900">
-                  <Users size={18} /> Cadastrar professor
+                  <Users size={18} /> Cadastrar professor ou coordenador
                 </h3>
+                <p className="mb-3 text-[13px] text-muted">
+                  O <b className="text-ink">coordenador</b> usa o app completo e também administra esta escola aqui na Organização (vê o resumo, cadastra e tira professores),
+                  como a direção. Ele entra na mensalidade como um professor.
+                </p>
                 <ActionForm action={addOrgTeachers.bind(null, o.id)} submitLabel="Cadastrar" resetOnSuccess className="space-y-3">
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <label className="label" htmlFor={`r-${o.id}`}>
+                        Função *
+                      </label>
+                      <select className="field" id={`r-${o.id}`} name="role" defaultValue="professor">
+                        <option value="professor">Professor</option>
+                        <option value="coordenador">Coordenador</option>
+                      </select>
+                    </div>
                     <div>
                       <label className="label" htmlFor={`n-${o.id}`}>
                         Nome completo *
@@ -254,7 +278,7 @@ export default async function OrganizacaoPage() {
                     <textarea
                       name="list"
                       className="field mt-2 min-h-32 text-[14px]"
-                      placeholder={"Um por linha: Nome; e-mail; WhatsApp\nAna Souza; ana@escola.com; 61 99999-1234\nCarlos Lima; carlos@escola.com; 61 98888-4321"}
+                      placeholder={"Um por linha: Nome; e-mail; WhatsApp\nAna Souza; ana@escola.com; 61 99999-1234\nMarta Reis; marta@escola.com; 61 98888-4321; coordenadora"}
                     />
                   </details>
                 </ActionForm>
@@ -263,7 +287,7 @@ export default async function OrganizacaoPage() {
               <div className="divide-y divide-line rounded-2xl border border-line">
                 <div className="flex flex-wrap items-center justify-between gap-2 p-4">
                   <p className="text-[14px] font-bold text-brand-900">
-                    {list.length} {list.length === 1 ? "professor" : "professores"} · {linked} já {linked === 1 ? "entrou" : "entraram"}
+                    {list.length} {list.length === 1 ? "cadastrado" : "cadastrados"} · {linked} já {linked === 1 ? "entrou" : "entraram"}
                   </p>
                   {list.length > 0 && <ShareButtons text={inviteText} copyLabel="Copiar convite do grupo" whatsLabel="Mandar no grupo" />}
                 </div>
@@ -272,7 +296,14 @@ export default async function OrganizacaoPage() {
                   return (
                     <div key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-brand-900">{m.full_name}</p>
+                        <p className="flex items-center gap-2 truncate font-semibold text-brand-900">
+                          <span className="truncate">{m.full_name}</span>
+                          {m.role === "coordenador" && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-800">
+                              <ShieldCheck size={11} /> Coordenador
+                            </span>
+                          )}
+                        </p>
                         <p className="truncate text-[13px] text-muted">
                           {m.email}
                           {m.phone ? ` · ${m.phone}` : <span className="text-amber-700"> · sem WhatsApp</span>}
@@ -285,6 +316,19 @@ export default async function OrganizacaoPage() {
                         <a href={wa} target="_blank" rel="noreferrer" className={`${buttonClass("secondary")} gap-1.5`} title="Mandar convite no WhatsApp">
                           <MessageCircle size={15} /> {m.user_id ? "WhatsApp" : "Convidar"}
                         </a>
+                      )}
+                      {m.user_id !== user?.id && (
+                        <ConfirmButton
+                          variant="secondary"
+                          action={setOrgRole.bind(null, m.id, m.role === "coordenador" ? "professor" : "coordenador")}
+                          message={
+                            m.role === "coordenador"
+                              ? `Voltar ${m.full_name} para professor? Deixa de administrar a escola na Organização.`
+                              : `Tornar ${m.full_name} coordenador? Passa a administrar a escola na Organização (ver o resumo, cadastrar e tirar professores).`
+                          }
+                        >
+                          <ShieldCheck size={15} /> {m.role === "coordenador" ? "Tirar coordenação" : "Tornar coordenador"}
+                        </ConfirmButton>
                       )}
                       <ConfirmButton variant="secondary" action={removeOrgTeacher.bind(null, m.id)} message={`Tirar ${m.full_name} da organização? Ele perde o acesso pago pela escola.`}>
                         <Trash2 size={15} />

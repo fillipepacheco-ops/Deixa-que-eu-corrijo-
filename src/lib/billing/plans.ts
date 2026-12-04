@@ -55,6 +55,8 @@ export interface Subscription {
   phone?: string | null;
   /** Última vez que o app esteve aberto (aviso a cada minuto). */
   last_seen_at?: string | null;
+  /** Acesso gratuito dado pelo gestor (sem vencimento e sem cobrança). */
+  free?: boolean;
 }
 
 /** Link do WhatsApp com a mensagem pronta. Número sem DDI ganha o 55 do Brasil. */

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { EMAIL, parseTeacherLine } from "@/lib/org/teachers";
+import { EMAIL, parseTeacherLine, type OrgRole } from "@/lib/org/teachers";
 
 type State = { error?: string; ok?: boolean; message?: string };
 
@@ -36,9 +36,9 @@ export async function addOrgTeachers(orgId: string, _: State, formData: FormData
     if (!single.name) return { error: "Informe o nome completo do professor." };
     if (!EMAIL.test(single.email)) return { error: "Informe um e-mail válido." };
     if (single.phone.replace(/\D/g, "").length < 10) return { error: "Informe o WhatsApp com DDD." };
-    lines.unshift(`${single.name}; ${single.email}; ${single.phone}`);
+    lines.unshift(`${single.name}; ${single.email}; ${single.phone}${formData.get("role") === "coordenador" ? "; coordenador" : ""}`);
   }
-  const parsed: { full_name: string; email: string; phone: string }[] = [];
+  const parsed: { full_name: string; email: string; phone: string; role: OrgRole }[] = [];
   const bad: string[] = [];
   for (const l of lines) {
     const t = parseTeacherLine(l);
@@ -52,19 +52,29 @@ export async function addOrgTeachers(orgId: string, _: State, formData: FormData
     .from("organization_members")
     .upsert(parsed.map((p) => ({ ...p, org_id: orgId })), { onConflict: "org_id,email" });
   if (error) {
+    if (/role/i.test(error.message)) return { error: "Rode a atualização 0024 no Supabase para cadastrar coordenadores." };
     if (/phone/i.test(error.message)) return { error: "Rode a atualização 0023 no Supabase para salvar o WhatsApp." };
     return { error: error.message };
   }
   revalidatePath("/organizacao");
   return {
     ok: true,
-    message: `${parsed.length} ${parsed.length === 1 ? "professor cadastrado" : "professores cadastrados"}.${bad.length ? ` Ficaram de fora (falta nome, e-mail ou WhatsApp): ${bad.join(" | ")}` : ""}`,
+    message: `${parsed.length} ${parsed.length === 1 ? "pessoa cadastrada" : "pessoas cadastradas"}.${bad.length ? ` Ficaram de fora (falta nome, e-mail ou WhatsApp): ${bad.join(" | ")}` : ""}`,
   };
 }
 
 export async function removeOrgTeacher(memberId: string) {
   const supabase = await createClient();
   await supabase.from("organization_members").delete().eq("id", memberId);
+  revalidatePath("/organizacao");
+}
+
+/** Promove a coordenador (administra a organização junto com a direção) ou volta a professor. */
+export async function setOrgRole(memberId: string, role: OrgRole) {
+  if (role !== "professor" && role !== "coordenador") return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("organization_members").update({ role }).eq("id", memberId);
+  if (error) throw new Error(error.message);
   revalidatePath("/organizacao");
 }
 

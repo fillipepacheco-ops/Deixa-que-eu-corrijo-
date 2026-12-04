@@ -14,7 +14,7 @@ export async function choosePlan(plan: string) {
   redirect("/assinatura");
 }
 
-const ACTIONS = ["pagou", "suspender", "reativar", "plano", "desfazer"] as const;
+const ACTIONS = ["pagou", "suspender", "reativar", "plano", "desfazer", "gratis", "tirar_gratis"] as const;
 
 /** Aba Gestão: confirmar pagamento, suspender, reativar, trocar plano. O banco confere se é o gestor. */
 export async function adminSubscription(userId: string, action: string, plan?: string) {
@@ -82,4 +82,27 @@ export async function saveMyPhone(formData: FormData) {
   const supabase = await createClient();
   await supabase.rpc("set_my_phone", { p_phone: phone });
   revalidatePath("/assinatura");
+}
+
+/** Aba Gestão: acesso gratuito pelo e-mail (conta existente na hora; senão, quando a pessoa criar a conta). */
+export async function adminGrantFree(_: { error?: string; ok?: boolean; message?: string }, formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Informe um e-mail válido." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_grant_free", { p_email: email });
+  if (error) return { error: error.message };
+  revalidatePath("/gestao");
+  return {
+    ok: true,
+    message:
+      data === "conta"
+        ? `Pronto: ${email} já está com acesso gratuito.`
+        : `${email} ainda não tem conta. Assim que criar a conta com este e-mail, o acesso gratuito é liberado sozinho.`,
+  };
+}
+
+export async function adminRemoveFreeInvite(email: string) {
+  const supabase = await createClient();
+  await supabase.from("free_access_invites").delete().eq("email", email);
+  revalidatePath("/gestao");
 }
