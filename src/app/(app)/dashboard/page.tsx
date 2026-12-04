@@ -29,7 +29,7 @@ const SHORTCUTS: Shortcut[] = [
   { label: "Corrigir pela câmera", icon: Camera, href: "/correcao" },
   { label: "Resultados", icon: BarChart3, href: "/resultados" },
   { label: "Banco de questões", icon: Library, href: "/banco-de-questoes" },
-  { label: "Conselho de Classe", icon: ClipboardList },
+  { label: "Conselho de Classe", icon: ClipboardList, href: "/conselho" },
   { label: "Modo game", icon: Gamepad2, href: "/jogos" },
 ];
 
