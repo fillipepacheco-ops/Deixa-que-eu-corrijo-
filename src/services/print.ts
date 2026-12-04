@@ -8,7 +8,7 @@ import { generateAnswerSheetsPdf, type AnswerSheetCard } from "@/lib/pdf/answer-
 import { generateAssessmentPdf } from "@/lib/pdf/assessment-pdf";
 import { LAYOUT_VERSION, sheetQuestionsFrom } from "@/lib/answer-sheet/layout";
 import { examHeader } from "@/lib/assessment/header";
-import { attachQuestionImages, loadAssessment, loadSchoolLogo, loadStudents } from "./assessment-data";
+import { attachQuestionImages, loadAssessment, loadExamFonts, loadSchoolLogo, loadStudents } from "./assessment-data";
 import { questionsForVersion, versionForIndex, versionLabel, versionOrders } from "@/lib/versions/versions";
 
 /** Cartões em branco extras (aluno novo, cartão perdido). Sem turma: um lote em branco. */
@@ -109,12 +109,14 @@ export async function buildPrintPdf(
   let examFor: ((name: string | null, roll: number | null, v: number) => Promise<Uint8Array>) | null = null;
   if (needsExam) {
     await attachQuestionImages(supabase, data.questions);
+    const fonts = await loadExamFonts();
     examFor = async (name, roll, v) =>
       (
         await generateAssessmentPdf({
           assessment: assessmentOf(v),
           questions: questionsOf(v),
           schoolLogo,
+          fonts,
           student: name ? { name, rollNumber: roll } : null,
         })
       ).bytes;

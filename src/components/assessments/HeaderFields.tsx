@@ -17,6 +17,7 @@ export interface HeaderValues {
   instructions?: string | null;
   term?: number | null;
   versions?: number | null;
+  template_options?: { cover?: string } | null;
 }
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -166,6 +167,13 @@ export function HeaderFields({
         <div>
           <label className="label" htmlFor="grade_level">Série</label>
           <input className="field" id="grade_level" name="grade_level" placeholder="Ex.: 9º ano (vazio = da turma)" defaultValue={value.grade_level ?? ""} />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="label" htmlFor="cover">Capa da prova</label>
+          <select className="field" id="cover" name="cover" defaultValue={value.template_options?.cover === "economica" ? "economica" : "completa"}>
+            <option value="completa">Capa completa (1ª página só com cabeçalho e instruções)</option>
+            <option value="economica">Econômica (cabeçalho no topo e questões já na 1ª página)</option>
+          </select>
         </div>
         <div>
           <label className="label" htmlFor="max_score">Nota máxima</label>

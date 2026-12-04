@@ -18,6 +18,7 @@ export interface AssessmentRow {
   annul_policy: Assessment["annul_policy"];
   status: string;
   classes: { name: string } | null;
+  template_options?: { cover?: string } | null;
 }
 
 export interface QuestionRow {
@@ -50,6 +51,7 @@ export function toAssessment(row: AssessmentRow): Assessment {
     annul_policy: row.annul_policy,
     term: (row as { term?: number | null }).term ?? null,
     versions: Math.max(1, Number((row as { versions?: number }).versions ?? 1) || 1),
+    cover: row.template_options?.cover === "economica" ? "economica" : "completa",
   };
 }
 
@@ -158,6 +160,25 @@ async function siteOrigin(): Promise<string> {
     // fora de uma requisição (testes)
   }
   return process.env.NEXT_PUBLIC_SITE_URL ?? "https://deixa-que-eu-corrijo.vercel.app";
+}
+
+/** Fonte da prova: Carlito (mesmas medidas do Calibri), da pasta public/fonts. */
+let examFontsCache: Promise<{ regular: Uint8Array; bold: Uint8Array; italic: Uint8Array } | null> | null = null;
+export function loadExamFonts() {
+  examFontsCache ??= (async () => {
+    const [regular, bold, italic] = await Promise.all(
+      ["Carlito-Regular.ttf", "Carlito-Bold.ttf", "Carlito-Italic.ttf"].map((f) => readInlineImage(`/fonts/${f}`)),
+    );
+    if (!regular || !bold || !italic) {
+      examFontsCache = null; // tenta de novo na próxima prova
+      return null;
+    }
+    return { regular, bold, italic };
+  })().catch(() => {
+    examFontsCache = null;
+    return null;
+  });
+  return examFontsCache;
 }
 
 async function readInlineImage(src: string): Promise<Uint8Array | null> {

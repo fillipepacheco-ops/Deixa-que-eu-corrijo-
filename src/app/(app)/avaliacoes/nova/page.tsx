@@ -34,7 +34,7 @@ export default async function NovaAvaliacaoPage() {
       <PageHeader
         eyebrow="Passo 1 de 2 — Cabeçalho"
         title="Nova avaliação"
-        description="Modelo de larga escala: capa com logo, cabeçalho e instruções; questões em 2 colunas, Arial 12, justificado, espaçamento 1,5. Estes dados também saem nos cartões-resposta."
+        description="Modelo de larga escala: capa com logo, cabeçalho e instruções; questões em 2 colunas, Calibri 8, justificado, margens estreitas (economia na impressão)."
       />
       <Link
         href="/avaliacoes/importar"

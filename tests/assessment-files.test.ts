@@ -15,16 +15,16 @@ function form(entries: [string, string][]) {
   return fd;
 }
 
-test("Word: Arial 12, justificado, espaçamento 1,5, capa e numeração QUESTÃO 01", async () => {
+test("Word: Calibri 8, justificado, entrelinha econômica, capa e numeração QUESTÃO 01", async () => {
   const h = examHeader({ ...sampleAssessment("larga_escala"), instructions: null });
   const bytes = await generateAssessmentDocx(h, sampleQuestions(6));
   const zip = await JSZip.loadAsync(bytes);
   const xml = await zip.file("word/document.xml")!.async("string");
   const styles = await zip.file("word/styles.xml")!.async("string");
-  assert.match(styles, /w:ascii="Arial"/);
-  assert.match(styles, /<w:sz w:val="24"\/>/); // 12 pt
+  assert.match(styles, /w:ascii="Calibri"/);
+  assert.match(styles, /<w:sz w:val="16"\/>/); // 8 pt
   assert.match(xml, /<w:jc w:val="both"\/>/); // justificado
-  assert.match(xml, /w:line="360"/); // 1,5
+  assert.match(xml, /w:line="264"/); // 1,1
   assert.match(xml, /QUESTÃO 01/);
   assert.match(xml, /QUESTÃO 06/);
   assert.match(xml, /INSTRUÇÕES/);

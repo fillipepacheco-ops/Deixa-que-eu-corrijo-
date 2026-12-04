@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const v = Math.min(versions - 1, parseVersion(new URL(request.url).searchParams.get("versao")) ?? 0);
   const assessment = versions > 1 ? { ...data.assessment, title: `${data.assessment.title} — Versão ${versionLabel(v)}`, version: v } : data.assessment;
   const questions = versions > 1 ? questionsForVersion(data.questions, versionOrders(data.questions, versions, id)[v]) : data.questions;
-  const bytes = await generateAssessmentDocx(examHeader(assessment), questions, { schoolLogo });
+  const bytes = await generateAssessmentDocx(examHeader(assessment), questions, { schoolLogo, economic: assessment.cover === "economica" });
   return new NextResponse(toArrayBuffer(bytes), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

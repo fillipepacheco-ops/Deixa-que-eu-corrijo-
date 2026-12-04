@@ -8,7 +8,8 @@
  * - só quebra uma questão se ela sozinha for maior que uma coluna inteira.
  */
 import { tidyText } from "@/lib/assessment/tidy-text";
-import { PDFDocument, StandardFonts, rgb, type PDFImage, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 import type { Assessment, AssessmentQuestion, PdfTemplate } from "@/lib/models/types";
 import { A4, BRAND, drawLine, drawTextTop, formatDateBR, mm, sanitize, wrapLines, wrapText } from "./common";
 import { QUESTION_LABEL, examHeader } from "@/lib/assessment/header";
@@ -45,10 +46,11 @@ export const TEMPLATES: Record<Exclude<PdfTemplate, "personalizado">, TemplateCo
   // Padrão de larga escala: duas colunas (economia de papel), Arial/Helvetica 12,
   // justificado, espaçamento 1,5, "QUESTÃO 01" e capa com cabeçalho
   // (mesmos dados do cartão-resposta).
+  // Econômico na impressão: Calibri (Carlito) 8, entrelinha justa, margens estreitas.
   larga_escala: {
-    columns: 2, fontSize: 10, header: "band", showGradeBox: false, showSignature: false,
+    columns: 2, fontSize: 8, header: "band", showGradeBox: false, showSignature: false,
     questionHeading: "label", showWeights: true, essayLines: 6,
-    lineHeight: 1.725, justify: true, coverPage: true,
+    lineHeight: 1.3, justify: true, coverPage: true,
   },
 };
 
@@ -64,10 +66,20 @@ export function resolveTemplate(template: PdfTemplate, custom?: Partial<Template
   return TEMPLATES[template];
 }
 
-const MARGIN_X = mm(18);
-const MARGIN_TOP = mm(14);
-const MARGIN_BOTTOM = mm(18);
-const COLUMN_GAP = mm(8);
+// margens estreitas: mais questões por folha (economia na impressão)
+const MARGIN_X = mm(12);
+const MARGIN_TOP = mm(10);
+const MARGIN_BOTTOM = mm(11);
+const COLUMN_GAP = mm(6);
+/** Figuras um pouco menores que o tamanho natural (economia de papel). */
+const IMG_SCALE = 0.72;
+
+/** Fonte da prova (Carlito = métricas do Calibri). Sem ela, Helvetica. */
+export interface ExamFonts {
+  regular: Uint8Array;
+  bold: Uint8Array;
+  italic: Uint8Array;
+}
 
 interface Piece {
   h: number;
@@ -95,6 +107,8 @@ export interface AssessmentPdfInput {
   student?: ExamStudent | null;
   /** Quadros de rascunho nos espaços vazios. Padrão: automático para disciplinas de exatas. */
   draftBoxes?: boolean;
+  /** Calibri (Carlito). Sem isso, Helvetica. */
+  fonts?: ExamFonts | null;
 }
 
 /** Matemática, Física, Química e afins (pela disciplina ou, sem ela, pelo título). */
@@ -113,15 +127,30 @@ export interface AssessmentPdfResult {
 
 export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<AssessmentPdfResult> {
   const { assessment } = input;
-  const cfg = resolveTemplate(assessment.template, input.customTemplate);
+  const base = resolveTemplate(assessment.template, input.customTemplate);
+  // capa "econômica": sem página de capa, o cabeçalho vai no topo e as questões já começam na 1ª página
+  const cfg = assessment.cover === "economica" ? { ...base, coverPage: false } : base;
   const questions = [...input.questions].sort((a, b) => a.position - b.position);
 
   const doc = await PDFDocument.create();
   doc.setTitle(assessment.title);
   doc.setCreator("Deixa que eu Corrijo");
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
+  let custom: { regular: PDFFont; bold: PDFFont; italic: PDFFont } | null = null;
+  if (input.fonts) {
+    try {
+      doc.registerFontkit(fontkit);
+      custom = {
+        regular: await doc.embedFont(input.fonts.regular, { subset: true, features: { liga: false, kern: false, calt: false } }),
+        bold: await doc.embedFont(input.fonts.bold, { subset: true, features: { liga: false, kern: false, calt: false } }),
+        italic: await doc.embedFont(input.fonts.italic, { subset: true, features: { liga: false, kern: false, calt: false } }),
+      };
+    } catch {
+      custom = null; // sem fontkit/arquivo: Helvetica
+    }
+  }
+  const regular = custom?.regular ?? (await doc.embedFont(StandardFonts.Helvetica));
+  const bold = custom?.bold ?? (await doc.embedFont(StandardFonts.HelveticaBold));
+  const italic = custom?.italic ?? (await doc.embedFont(StandardFonts.HelveticaOblique));
   const symbol = await doc.embedFont(StandardFonts.Symbol);
   const rich: RichFonts = { regular, symbol };
   const logo = input.schoolLogo?.length
@@ -156,8 +185,8 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
   }
   /** Peça com uma figura do texto: tamanho original (largura em mm), sem passar da coluna. */
   const inlinePiece = (img: PDFImage, wmm: number | null, x0: number, maxW: number, extra?: (page: PDFPage, x: number, top: number) => void): Piece => {
-    const natural = wmm ? mm(wmm) : (img.width * 72) / 200;
-    const maxH = mm(120);
+    const natural = (wmm ? mm(wmm) : (img.width * 72) / 200) * IMG_SCALE;
+    const maxH = mm(85);
     const w0 = Math.min(natural, maxW);
     const scale = Math.min(w0 / img.width, maxH / img.height);
     const pad = lh * 0.3;
@@ -282,9 +311,9 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
     if (img) {
       // Ajuste automático: cabe na largura da coluna, no máximo 7,5 cm de altura
       // e nunca maior que o tamanho natural da imagem (150 dpi) — não fica borrada.
-      const maxW = Math.min(textW, q.image?.widthMm ? mm(q.image.widthMm) : textW);
-      const maxH = mm(75);
-      const scale = Math.min(maxW / img.width, maxH / img.height, 72 / 150);
+      const maxW = Math.min(textW, q.image?.widthMm ? mm(q.image.widthMm) : textW) * IMG_SCALE;
+      const maxH = mm(55);
+      const scale = Math.min(maxW / img.width, maxH / img.height, (72 / 150) * IMG_SCALE);
       const pad = lh * 0.4;
       const imagePiece = (w: number, h: number): Piece => ({
         h: h + pad,
@@ -494,7 +523,83 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
     nextColumn();
   };
 
+  /** Capa econômica: logo, escola, título, campos do aluno e instruções em poucas linhas, no topo da 1ª página. */
+  function drawEconomyHeader(p: PDFPage): number {
+    const h = examHeader(assessment);
+    let top = MARGIN_TOP;
+    let tx = MARGIN_X;
+    const headH = mm(14);
+    if (logo) {
+      const sc = Math.min(headH / logo.height, mm(30) / logo.width);
+      const w = logo.width * sc;
+      const lh2 = logo.height * sc;
+      p.drawImage(logo, { x: MARGIN_X, y: A4.h - top - (headH + lh2) / 2, width: w, height: lh2 });
+      tx = MARGIN_X + w + mm(3);
+    }
+    const tw = MARGIN_X + contentW - tx;
+    let ty = top + 1;
+    if (h.schoolName) {
+      drawTextTop(p, h.schoolName.toUpperCase(), { x: tx, top: ty, size: 8, font: bold, color: BRAND.mid });
+      ty += 10;
+    }
+    const titleLines = wrapText(bold, 12, h.title, tw);
+    titleLines.slice(0, 2).forEach((line) => {
+      drawTextTop(p, line, { x: tx, top: ty, size: 12, font: bold, color: BRAND.dark });
+      ty += 13.5;
+    });
+    const sub = [h.subject, h.gradeLevel].filter(Boolean).join("  ·  ");
+    if (sub) {
+      drawTextTop(p, sub, { x: tx, top: ty, size: 7.5, font: regular, color: BRAND.gray });
+      ty += 9;
+    }
+    top = Math.max(top + headH, ty) + mm(1.5);
+
+    const rowH = mm(8);
+    const field = (label: string, value: string, x: number, w: number) => {
+      p.drawRectangle({ x, y: A4.h - top - rowH, width: w, height: rowH, borderColor: BRAND.line, borderWidth: 0.6 });
+      drawTextTop(p, label.toUpperCase(), { x: x + 3, top: top + 2, size: 5.5, font: bold, color: BRAND.mid });
+      if (value) drawTextTop(p, sanitize(regular, value), { x: x + 3, top: top + 10, size: 8.5, font: regular });
+    };
+    const nW = mm(14);
+    field("Nome do(a) aluno(a)", student?.name ?? "", MARGIN_X, contentW - nW);
+    field("Nº", student?.rollNumber ? String(student.rollNumber) : "", MARGIN_X + contentW - nW, nW);
+    top += rowH;
+    const w4 = contentW / 4;
+    field("Turma", h.className, MARGIN_X, w4);
+    field("Data", formatDateBR(h.appliedOn), MARGIN_X + w4, w4);
+    field("Disciplina", h.subject, MARGIN_X + 2 * w4, w4);
+    field("Professor(a)", h.teacherName, MARGIN_X + 3 * w4, w4);
+    top += rowH;
+    if (versionLetter) top = drawVersionBanner(p, top + mm(2));
+
+    // instruções numeradas, em letra pequena e duas colunas
+    if (h.instructions.length) {
+      top += mm(2);
+      const IS = 6.8;
+      const gap = mm(4);
+      const cw = (contentW - mm(4) - gap) / 2;
+      const items = h.instructions.map((t, i) => wrapText(regular, IS, `${i + 1}. ${t}`, cw));
+      const half = Math.ceil(items.length / 2);
+      const colH = (list: string[][]) => list.reduce((n, l) => n + l.length, 0) * IS * 1.25;
+      const boxH = Math.max(colH(items.slice(0, half)), colH(items.slice(half))) + mm(5.5);
+      p.drawRectangle({ x: MARGIN_X, y: A4.h - top - boxH, width: contentW, height: boxH, color: BRAND.light });
+      p.drawRectangle({ x: MARGIN_X, y: A4.h - top - boxH, width: 2, height: boxH, color: BRAND.vivid });
+      drawTextTop(p, "INSTRUÇÕES", { x: MARGIN_X + mm(3), top: top + mm(1.2), size: 6, font: bold, color: BRAND.mid });
+      [items.slice(0, half), items.slice(half)].forEach((list, ci) => {
+        let y = top + mm(4.2);
+        const x = MARGIN_X + mm(3) + ci * (cw + gap);
+        for (const lines of list) for (const line of lines) {
+          drawTextTop(p, line, { x, top: y, size: IS, font: regular, color: BRAND.ink });
+          y += IS * 1.25;
+        }
+      });
+      top += boxH;
+    }
+    return top + mm(3);
+  }
+
   function drawFirstHeader(p: PDFPage): number {
+    if (cfg.header === "band" && !cfg.coverPage) return drawEconomyHeader(p);
     let top = MARGIN_TOP;
     const a = assessment;
 

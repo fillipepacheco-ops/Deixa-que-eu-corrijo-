@@ -27,6 +27,8 @@ function readHeader(formData: FormData) {
     term: ["1", "2", "3", "4"].includes(s("term")) ? Number(s("term")) : null,
     // tipos de prova A–D (questões em ordem diferente); campo ausente = não mexe
     ...(formData.has("versions") ? { versions: Math.max(1, Math.min(4, Math.floor(Number(s("versions"))) || 1)) } : {}),
+    // capa da prova: completa (padrão) ou econômica (questões já na 1ª página)
+    ...(formData.has("cover") ? { template_options: { cover: s("cover") === "economica" ? "economica" : "completa" } } : {}),
   };
 }
 

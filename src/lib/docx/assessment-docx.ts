@@ -38,21 +38,23 @@ import { QUESTION_LABEL, formatDateBR, type ExamHeader } from "@/lib/assessment/
 import { imageSize } from "@/lib/assessment/image-size";
 import { markupToDocx } from "./math-runs";
 
-const FONT = "Arial";
-const SIZE = 20; // meio-pontos → 10 pt (questões)
-const COVER = 22; // capa: 11 pt
-const LINE_15 = { line: 360, lineRule: LineRuleType.AUTO }; // espaçamento 1,5
+const FONT = "Calibri";
+const SIZE = 16; // meio-pontos → 8 pt (questões): economia na impressão
+const COVER = 20; // capa: 10 pt
+const LINE_15 = { line: 264, lineRule: LineRuleType.AUTO }; // entrelinha 1,1 (econômica)
 const DARK = "0B3A1E";
 const MID = "137A1A";
 const GRAY = "5F6B65";
 const LIGHT = "F0F8EB";
 
-// A4 com margens de 2 cm (1134 DXA) → largura útil 9638 DXA
+// A4 com margens de 1,2 cm (680 DXA): mais questões por folha
 const PAGE_W = 11906;
-const MARGIN = 1134;
+const MARGIN = 680;
 const CONTENT_W = PAGE_W - 2 * MARGIN;
-// Questões em duas colunas (economia de papel), com 1 cm entre as colunas.
-const COL_GAP = 567;
+// Questões em duas colunas (economia de papel), com 0,6 cm entre as colunas.
+const COL_GAP = 340;
+/** Figuras um pouco menores que o tamanho natural (economia de papel). */
+const IMG_SCALE = 0.72;
 const COL_W = Math.floor((CONTENT_W - COL_GAP) / 2);
 
 const cellBorder = { style: BorderStyle.SINGLE, size: 4, color: "B8C2BC" };
@@ -86,9 +88,12 @@ export interface DocxOptions {
   schoolLogo?: Uint8Array | null;
   /** Nome e nº do aluno já preenchidos na capa. */
   student?: { name: string; rollNumber?: number | null } | null;
+  /** Capa econômica: cabeçalho compacto e questões já na 1ª página. */
+  economic?: boolean;
 }
 
 function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
+  const eco = !!opts.economic;
   const half = Math.round(CONTENT_W / 2);
   const twoThirds = Math.round((CONTENT_W * 3) / 4);
   const out: (Paragraph | Table)[] = [];
@@ -96,11 +101,11 @@ function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
   if (opts.schoolLogo?.length) {
     const kind = opts.schoolLogo[0] === 0x89 ? "png" : "jpg";
     const { width, height } = imageSize(opts.schoolLogo, kind);
-    const sc = Math.min(83 / height, 265 / width); // até ~2,2 cm de altura e 7 cm de largura
+    const sc = eco ? Math.min(50 / height, 170 / width) : Math.min(83 / height, 265 / width); // até ~2,2 cm de altura e 7 cm de largura
     out.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { after: 120 },
+        spacing: { after: eco ? 40 : 120 },
         children: [
           new ImageRun({ type: kind, data: opts.schoolLogo, transformation: { width: Math.round(width * sc), height: Math.round(height * sc) } }),
         ],
@@ -120,8 +125,8 @@ function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
   out.push(
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 120, after: 80 },
-      children: [new TextRun({ text: h.title, bold: true, size: 32, color: DARK, font: FONT })],
+      spacing: { before: eco ? 0 : 120, after: eco ? 40 : 80 },
+      children: [new TextRun({ text: h.title, bold: true, size: eco ? 24 : 32, color: DARK, font: FONT })],
     }),
   );
   const sub = [h.subject, h.gradeLevel].filter(Boolean).join("  •  ");
@@ -129,8 +134,8 @@ function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
     out.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { after: 280 },
-        border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: MID, space: 8 } },
+        spacing: { after: eco ? 100 : 280 },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: MID, space: eco ? 2 : 8 } },
         children: [new TextRun({ text: sub, size: COVER, color: GRAY, font: FONT })],
       }),
     );
@@ -161,11 +166,15 @@ function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
         ]),
       ],
     }),
-    new Table({
-      width: { size: CONTENT_W, type: WidthType.DXA },
-      columnWidths: [CONTENT_W],
-      rows: [row([["Assinatura do(a) estudante", "", CONTENT_W]])],
-    }),
+    ...(eco
+      ? []
+      : [
+          new Table({
+            width: { size: CONTENT_W, type: WidthType.DXA },
+            columnWidths: [CONTENT_W],
+            rows: [row([["Assinatura do(a) estudante", "", CONTENT_W]])],
+          }),
+        ]),
   );
   if (h.versionLetter) {
     out.push(
@@ -183,6 +192,21 @@ function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
     );
   }
 
+  if (eco) {
+    // instruções num bloco só, em letra pequena
+    out.push(
+      new Paragraph({
+        spacing: { before: 100, after: 160, line: 228, lineRule: LineRuleType.AUTO },
+        alignment: AlignmentType.JUSTIFIED,
+        shading: { type: ShadingType.CLEAR, color: "auto", fill: LIGHT },
+        children: [
+          new TextRun({ text: "INSTRUÇÕES: ", bold: true, size: 13, color: DARK, font: FONT }),
+          new TextRun({ text: h.instructions.map((t, i) => `${i + 1}. ${t}`).join("  "), size: 13, font: FONT }),
+        ],
+      }),
+    );
+    return out;
+  }
   out.push(
     new Paragraph({
       spacing: { before: 360, after: 120 },
@@ -225,7 +249,7 @@ function inlineImageRun(q: AssessmentQuestion, src: string, wmm: number | null, 
   if (!im) return null;
   const { width, height } = imageSize(im.bytes, im.kind);
   if (!width || !height) return null;
-  const naturalPx = wmm ? (wmm / 25.4) * 96 : (width / 200) * 96;
+  const naturalPx = (wmm ? (wmm / 25.4) * 96 : (width / 200) * 96) * IMG_SCALE;
   const maxPx = Math.round((maxTwips / 1440) * 96);
   const w = Math.min(naturalPx, maxPx);
   const scale = w / width;
@@ -242,9 +266,9 @@ function questionBlocks(q: AssessmentQuestion, number: number): (Paragraph | Tab
   const heading: TextRun[] = [new TextRun({ text: QUESTION_LABEL(number), bold: true, size: SIZE, color: DARK, font: FONT })];
   if (q.weight !== 1) {
     const v = q.weight.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-    heading.push(new TextRun({ text: `   (${v} ${q.weight === 1 ? "ponto" : "pontos"})`, italics: true, size: 20, color: GRAY, font: FONT }));
+    heading.push(new TextRun({ text: `   (${v} ${q.weight === 1 ? "ponto" : "pontos"})`, italics: true, size: 14, color: GRAY, font: FONT }));
   }
-  blocks.push(new Paragraph({ ...keep, spacing: { before: 240, after: 80 }, children: heading }));
+  blocks.push(new Paragraph({ ...keep, spacing: { before: 140, after: 40 }, children: heading }));
 
   const paragraphs = tidyText(q.statement).split(/\n/).filter((p) => p.trim() !== "");
   const stmt = paragraphs.length ? paragraphs : [" "];
@@ -270,9 +294,9 @@ function questionBlocks(q: AssessmentQuestion, number: number): (Paragraph | Tab
   if (q.image) {
     const { width, height } = imageSize(q.image.bytes, q.image.kind);
     // Mesmo ajuste do PDF: largura da coluna, até 7,5 cm de altura, sem ampliar além de 150 dpi.
-    const maxPx = Math.min(Math.round(((q.image.widthMm ?? 120) / 25.4) * 96), Math.round((COL_W / 1440) * 96));
-    const maxHpx = Math.round((75 / 25.4) * 96);
-    const scale = Math.min(96 / 150, maxPx / width, maxHpx / height);
+    const maxPx = Math.min(Math.round(((q.image.widthMm ?? 120) / 25.4) * 96), Math.round((COL_W / 1440) * 96)) * IMG_SCALE;
+    const maxHpx = Math.round((55 / 25.4) * 96);
+    const scale = Math.min((96 / 150) * IMG_SCALE, maxPx / width, maxHpx / height);
     blocks.push(
       new Paragraph({
         ...keep,
@@ -313,7 +337,7 @@ function questionBlocks(q: AssessmentQuestion, number: number): (Paragraph | Tab
                       new Paragraph({
                         keepNext: true,
                         alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: r[ci] ?? "", bold: ri === 0, size: 22, font: FONT })],
+                        children: [new TextRun({ text: r[ci] ?? "", bold: ri === 0, size: 16, font: FONT })],
                       }),
                     ],
                   }),
@@ -521,10 +545,10 @@ export async function generateAssessmentDocx(header: ExamHeader, questions: Asse
         footers: { default: new Footer({ children: [new Paragraph({ children: [] })] }) },
         children: coverPage(header, opts),
       },
-      // 2) Questões em duas colunas, começando na página seguinte.
+      // 2) Questões em duas colunas, na página seguinte (ou logo abaixo, na capa econômica).
       {
         properties: {
-          type: SectionType.NEXT_PAGE,
+          type: opts.economic ? SectionType.CONTINUOUS : SectionType.NEXT_PAGE,
           page: pageProps,
           column: { count: 2, space: COL_GAP, separate: true, equalWidth: true },
         },

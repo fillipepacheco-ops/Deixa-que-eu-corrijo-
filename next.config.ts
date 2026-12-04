@@ -37,7 +37,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // pdf-lib roda no servidor (rotas de PDF) e no navegador.
-  serverExternalPackages: ["pdf-lib", "docx", "jszip"],
+  serverExternalPackages: ["pdf-lib", "@pdf-lib/fontkit", "docx", "jszip"],
+  // fontes da prova (Carlito = Calibri) lidas do disco pelas rotas de PDF
+  outputFileTracingIncludes: { "/api/**/*": ["./public/fonts/**/*"] },
   // Lint roda à parte; o deploy não deve falhar por estilo de código.
   eslint: { ignoreDuringBuilds: true },
   poweredByHeader: false,

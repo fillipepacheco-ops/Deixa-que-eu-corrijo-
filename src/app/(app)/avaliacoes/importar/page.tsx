@@ -34,7 +34,7 @@ export default async function ImportarProvaPage() {
       </Link>
       <PageHeader
         title="Importar prova"
-        description="Traga uma prova que você já tem em PDF ou Word. Ela ganha o modelo do app (capa, 2 colunas, Arial 12) e os cartões-resposta."
+        description="Traga uma prova que você já tem em PDF ou Word. Ela ganha o modelo do app (capa, 2 colunas, Calibri 8) e os cartões-resposta."
       />
       <ActionForm action={createAssessment} submitLabel="Criar avaliação com as questões importadas" submitClassName="w-full sm:w-auto" className="max-w-3xl space-y-6">
         <section>

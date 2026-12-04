@@ -75,6 +75,8 @@ export interface Assessment {
   versions?: number;
   /** Versão impressa nesta cópia (0 = A). */
   version?: number | null;
+  /** Capa: "completa" (página só de capa) ou "economica" (cabeçalho no topo e questões já na 1ª página). */
+  cover?: "completa" | "economica";
 }
 
 export const CATEGORY_LABELS: Record<CouncilCategory, string> = {

@@ -54,7 +54,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
         <ArrowLeft size={16} /> Avaliações
       </Link>
       <PageHeader
-        eyebrow="Larga escala · 2 colunas · Arial 12 · justificado · espaçamento 1,5"
+        eyebrow="Larga escala · 2 colunas · Calibri 8 · justificado · econômica"
         title={assessment.title}
         actions={
           <>
