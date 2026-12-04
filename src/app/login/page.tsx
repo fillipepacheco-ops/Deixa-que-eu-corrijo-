@@ -14,8 +14,10 @@ const FEATURES = [
   { icon: ShieldCheck, text: "Dados protegidos e só seus" },
 ];
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string; perfil?: string }> }) {
-  const { erro, perfil } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string; perfil?: string; modo?: string; email?: string }> }) {
+  const { erro, perfil, modo, email } = await searchParams;
+  // convite da organização (escola): /login?modo=criar&email=prof@escola.com
+  const invitedEmail = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email.trim().toLowerCase() : undefined;
   return (
     <main className="relative min-h-dvh overflow-hidden bg-brand-900">
       {/* fundo com a identidade do app */}
@@ -57,7 +59,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </p>
             )}
             <RoleChooser initial={perfil === "aluno" ? "aluno" : "professor"}>
-              <AuthForm />
+              <AuthForm initialMode={modo === "criar" ? "criar" : "entrar"} lockedEmail={invitedEmail} />
             </RoleChooser>
           </div>
           <p className="mt-5 text-center text-[14px] text-white/85">

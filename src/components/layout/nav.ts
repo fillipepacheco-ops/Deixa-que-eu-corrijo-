@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Building2,
   CalendarRange,
   ClipboardList,
   FileBarChart,
@@ -38,7 +39,8 @@ export const NAV: NavItem[] = [
   { href: "/jogos", label: "Modo game", icon: Gamepad2, ready: true },
   { href: "/prova-multi", label: "Prova Multi", icon: Layers, ready: true },
   { href: "/relatorios", label: "Relatórios", icon: FileBarChart, ready: false },
-  { href: "/conselho", label: "Conselho de Classe", icon: ClipboardList, ready: false },
+  { href: "/conselho", label: "Conselho de Classe", icon: ClipboardList, ready: true },
+  { href: "/organizacao", label: "Organização", icon: Building2, ready: true },
   { href: "/planejamento", label: "Planejamento", icon: CalendarRange, ready: false },
   { href: "/configuracoes", label: "Configurações", icon: Settings, ready: false },
 ];

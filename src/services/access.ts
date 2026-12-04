@@ -19,5 +19,15 @@ export async function loadAccess(supabase: SupabaseClient, userId: string): Prom
     return { isAdmin: false, sub: null, state: "em_dia", missing: true };
   }
   const sub = (subRes.data as Subscription | null) ?? null;
-  return { isAdmin: adminRes.data === true, sub, state: accessState(sub, todayISO()), missing: false };
+  const today = todayISO();
+  let state = accessState(sub, today);
+  // professor cadastrado por uma organização (escola) em dia: a escola paga
+  if (state !== "em_dia" && state !== "vencendo") {
+    const { data: orgUntil, error } = await supabase.rpc("org_paid_until");
+    if (!error && orgUntil) {
+      const viaOrg = accessState({ status: "active", paid_until: orgUntil as string }, today);
+      if (viaOrg !== "bloqueado") state = viaOrg;
+    }
+  }
+  return { isAdmin: adminRes.data === true, sub, state, missing: false };
 }

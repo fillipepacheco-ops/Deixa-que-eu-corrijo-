@@ -14,6 +14,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  // professor cadastrado pela direção (Organização): liga a conta pelo e-mail antes de conferir o acesso
+  await supabase.rpc("claim_org_invites").then(
+    () => undefined,
+    () => undefined,
+  );
   const access = await loadAccess(supabase, user.id);
   // liga os convites da Prova Multi feitos para o e-mail desta conta (pagante ou não)
   const { data: invitesCount } = await supabase.rpc("claim_invites");

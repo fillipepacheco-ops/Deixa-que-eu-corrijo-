@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArchiveRestore, MessageCircle, Search, Trash2, Undo2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccess } from "@/services/access";
+import { adminOrg, adminOrgPrice } from "@/services/organizations";
 import { adminChangePlan, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSetPhone, adminSubscription } from "@/services/billing";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -61,9 +62,11 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const { f = "todos", q = "" } = await searchParams;
   // contas na lixeira há mais de 30 dias são apagadas de vez
   await supabase.rpc("admin_purge_trash");
-  const [{ data, error }, { data: changes }] = await Promise.all([
+  const [{ data, error }, { data: changes }, { data: orgData }, { data: orgMembers }] = await Promise.all([
     supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
     supabase.from("subscription_changes").select("user_id, action, at").eq("undone", false).order("at", { ascending: false }),
+    supabase.from("organizations").select("*").order("created_at", { ascending: false }),
+    supabase.from("organization_members").select("org_id, user_id"),
   ]);
   const lastChange = new Map<string, { action: string; at: string }>();
   for (const c of changes ?? []) if (!lastChange.has(c.user_id)) lastChange.set(c.user_id, c);
@@ -108,6 +111,63 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
           <p className="text-[28px] font-extrabold text-red-700">{count("atrasado") + count("bloqueado") + rows.filter((r) => r.state === "aguardando" && !r.guest).length}</p>
         </Card>
       </div>
+
+      {(orgData ?? []).length > 0 && (
+        <section className="mb-7">
+          <h2 className="mb-2 text-[16px] font-extrabold text-brand-900">Organizações (plano escola)</h2>
+          <div className="space-y-3">
+            {(orgData as { id: string; owner_id: string; name: string; seat_cents: number; status: string; paid_until: string | null }[]).map((o) => {
+              const seats = (orgMembers ?? []).filter((m) => m.org_id === o.id);
+              const owner = all.find((x) => x.user_id === o.owner_id);
+              const total = seats.length * o.seat_cents;
+              const msg = `Olá, ${(owner?.full_name ?? "").split(/\s+/)[0] || "tudo bem"}! Aqui é o Fillipe, do Deixa que eu Corrijo. A mensalidade da ${o.name} (${seats.length} ${
+                seats.length === 1 ? "professor" : "professores"
+              } × ${money(o.seat_cents)}) fica em ${money(total)}${o.paid_until ? `, com vencimento em ${brDate(o.paid_until)}` : ""}. Posso te enviar a chave Pix?`;
+              const wa = whatsappLink(owner?.phone, msg);
+              return (
+                <Card key={o.id} className="p-4">
+                  <div className="flex flex-wrap items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[16px] font-extrabold text-brand-900">{o.name}</p>
+                      <p className="text-[13px] text-muted">
+                        Direção: {owner?.full_name || "?"} · {owner?.email ?? ""}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
+                        o.status === "active" ? "bg-brand-50 text-brand-700" : o.status === "suspended" ? "bg-zinc-100 text-zinc-700" : "bg-sky-50 text-sky-800"
+                      }`}
+                    >
+                      {o.status === "active" ? `Ativa · até ${brDate(o.paid_until)}` : o.status === "suspended" ? "Suspensa" : "Aguardando"}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[14px] text-ink">
+                    {seats.length} {seats.length === 1 ? "professor" : "professores"} × {money(o.seat_cents)} = <b>{money(total)}</b>/mês ·{" "}
+                    {seats.filter((m) => m.user_id).length} já entraram
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <form action={adminOrg.bind(null, o.id, "pagou")}>
+                      <button className={buttonClass("primary")}>Confirmar pagamento (+30 dias)</button>
+                    </form>
+                    <form action={adminOrg.bind(null, o.id, o.status === "suspended" ? "reativar" : "suspender")}>
+                      <button className={buttonClass("secondary")}>{o.status === "suspended" ? "Reativar" : "Suspender"}</button>
+                    </form>
+                    {wa && (
+                      <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2 text-[13px] font-bold text-white">
+                        <MessageCircle size={15} /> Cobrar a escola
+                      </a>
+                    )}
+                    <form action={adminOrgPrice.bind(null, o.id)} className="flex items-center gap-1.5 text-[13px]">
+                      R$ <input name="price" defaultValue={(o.seat_cents / 100).toFixed(2).replace(".", ",")} className="field w-20! py-1.5!" /> por professor
+                      <button className="font-bold text-brand-700">ok</button>
+                    </form>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((x) => (
