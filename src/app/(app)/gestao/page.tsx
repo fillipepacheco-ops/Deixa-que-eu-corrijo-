@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArchiveRestore, Gift, MessageCircle, Search, Trash2, Undo2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { loadAccess } from "@/services/access";
-import { adminOrg, adminOrgPrice } from "@/services/organizations";
+import { adminOrg, adminOrgMemberFree, adminOrgPrice } from "@/services/organizations";
 import { adminChangePlan, adminGrantFree, adminRemoveFreeInvite, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSetPhone, adminSubscription } from "@/services/billing";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -69,7 +69,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
     supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
     supabase.from("subscription_changes").select("user_id, action, at").eq("undone", false).order("at", { ascending: false }),
     supabase.from("organizations").select("*").order("created_at", { ascending: false }),
-    supabase.from("organization_members").select("org_id, user_id"),
+    supabase.from("organization_members").select("id, org_id, user_id, full_name, email, phone, role, free").order("full_name"),
     supabase.from("free_access_invites").select("email, created_at").order("created_at", { ascending: false }),
   ]);
   const lastChange = new Map<string, { action: string; at: string }>();
@@ -166,12 +166,15 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
           <h2 className="mb-2 text-[16px] font-extrabold text-brand-900">Organizações (plano escola)</h2>
           <div className="space-y-3">
             {(orgData as { id: string; owner_id: string; name: string; seat_cents: number; status: string; paid_until: string | null }[]).map((o) => {
-              const seats = (orgMembers ?? []).filter((m) => m.org_id === o.id);
+              type OrgMember = { id: string; org_id: string; user_id: string | null; full_name: string; email: string; phone?: string | null; role?: string; free?: boolean };
+              const people = ((orgMembers ?? []) as OrgMember[]).filter((m) => m.org_id === o.id);
+              const seats = people.filter((m) => !m.free);
+              const bonus = people.length - seats.length;
               const owner = all.find((x) => x.user_id === o.owner_id);
               const total = seats.length * o.seat_cents;
               const msg = `Olá, ${(owner?.full_name ?? "").split(/\s+/)[0] || "tudo bem"}! Aqui é o Fillipe, do Deixa que eu Corrijo. A mensalidade da ${o.name} (${seats.length} ${
                 seats.length === 1 ? "professor" : "professores"
-              } × ${money(o.seat_cents)}) fica em ${money(total)}${o.paid_until ? `, com vencimento em ${brDate(o.paid_until)}` : ""}. Posso te enviar a chave Pix?`;
+              } × ${money(o.seat_cents)}${bonus ? `, mais ${bonus} ${bonus === 1 ? "bonificado" : "bonificados"} por nossa conta` : ""}) fica em ${money(total)}${o.paid_until ? `, com vencimento em ${brDate(o.paid_until)}` : ""}. Posso te enviar a chave Pix?`;
               const wa = whatsappLink(owner?.phone, msg);
               return (
                 <Card key={o.id} className="p-4">
@@ -191,9 +194,54 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                     </span>
                   </div>
                   <p className="mt-2 text-[14px] text-ink">
-                    {seats.length} {seats.length === 1 ? "professor" : "professores"} × {money(o.seat_cents)} = <b>{money(total)}</b>/mês ·{" "}
-                    {seats.filter((m) => m.user_id).length} já entraram
+                    {seats.length} {seats.length === 1 ? "pagante" : "pagantes"} × {money(o.seat_cents)} = <b>{money(total)}</b>/mês
+                    {bonus > 0 && <span className="font-semibold text-violet-800"> · {bonus} {bonus === 1 ? "bonificado" : "bonificados"}</span>} ·{" "}
+                    {people.filter((m) => m.user_id).length} já entraram
                   </p>
+                  {people.length > 0 && (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-[13px] font-bold text-brand-700">
+                        Professores e coordenadores ({people.length}) · bonificar
+                      </summary>
+                      <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
+                        {[...people]
+                          .sort((a, b) => (a.role === "coordenador" ? 0 : 1) - (b.role === "coordenador" ? 0 : 1) || a.full_name.localeCompare(b.full_name))
+                          .map((m) => (
+                            <li key={m.id} className={`flex flex-wrap items-center gap-2 px-3 py-2 ${m.free ? "bg-violet-50/60" : ""}`}>
+                              <div className="min-w-0 flex-1">
+                                <p className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-brand-900">
+                                  <span className="truncate">{m.full_name}</span>
+                                  <span
+                                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                      m.role === "coordenador" ? "bg-violet-100 text-violet-800" : "bg-gray-100 text-gray-700"
+                                    }`}
+                                  >
+                                    {m.role === "coordenador" ? "Coordenador" : "Professor"}
+                                  </span>
+                                  {m.free && (
+                                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                                      <Gift size={11} /> Bonificado
+                                    </span>
+                                  )}
+                                </p>
+                                <p className="truncate text-[12px] text-muted">
+                                  {m.email}
+                                  {m.phone ? ` · ${m.phone}` : ""} · {m.user_id ? "conta ativa" : "ainda não criou a conta"}
+                                </p>
+                              </div>
+                              <form action={adminOrgMemberFree.bind(null, m.id, !m.free)}>
+                                <button className={`${buttonClass("secondary")} gap-1.5 text-[13px]`}>
+                                  <Gift size={14} /> {m.free ? "Tirar bonificação" : "Bonificar (grátis)"}
+                                </button>
+                              </form>
+                            </li>
+                          ))}
+                      </ul>
+                      <p className="mt-1.5 text-[12px] text-muted">
+                        Bonificado usa o app completo de graça, mesmo antes de a escola pagar, e sai da conta da mensalidade da escola.
+                      </p>
+                    </details>
+                  )}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <form action={adminOrg.bind(null, o.id, "pagou")}>
                       <button className={buttonClass("primary")}>Confirmar pagamento (+30 dias)</button>

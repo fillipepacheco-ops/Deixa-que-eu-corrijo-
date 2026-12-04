@@ -100,3 +100,12 @@ export async function adminOrgPrice(orgId: string, formData: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/gestao");
 }
+
+/** Aba Gestão: bonificar (grátis, fora da mensalidade da escola) um professor ou coordenador. */
+export async function adminOrgMemberFree(memberId: string, free: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("organization_members").update({ free }).eq("id", memberId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/gestao");
+  revalidatePath("/organizacao");
+}

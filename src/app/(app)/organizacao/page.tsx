@@ -27,6 +27,8 @@ interface Member {
   email: string;
   phone?: string | null;
   role?: "professor" | "coordenador";
+  /** Bonificado pelo Deixa que eu Corrijo: não entra na mensalidade. */
+  free?: boolean;
   user_id: string | null;
 }
 
@@ -81,7 +83,16 @@ export default async function OrganizacaoPage() {
 
   const rows = mine.map((o) => {
     const list = members.filter((m) => m.org_id === o.id);
-    return { o, list, linked: list.filter((m) => m.user_id).length, total: list.length * o.seat_cents, coord: list.filter((m) => m.role === "coordenador").length };
+    const paid = list.filter((m) => !m.free).length;
+    return {
+      o,
+      list,
+      paid,
+      bonus: list.length - paid,
+      linked: list.filter((m) => m.user_id).length,
+      total: paid * o.seat_cents,
+      coord: list.filter((m) => m.role === "coordenador").length,
+    };
   });
   const sum = {
     teachers: rows.reduce((a, r) => a + r.list.length, 0),
@@ -181,7 +192,7 @@ export default async function OrganizacaoPage() {
         </Card>
       )}
 
-      {rows.map(({ o, list, linked, total, coord }) => {
+      {rows.map(({ o, list, linked, total, coord, paid, bonus }) => {
         const inviteText =
           `Olá, professores! A ${o.name} assinou o *Deixa que eu Corrijo* para vocês: provas prontas em PDF e Word, correção pela câmera do celular, notas para o diário e modo game.\n\n` +
           `Crie a sua conta com o seu e-mail (é por conta da escola):\n\n` +
@@ -224,7 +235,14 @@ export default async function OrganizacaoPage() {
                 </div>
               </div>
               <p className="text-[13px] text-muted">
-                A escola paga {list.length} × {money(o.seat_cents)} = <b className="text-ink">{money(total)}</b> por mês. Depois da confirmação do pagamento, todos os
+                A escola paga {paid} × {money(o.seat_cents)} = <b className="text-ink">{money(total)}</b> por mês
+                {bonus > 0 && (
+                  <span className="font-semibold text-violet-800">
+                    {" "}
+                    ({bonus} {bonus === 1 ? "bonificado" : "bonificados"} pelo Deixa que eu Corrijo, sem custo)
+                  </span>
+                )}
+                . Depois da confirmação do pagamento, todos os
                 professores cadastrados ficam liberados por 30 dias. Professor novo cadastrado entra na próxima mensalidade.
               </p>
               <details>
@@ -298,6 +316,9 @@ export default async function OrganizacaoPage() {
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-2 truncate font-semibold text-brand-900">
                           <span className="truncate">{m.full_name}</span>
+                          {m.free && (
+                            <span className="shrink-0 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">Bonificado</span>
+                          )}
                           {m.role === "coordenador" && (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-800">
                               <ShieldCheck size={11} /> Coordenador
