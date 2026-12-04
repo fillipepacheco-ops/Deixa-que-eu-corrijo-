@@ -31,7 +31,7 @@ const FILTERS: { id: "todos" | "lixeira" | "online" | "sem_whats" | "gratis" | A
   { id: "todos", label: "Todos" },
   { id: "online", label: "Online agora" },
   { id: "sem_whats", label: "Sem WhatsApp" },
-  { id: "gratis", label: "Gratuitos" },
+  { id: "gratis", label: "Bonificados" },
   { id: "em_dia", label: "Em dia" },
   { id: "vencendo", label: "Vencendo" },
   { id: "atrasado", label: "Atrasados" },
@@ -74,12 +74,20 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   ]);
   const lastChange = new Map<string, { action: string; at: string }>();
   for (const c of changes ?? []) if (!lastChange.has(c.user_id)) lastChange.set(c.user_id, c);
-  const ACTION_NAME: Record<string, string> = { pagou: "+30 dias", suspender: "suspensão", reativar: "reativação", plano: "troca de plano", data: "mudança de vencimento", gratis: "acesso gratuito", tirar_gratis: "fim do acesso gratuito" };
+  const ACTION_NAME: Record<string, string> = { pagou: "+30 dias", suspender: "suspensão", reativar: "reativação", plano: "troca de plano", data: "mudança de vencimento", gratis: "bonificação", tirar_gratis: "fim da bonificação" };
   const today = todayISO();
   const all = ((data ?? []) as Subscription[]).filter((s) => s.user_id !== user.id).map((s) => ({ ...s, state: accessState(s, today) }));
   const trash = all.filter((s) => s.deleted_at);
   const rows = all.filter((s) => !s.deleted_at);
 
+  // escolas de cada pessoa (pela conta ligada ou pelo e-mail cadastrado pela escola)
+  const orgName = new Map(((orgData ?? []) as { id: string; name: string; owner_id: string }[]).map((o) => [o.id, o]));
+  const memberships = (r: Subscription) => [
+    ...((orgData ?? []) as { name: string; owner_id: string }[]).filter((o) => o.owner_id === r.user_id).map((o) => `Direção · ${o.name}`),
+    ...((orgMembers ?? []) as { org_id: string; user_id: string | null; email: string; role?: string }[])
+      .filter((m) => m.user_id === r.user_id || (!!r.email && m.email.toLowerCase() === r.email.toLowerCase()))
+      .map((m) => `${m.role === "coordenador" ? "Coordenador" : "Professor"} · ${orgName.get(m.org_id)?.name ?? "escola"}`),
+  ];
   const nowMs = Date.now();
   const isOnline = (r: { last_seen_at?: string | null }) => !!r.last_seen_at && nowMs - new Date(r.last_seen_at).getTime() < ONLINE_MS;
   const count = (id: string) =>
@@ -115,7 +123,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
         <Card className="p-4">
           <p className="text-[13px] font-semibold text-muted">Assinantes ativos</p>
           <p className="text-[28px] font-extrabold text-brand-900">{paying.length}</p>
-          {count("gratis") > 0 && <p className="text-[12px] text-muted">+ {count("gratis")} com acesso gratuito</p>}
+          {count("gratis") > 0 && <p className="text-[12px] text-muted">+ {count("gratis")} bonificados</p>}
         </Card>
         <Card className="p-4">
           <p className="text-[13px] font-semibold text-muted">Receita mensal</p>
@@ -129,17 +137,18 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
 
       <details className="mb-6 rounded-2xl border border-violet-200 bg-violet-50/50" open={(freeInvites ?? []).length > 0}>
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[15px] font-extrabold text-violet-900">
-          <Gift size={18} /> Dar acesso gratuito
+          <Gift size={18} /> Bonificar por e-mail (antes do cadastro)
           {(freeInvites ?? []).length > 0 && (
             <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">{(freeInvites ?? []).length} aguardando conta</span>
           )}
         </summary>
         <div className="border-t border-violet-200 px-4 py-4">
           <p className="mb-3 text-[13px] text-violet-900">
-            Acesso completo, sem vencimento e sem cobrança. Se a pessoa já tem conta, libera na hora; se ainda não tem, libera sozinho quando ela criar a conta com
-            este e-mail. Para quem já aparece na lista abaixo, dá também para usar o botão <b>Acesso gratuito</b> no cartão dela.
+            Bonificado = acesso completo, sem vencimento e sem cobrança. Se estiver em alguma escola, sai da mensalidade dela. Quem já tem conta é bonificado na
+            hora; quem ainda não tem fica reservado e libera sozinho ao criar a conta com este e-mail. Para quem já aparece na lista abaixo, use o botão{" "}
+            <b>Bonificar</b> no cartão da pessoa.
           </p>
-          <ActionForm action={adminGrantFree} submitLabel="Liberar acesso gratuito" resetOnSuccess className="max-w-md">
+          <ActionForm action={adminGrantFree} submitLabel="Bonificar" resetOnSuccess className="max-w-md">
             <label className="label" htmlFor="free-email">
               E-mail da pessoa
             </label>
@@ -151,7 +160,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                 <li key={i.email} className="flex items-center gap-3 px-3 py-2 text-[14px]">
                   <span className="min-w-0 flex-1 truncate font-semibold text-ink">{i.email}</span>
                   <span className="text-[12px] text-muted">ainda não criou a conta</span>
-                  <ConfirmButton variant="secondary" action={adminRemoveFreeInvite.bind(null, i.email)} message={`Cancelar o acesso gratuito reservado para ${i.email}?`}>
+                  <ConfirmButton variant="secondary" action={adminRemoveFreeInvite.bind(null, i.email)} message={`Cancelar a bonificação reservada para ${i.email}?`}>
                     <Trash2 size={14} />
                   </ConfirmButton>
                 </li>
@@ -336,6 +345,9 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                       <span className="truncate">{r.full_name || "(sem nome)"}</span>
                     </p>
                     <p className="truncate text-[13px] text-muted">{r.email}</p>
+                    {memberships(r).length > 0 && (
+                      <p className="truncate text-[12px] font-semibold text-brand-700">{memberships(r).join(" · ")}</p>
+                    )}
                     <p className={`text-[12px] font-semibold ${isOnline(r) ? "text-green-700" : "text-muted"}`}>
                       {isOnline(r)
                         ? "Online agora"
@@ -348,7 +360,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                   </div>
                   {r.free && r.status === "active" ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-1 text-[12px] font-bold text-violet-800">
-                      <Gift size={12} /> Acesso gratuito
+                      <Gift size={12} /> Bonificado
                     </span>
                   ) : (
                     <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${BADGE[r.state]}`}>
@@ -365,7 +377,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                     <button className="font-bold text-brand-700">ok</button>
                   </form>
                   {r.free ? (
-                    <span className="font-semibold text-violet-800">Gratuito · sem vencimento</span>
+                    <span className="font-semibold text-violet-800">Bonificado · grátis, sem vencimento</span>
                   ) : (
                   <span>
                     Pago até <b className="text-ink">{brDate(r.paid_until)}</b>
@@ -396,17 +408,17 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                     <ConfirmButton
                       variant="secondary"
                       action={adminSubscription.bind(null, r.user_id, "tirar_gratis", undefined)}
-                      message={`Tirar o acesso gratuito de ${r.full_name || r.email}? Volta a ser assinante comum, vencendo hoje (bloqueia em 14 dias se não pagar).`}
+                      message={`Tirar a bonificação de ${r.full_name || r.email}? Volta a ser assinante comum, vencendo hoje (bloqueia em 14 dias se não pagar), e volta a contar na mensalidade da escola, se estiver em uma.`}
                     >
-                      <Gift size={15} /> Tirar acesso gratuito
+                      <Gift size={15} /> Tirar bonificação
                     </ConfirmButton>
                   ) : (
                     <ConfirmButton
                       variant="secondary"
                       action={adminSubscription.bind(null, r.user_id, "gratis", undefined)}
-                      message={`Dar acesso gratuito para ${r.full_name || r.email}? Acesso completo, sem vencimento e sem cobrança, até você tirar.`}
+                      message={`Bonificar ${r.full_name || r.email}? Acesso completo, sem vencimento e sem cobrança, até você tirar. Se estiver em alguma escola, sai da mensalidade dela.`}
                     >
-                      <Gift size={15} /> Acesso gratuito
+                      <Gift size={15} /> Bonificar (grátis)
                     </ConfirmButton>
                   )}
                   {r.status === "suspended" ? (

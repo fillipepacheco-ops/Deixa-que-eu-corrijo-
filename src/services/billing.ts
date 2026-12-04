@@ -96,13 +96,14 @@ export async function adminGrantFree(_: { error?: string; ok?: boolean; message?
     ok: true,
     message:
       data === "conta"
-        ? `Pronto: ${email} já está com acesso gratuito.`
-        : `${email} ainda não tem conta. Assim que criar a conta com este e-mail, o acesso gratuito é liberado sozinho.`,
+        ? `Pronto: ${email} está bonificado (acesso completo grátis e fora da mensalidade da escola).`
+        : `${email} ainda não tem conta. A bonificação fica reservada: libera sozinha quando criar a conta com este e-mail, e se estiver numa escola já sai da mensalidade.`,
   };
 }
 
 export async function adminRemoveFreeInvite(email: string) {
   const supabase = await createClient();
   await supabase.from("free_access_invites").delete().eq("email", email);
+  await supabase.from("organization_members").update({ free: false }).ilike("email", email);
   revalidatePath("/gestao");
 }

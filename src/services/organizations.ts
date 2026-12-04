@@ -101,10 +101,23 @@ export async function adminOrgPrice(orgId: string, formData: FormData) {
   revalidatePath("/gestao");
 }
 
-/** Aba Gestão: bonificar (grátis, fora da mensalidade da escola) um professor ou coordenador. */
+/**
+ * Aba Gestão: bonificar pela lista da escola. É a mesma bonificação do perfil:
+ * com conta, vale no perfil (e em todas as escolas dela); sem conta, fica reservada pelo e-mail.
+ */
 export async function adminOrgMemberFree(memberId: string, free: boolean) {
   const supabase = await createClient();
-  const { error } = await supabase.from("organization_members").update({ free }).eq("id", memberId);
+  const { data: m } = await supabase.from("organization_members").select("user_id, email").eq("id", memberId).maybeSingle();
+  if (!m) return;
+  let error = null as { message: string } | null;
+  if (m.user_id) {
+    ({ error } = await supabase.rpc("admin_set_subscription", { p_user: m.user_id, p_action: free ? "gratis" : "tirar_gratis", p_plan: null }));
+  } else if (free) {
+    ({ error } = await supabase.rpc("admin_grant_free", { p_email: m.email }));
+  } else {
+    await supabase.from("free_access_invites").delete().eq("email", String(m.email).toLowerCase());
+    ({ error } = await supabase.from("organization_members").update({ free: false }).eq("email", m.email));
+  }
   if (error) throw new Error(error.message);
   revalidatePath("/gestao");
   revalidatePath("/organizacao");
