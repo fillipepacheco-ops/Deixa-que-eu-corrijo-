@@ -47,7 +47,7 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
             )}
             {t.tone === "pas" && (
               <span className={`absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full text-[20px] font-black shadow sm:h-11 sm:w-11 sm:text-[24px] ${
-                  t.id === "pas2" ? "bg-[#f5c400] text-[#3a2e00]" : "bg-[#1a5aa6] text-white"
+                  t.id === "pas2" ? "bg-[#f5c400] text-[#3a2e00]" : t.id === "pas3" ? "bg-[#1f8a4c] text-white" : "bg-[#1a5aa6] text-white"
                 }`}>
                 {t.sub}
               </span>

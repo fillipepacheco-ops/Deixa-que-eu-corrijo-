@@ -78,6 +78,7 @@ export function BankFilters({
           <option value="enem">Só ENEM</option>
           <option value="pas1">Só PAS 1 (UnB)</option>
           <option value="pas2">Só PAS 2 (UnB)</option>
+          <option value="pas3">Só PAS 3 (UnB)</option>
           <option value="ita">Só ITA</option>
         </select>
         <select className="field" value={values.ano} onChange={(e) => go({ ano: e.target.value })} aria-label="Ano">

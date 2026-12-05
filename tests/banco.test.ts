@@ -94,7 +94,7 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   const { PAS_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel } = await import("@/lib/banco/enem");
   assert.ok(PAS_QUESTIONS.length >= 890);
   const { PAS2_QUESTIONS } = await import("@/lib/banco/enem");
-  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 486);
+  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 880 + 486);
   assert.equal(new Set(BANK_QUESTIONS.map((q) => q.id)).size, BANK_QUESTIONS.length);
   for (const q of PAS_QUESTIONS) {
     assert.ok(q.st.trim() || q.op.length, q.id);
@@ -121,7 +121,7 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   assert.equal(answerLabel(PAS_QUESTIONS.find((q) => q.id === "pas1-2025-062")!), "Item discursivo (tipo D): sem gabarito objetivo.");
   // busca: "pas 2025 31" e palavras do texto-base
   assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 1 2025 31" }).map((q) => q.id), ["pas1-2025-031"]);
-  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2025 31" }).map((q) => q.id).sort(), ["pas1-2025-031", "pas2-2025-031"]);
+  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2025 31" }).map((q) => q.id).sort(), ["pas1-2025-031", "pas2-2025-031", "pas3-2025-031"]);
   assert.ok(filterBank(BANK_QUESTIONS, { q: "Nefertiti", fonte: "pas1" }).some((q) => q.id === "pas1-2025-029"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas1" }).every((q) => q.src === "pas1"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "enem" }).every((q) => !q.src));
@@ -155,6 +155,38 @@ test("PAS 2: itens com texto-base, tipos, gabarito e figuras", async () => {
   assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 2 2025 96" }).map((q) => q.id), ["pas2-2025-096"]);
   assert.ok(filterBank(BANK_QUESTIONS, { q: "Baudelaire", fonte: "pas2" }).some((q) => q.id === "pas2-2025-096"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas2" }).every((q) => q.src === "pas2"));
+});
+
+test("PAS 3: itens com texto-base, tipos, gabarito e figuras", async () => {
+  const { PAS3_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, sourceLabel } = await import("@/lib/banco/enem");
+  assert.equal(PAS3_QUESTIONS.length, 880);
+  assert.deepEqual([...new Set(PAS3_QUESTIONS.map((q) => q.y))].sort(), [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]);
+  for (const q of PAS3_QUESTIONS) {
+    assert.equal(q.src, "pas3");
+    assert.ok(q.st.trim() || q.op.length, q.id);
+    assert.ok(q.tags.length, q.id);
+    assert.doesNotMatch(q.st + q.op.join(" ") + contextText(q), /\(cid:|[\uf000-\uf8ff]|FIM ITEM|\d{6}_\d{2}N\d{6}/, q.id);
+    if (q.type === "multiple_choice") assert.equal(q.op.filter((o) => o.trim()).length, 4, q.id);
+    if (q.type === "true_false" && !q.nul) assert.ok(q.ans === "C" || q.ans === "E", q.id);
+    if (q.type === "numeric" && !q.nul) assert.ok(/^\d{1,3}$/.test(q.ans ?? ""), q.id);
+    for (const src of inlineImageSources({ statement: contextText(q) + q.st, options: q.op.map((text) => ({ text })) })) {
+      assert.ok(isAllowedInlineSrc(src), src);
+      assert.ok(src.startsWith("/banco/pas3/"), src);
+    }
+  }
+  const it = PAS3_QUESTIONS.find((q) => q.id === "pas3-2018-023")!;
+  assert.match(contextText(it), /Psicologia de um vencido/);
+  assert.ok(contextItems(it).length >= 10);
+  assert.equal(sourceLabel(it), "PAS 3 – 2018");
+  // 2018: o texto-base do item 11 não leva a questão de inglês que vem antes
+  assert.doesNotMatch(contextText(PAS3_QUESTIONS.find((q) => q.id === "pas3-2018-011")!), /cartoon/);
+  // 2020: gabarito definitivo do Cebraspe
+  assert.equal(PAS3_QUESTIONS.find((q) => q.id === "pas3-2020-097")!.ans, "B");
+  assert.equal(PAS3_QUESTIONS.find((q) => q.id === "pas3-2020-011")!.ans, "E");
+  // busca
+  assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 3 2020 97" }).map((q) => q.id), ["pas3-2020-097"]);
+  assert.ok(filterBank(BANK_QUESTIONS, { q: "Quebranto", fonte: "pas3" }).length >= 3);
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas3" }).every((q) => q.src === "pas3"));
 });
 
 test("texto-base compartilhado vai uma vez só para a prova", async () => {
