@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { newPin } from "@/lib/game/scoring";
 import { tidyText } from "@/lib/assessment/tidy-text";
+import { standaloneStatement } from "@/lib/banco/enem";
 import { loadAssessment } from "./assessment-data";
 import { copyAssessmentToClass } from "./assessment-copy";
 import { keyFromQuestions } from "@/lib/correction/key";
@@ -71,12 +72,14 @@ async function buildGame(originalId: string, formData: FormData): Promise<{ game
   }
   if (!gameId) return { error: "Não foi possível gerar um PIN livre. Tente de novo." };
 
+  // questões do banco que só apontam para o texto de outra: no jogo, cada uma traz o texto-base inteiro
+  const byPosition = new Map(data.questions.map((q) => [q.position, String(q.statement ?? "")]));
   const { error: qErr } = await supabase.from("game_questions").insert(
     playable.map((q, idx) => ({
       game_id: gameId,
       idx,
       type: q.type,
-      statement: tidyText(String(q.statement ?? "")) || "(sem enunciado)",
+      statement: tidyText(standaloneStatement(String(q.statement ?? ""), byPosition)) || "(sem enunciado)",
       options: q.type === "multiple_choice" ? (q.options ?? []).map((o) => ({ label: o.label, text: tidyText(String(o.text ?? "")) })) : [],
       image_url: q.image_path ? (urlOf.get(q.image_path) ?? null) : null,
       time_limit: timeLimit,

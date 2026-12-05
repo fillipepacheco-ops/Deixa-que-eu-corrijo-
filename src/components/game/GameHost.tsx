@@ -252,6 +252,8 @@ export function GameHost({
   const lockedNow = players.filter((p) => p.locked);
   const ranked = ranking(players);
   const last = index + 1 >= questions.length;
+  const look = questionLook(q);
+  const long = look.long;
 
   const optionList =
     q?.type === "multiple_choice"
@@ -407,16 +409,32 @@ export function GameHost({
 
         {/* ---------- QUESTÃO / RESULTADO DA QUESTÃO ---------- */}
         {(status === "question" || status === "reveal") && q && (
-          <div className="flex flex-1 flex-col gap-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
-              <div className="min-w-0 flex-1 rounded-3xl bg-white p-4 text-[18px] font-bold sm:p-5 leading-snug text-slate-900 shadow-xl sm:text-[28px]">
+          <div className={long ? "grid flex-1 gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start" : "flex flex-1 flex-col gap-4"}>
+            {/* questão longa (texto-base, figuras): o enunciado fica à esquerda, inteiro, com rolagem; o resto à direita */}
+            {long && (
+              <div
+                className="min-w-0 rounded-3xl bg-white p-4 font-semibold leading-snug text-slate-900 shadow-xl sm:p-6 lg:max-h-[calc(100dvh-104px)] lg:overflow-y-auto"
+                style={{ fontSize: look.font }}
+              >
                 <p className="mb-1 text-[14px] font-extrabold uppercase tracking-wider text-[#1f9d55]">
                   Questão {index + 1} de {questions.length}
                 </p>
-                <MathPreview text={q.statement} />
-                {q.image_url && <img src={q.image_url} alt="" className="mx-auto mt-3 max-h-[26vh] rounded-xl" />}
+                <MathPreview text={q.statement} imgScale={look.img} />
+                {q.image_url && <img src={q.image_url} alt="" className="mx-auto mt-3 max-w-full rounded-xl" />}
               </div>
-              <div className="order-first flex shrink-0 items-center justify-center gap-3 sm:order-none sm:flex-col sm:gap-2">
+            )}
+            <div className="flex min-w-0 flex-col gap-4">
+            <div className={`flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4 ${long ? "sm:justify-center" : ""}`}>
+              {!long && (
+              <div className="min-w-0 flex-1 rounded-3xl bg-white p-4 font-bold sm:p-5 leading-snug text-slate-900 shadow-xl" style={{ fontSize: look.font }}>
+                <p className="mb-1 text-[14px] font-extrabold uppercase tracking-wider text-[#1f9d55]">
+                  Questão {index + 1} de {questions.length}
+                </p>
+                <MathPreview text={q.statement} imgScale={look.img} />
+                {q.image_url && <img src={q.image_url} alt="" className="mx-auto mt-3 max-h-[40vh] max-w-full rounded-xl" />}
+              </div>
+              )}
+              <div className={`order-first flex shrink-0 items-center justify-center gap-3 sm:order-none ${long ? "sm:flex-row" : "sm:flex-col"} sm:gap-2`}>
                 {status === "question" ? (
                   <TimerRing seconds={remaining} total={q.time_limit} size={120} />
                 ) : (
@@ -435,7 +453,7 @@ export function GameHost({
 
             {/* alternativas sem nenhum número: ninguém vê o que os outros marcaram */}
             {q.type !== "numeric" ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={`grid gap-3 ${long && !look.imgOptions ? "" : "sm:grid-cols-2"}`}>
                 {optionList.map((o) => {
                   const showRight = status === "reveal" && correct.includes(o.label);
                   return (
@@ -446,8 +464,8 @@ export function GameHost({
                       }`}
                     >
                       <OptionBadge label={o.label} />
-                      <span className={`flex min-w-0 flex-1 items-baseline font-extrabold ${status === "reveal" ? "text-[19px]" : "text-[20px] sm:text-[24px]"}`}>
-                        <MathPreview text={o.text} />
+                      <span className={`flex min-w-0 flex-1 items-baseline font-extrabold ${status === "reveal" || long ? "text-[19px]" : "text-[20px] sm:text-[24px]"}`}>
+                        <MathPreview text={o.text} imgScale={long ? 1 : 1.5} />
                       </span>
                       {showRight && <Check size={34} strokeWidth={4} />}
                     </div>
@@ -502,6 +520,7 @@ export function GameHost({
                     <SkipForward size={24} /> Próxima questão ({index + 2} de {questions.length})
                   </button>
                 ))}
+            </div>
             </div>
           </div>
         )}
@@ -769,3 +788,19 @@ function Ceremony({
     </div>
   );
 }
+
+/**
+ * Tamanho da letra no telão conforme o tamanho da questão: as curtas bem grandes;
+ * as do banco (texto-base, figuras) menores e com o enunciado numa coluna própria.
+ * As figuras crescem junto com a letra.
+ */
+function questionLook(q: GameQuestion | null) {
+  if (!q) return { font: 28, img: 2, long: false, imgOptions: false };
+  const imgOptions = q.options.some((o) => o.text.includes("[[img:"));
+  const imgs = (q.statement.match(/\[\[img:/g) ?? []).length + (q.image_url ? 1 : 0);
+  const chars = q.statement.replace(/\[\[img:[^\]]*\]\]/g, "").length + q.options.reduce((a, o) => a + o.text.length, 0) / 2;
+  const size = chars + imgs * 260;
+  const font = size < 260 ? 28 : size < 600 ? 24 : size < 1200 ? 21 : size < 2200 ? 19 : 17;
+  return { font, img: font / 14, long: size >= 420, imgOptions };
+}
+

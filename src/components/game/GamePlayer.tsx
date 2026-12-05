@@ -576,15 +576,16 @@ function Question({ state, creds, remaining, onSent }: { state: PlayerState; cre
 
   return (
     <div className="flex flex-1 flex-col gap-3">
-      <div className="flex items-center gap-3">
+      <div className="sticky top-0 z-10 -mx-1 flex items-center gap-3 rounded-b-2xl bg-[#0b3b29]/90 px-1 py-1 backdrop-blur">
         <TimerRing seconds={remaining} total={q.time_limit} size={64} />
         <p className="text-[14px] font-extrabold uppercase tracking-wider text-white/85">
           Questão {state.index + 1} de {state.count}
         </p>
       </div>
-      <div className="max-h-[38dvh] overflow-y-auto rounded-2xl bg-white p-4 text-[17px] font-semibold leading-snug text-slate-900 shadow-lg">
-        <MathPreview text={q.statement} />
-        {q.image_url && <img src={q.image_url} alt="" className="mx-auto mt-2 max-h-48 rounded-lg" />}
+      {/* a questão inteira (texto-base, figuras): a página rola até as alternativas */}
+      <div className="rounded-2xl bg-white p-4 text-[17px] font-semibold leading-snug text-slate-900 shadow-lg">
+        <MathPreview text={q.statement} imgScale={1.15} />
+        {q.image_url && <img src={q.image_url} alt="" className="mx-auto mt-2 max-w-full rounded-lg" />}
       </div>
 
       {sent ? (

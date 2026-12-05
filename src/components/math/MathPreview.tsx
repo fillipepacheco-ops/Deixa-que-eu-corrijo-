@@ -65,7 +65,7 @@ function Node({ n }: { n: MathNode }) {
 }
 
 /** Mostra o texto com as fórmulas como vão sair na prova. */
-export function MathPreview({ text, className = "" }: { text: string; className?: string }) {
+export function MathPreview({ text, className = "", imgScale = 1 }: { text: string; className?: string; /** aumenta as figuras junto com a letra (telão) */ imgScale?: number }) {
   const lines = text.split("\n");
   return (
     <div className={className}>
@@ -78,7 +78,7 @@ export function MathPreview({ text, className = "" }: { text: string; className?
               {segs.map((s, j) =>
                 s.t === "img" ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={j} src={s.src} alt="" loading="lazy" className="mx-auto block h-auto max-w-full" style={s.wmm ? { width: `${s.wmm}mm` } : undefined} />
+                  <img key={j} src={s.src} alt="" loading="lazy" className="mx-auto block h-auto max-w-full" style={s.wmm ? { width: `${s.wmm * imgScale}mm` } : undefined} />
                 ) : s.s.trim() ? (
                   <p key={j} className="text-justify">
                     <Nodes nodes={parseMath(s.s)} />

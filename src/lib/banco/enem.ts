@@ -414,3 +414,30 @@ export function planBankRows(picked: BankQuestion[], start: number, existing: { 
   }
   return rows;
 }
+
+const squash = (s: string) => s.normalize("NFC").replace(/\[\[img:[^\]]*\]\]/g, "").replace(/[\s\-‐-―]/g, "");
+
+/**
+ * Enunciado completo para o modo game: cada questão aparece sozinha no telão e no celular,
+ * então a que só aponta para o texto de outra ("use o texto da questão 3") volta a trazer
+ * o texto-base inteiro, com as figuras.
+ * `others` = enunciados da prova por posição (alternativa quando a questão não é achada no banco).
+ */
+export function standaloneStatement(statement: string, others: Map<number, string> = new Map()): string {
+  const s = statement.replace(/^Texto para as questões? [\d ,ae]+$/m, "Texto-base");
+  const m = s.match(/^\(([^()]*?) · use o texto da questão (\d+)\)\s*/);
+  if (!m) return s;
+  const [, label, ref] = m;
+  const rest = s.slice(m[0].length);
+  const key = squash(rest).slice(0, 160);
+  const hit = key
+    ? BANK_QUESTIONS.find((q) => q.ctx && sourceLabel(q) === label && squash(q.st).slice(0, 160) === key)
+    : undefined;
+  let ctx = hit ? contextText(hit) : "";
+  if (!ctx) {
+    // a questão de referência traz "(fonte)\nTexto para…\ntexto-base\nenunciado dela": usa o texto todo dela
+    const refSt = others.get(Number(ref));
+    if (refSt) ctx = refSt.replace(/^\([^()\n]*\)\s*\n?/, "").replace(/^Texto para as questões? [\d ,ae]+\n/m, "");
+  }
+  return ctx ? `(${label})\nTexto-base\n${ctx}\n${rest}` : `(${label}) ${rest}`;
+}

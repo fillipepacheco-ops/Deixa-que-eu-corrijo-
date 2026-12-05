@@ -307,7 +307,25 @@ def save_crop(pi, box, name):
     pad = 2
     x0, t, x1, b = box
     region = im.crop((int((x0 - pad) * s), int((t - pad) * s), int((x1 + pad) * s), int((b + pad) * s)))
-    a = np.asarray(region.convert("L"))
+    a = np.asarray(region.convert("L")).copy()
+    if b - t < 40:
+        # linha recortada: tira lascas das linhas vizinhas cortadas na borda de cima/baixo
+        rows = (a < 200).any(axis=1)
+        runs, st = [], None
+        for i, v in enumerate(list(rows) + [False]):
+            if v and st is None:
+                st = i
+            elif not v and st is not None:
+                runs.append((st, i))
+                st = None
+        rgb = np.asarray(region).copy()
+        if len(runs) > 1 and runs[0][0] <= 1 and runs[0][1] - runs[0][0] < 14:
+            a[: runs[1][0]] = 255
+            rgb[: runs[1][0]] = 255
+        if len(runs) > 1 and runs[-1][1] >= len(rows) - 1 and runs[-1][1] - runs[-1][0] < 14:
+            a[runs[-2][1]:] = 255
+            rgb[runs[-2][1]:] = 255
+        region = Image.fromarray(rgb)
     ys, xs = np.where(a < 235)
     if len(xs):
         region = region.crop((max(0, xs.min() - 6), max(0, ys.min() - 6), min(a.shape[1], xs.max() + 7), min(a.shape[0], ys.max() + 7)))
