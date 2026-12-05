@@ -28,14 +28,22 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
           >
             {t.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.logo} alt={t.title} className="h-full w-full object-contain p-1" />
+              <span className="absolute inset-[7%] flex items-center justify-center">
+                <img src={t.logo} alt={t.title} className="block max-h-full max-w-full object-contain" />
+              </span>
             ) : t.tone === "mil" ? (
-              <span className="grid h-full w-full place-items-center rounded-[16px] bg-gradient-to-br from-[#0f2a4a] to-[#1f4f82] text-center">
+              <span className="absolute inset-2 grid place-items-center rounded-[16px] bg-gradient-to-br from-[#0f2a4a] to-[#1f4f82] text-center">
                 <span className="text-[30px] font-black tracking-wide text-white sm:text-[40px]">{t.mark}</span>
               </span>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.tone === "enem" ? "/banco/logos/enem.png" : "/banco/logos/pas.jpg"} alt={t.title} className="h-full w-full object-contain" />
+              <span className={`absolute flex items-center justify-center ${t.tone === "enem" ? "inset-[9%]" : "inset-2"}`}>
+                <img
+                  src={t.tone === "enem" ? "/banco/logos/enem.png" : "/banco/logos/pas.jpg"}
+                  alt={t.title}
+                  className={t.tone === "enem" ? "block max-h-full max-w-full object-contain" : "block h-full w-full object-contain"}
+                />
+              </span>
             )}
             {t.tone === "pas" && (
               <span className={`absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full text-[20px] font-black shadow sm:h-11 sm:w-11 sm:text-[24px] ${
