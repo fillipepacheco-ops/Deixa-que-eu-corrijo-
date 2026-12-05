@@ -373,6 +373,15 @@ function Join({ initialPin, onJoined }: { initialPin: string; onJoined: (c: Cred
     }
   }
 
+  // veio pelo QR Code do telão (/jogar?pin=…): já procura o jogo, sem precisar tocar em nada
+  const autoFind = useRef(initialPin.length === 6);
+  useEffect(() => {
+    if (!autoFind.current) return;
+    autoFind.current = false;
+    findGame();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function join() {
     if (!info) return;
     const fromList = info.students.length > 0;

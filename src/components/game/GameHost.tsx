@@ -9,6 +9,7 @@ import { MathPreview } from "@/components/math/MathPreview";
 import { GAME_COLORS, ranking } from "@/lib/game/scoring";
 import { channelName, clockOffset, remainingSeconds, rpc, type GameQuestion, type GameStatus } from "@/lib/game/client";
 import { removePlayer, saveGameResults, setCeremonyStep, unlockAll, unlockPlayer } from "@/services/games";
+import { QrCode } from "./QrCode";
 import { Confetti, GameBackdrop, GameLogo, OptionBadge, SirenAlert, TimerRing, audioReady, playFanfare, playSiren, unlockAudio } from "./ui";
 
 /** Tempo sem sinal do celular do aluno (durante a questão) para bloquear. */
@@ -334,16 +335,47 @@ export function GameHost({
       <main className="flex flex-1 flex-col px-4 pb-6 sm:px-8">
         {/* ---------- ENTRADA ---------- */}
         {status === "lobby" && (
-          <div className="flex flex-1 flex-col items-center gap-6 pt-4 text-center text-white">
-            <div className="w-full max-w-3xl rounded-3xl bg-white px-4 py-4 shadow-2xl sm:w-auto sm:px-8 sm:py-5">
-              <p className="text-[15px] font-bold text-[#0f5132] sm:text-[18px]">
-                Abra <span className="break-all underline">{joinUrl.replace(/^https?:\/\//, "").replace(/\/jogar$/, "")}</span>, toque em <strong>Aluno(a)</strong> e digite o PIN
-              </p>
-              <p className="mt-1 font-mono text-[60px] font-black leading-none tracking-[0.12em] text-[#0b3b29] sm:text-[110px]">{initial.pin}</p>
+          <div className="flex flex-1 flex-col items-center gap-5 pt-2 text-center text-white">
+            <div className="grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr] lg:gap-10">
+              {/* como entrar */}
+              <ol className="hidden flex-col gap-4 text-left lg:flex">
+                {[
+                  ["Aponte a câmera", "do celular para o QR Code"],
+                  ["Toque no link", "que aparece na tela"],
+                  ["Escolha o seu nome", initial.team_size === 1 ? "e espere começar" : "e o da sua equipe"],
+                ].map(([t, d], i) => (
+                  <li key={t} className="flex items-center gap-4">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#7cc520] text-[24px] font-black text-[#0b3b29] shadow-lg">{i + 1}</span>
+                    <span className="leading-tight">
+                      <span className="block text-[22px] font-black">{t}</span>
+                      <span className="block text-[16px] font-semibold text-white/75">{d}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              {/* QR Code: o centro do telão */}
+              <div className="mx-auto flex flex-col items-center">
+                <span className="relative z-10 -mb-4 rounded-full bg-[#7cc520] px-5 py-2 text-[15px] font-black uppercase tracking-wide text-[#0b3b29] shadow-lg sm:text-[17px]">
+                  Escaneie para entrar
+                </span>
+                <div className="rounded-[36px] bg-white p-4 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-8 ring-[#7cc520]/35 sm:p-5">
+                  <QrCode text={`${joinUrl}?pin=${initial.pin}`} className="block" style={{ width: "max(220px, min(80vw, 60vh))", height: "max(220px, min(80vw, 60vh))" }} />
+                </div>
+              </div>
+
+              {/* sem câmera: site + PIN */}
+              <div className="mx-auto flex flex-col items-center gap-2 lg:items-start lg:text-left">
+                <p className="text-[15px] font-bold text-white/75 sm:text-[17px]">Sem câmera? Acesse</p>
+                <p className="break-all text-[18px] font-black text-white sm:text-[22px]">{joinUrl.replace(/^https?:\/\//, "")}</p>
+                <p className="mt-1 text-[15px] font-bold text-white/75 sm:text-[17px]">e digite o PIN</p>
+                <p className="rounded-2xl bg-white px-5 py-2 font-mono text-[44px] font-black leading-none tracking-[0.12em] text-[#0b3b29] shadow-xl sm:text-[64px]">{initial.pin}</p>
+                <p className="mt-3 rounded-full bg-white/15 px-4 py-1.5 text-[15px] font-bold text-white/90">
+                  {initial.team_size === 1 ? "Individual" : initial.team_size === 2 ? "Em duplas" : "Em trios"} · {questions.length} questões
+                </p>
+              </div>
             </div>
-            <p className="text-[18px] font-bold text-white/80">
-              {initial.team_size === 1 ? "Individual" : initial.team_size === 2 ? "Em duplas" : "Em trios"} · {questions.length} questões
-            </p>
+
             <div className="flex max-w-5xl flex-wrap justify-center gap-3">
               {players.length === 0 && <p className="animate-pulse text-[20px] font-bold text-white/70">Esperando os alunos entrarem…</p>}
               {players.map((p) => (
