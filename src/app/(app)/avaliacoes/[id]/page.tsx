@@ -82,6 +82,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
         className={assessment.class_name ?? null}
         hasQuestions={questions.length > 0}
         hasObjective={objective.length > 0}
+        cover={assessment.cover === "economica" ? "economica" : "completa"}
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">

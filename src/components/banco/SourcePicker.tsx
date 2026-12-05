@@ -8,6 +8,8 @@ export interface SourceTile {
   detail: string;
   tone: "enem" | "pas" | "mil";
   mark: string;
+  /** logo da prova (tirada da capa do caderno oficial) */
+  logo?: string;
 }
 
 /**
@@ -20,11 +22,14 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
       {tiles.map((t) => {
         const badge = (
           <div
-            className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-[22px] border border-line p-2 shadow-sm ${t.tone === "pas" ? "bg-gradient-to-br from-[#e8e7e3] to-[#f7f7f7]" : "bg-white"} ${
+            className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-[22px] border border-line p-2 shadow-sm ${t.tone === "pas" ? "bg-gradient-to-br from-[#e8e7e3] to-[#f7f7f7]" : t.logo ? "bg-white" : "bg-white"} ${
               t.href ? "" : "opacity-45 grayscale"
             }`}
           >
-            {t.tone === "mil" ? (
+            {t.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={t.logo} alt={t.title} className="h-full w-full object-contain p-1" />
+            ) : t.tone === "mil" ? (
               <span className="grid h-full w-full place-items-center rounded-[16px] bg-gradient-to-br from-[#0f2a4a] to-[#1f4f82] text-center">
                 <span className="text-[30px] font-black tracking-wide text-white sm:text-[40px]">{t.mark}</span>
               </span>

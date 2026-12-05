@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { setAssessmentCover } from "@/services/assessments";
 import { FileDown, FileStack, FileText, Printer, ScanLine, User, Users } from "lucide-react";
 import { FileButton } from "./FileButton";
 import { fileTitle } from "@/lib/assessment/header";
@@ -18,6 +19,7 @@ export function PrintPanel({
   className,
   hasQuestions,
   hasObjective,
+  cover = "completa",
 }: {
   assessmentId: string;
   title: string;
@@ -25,7 +27,16 @@ export function PrintPanel({
   className: string | null;
   hasQuestions: boolean;
   hasObjective: boolean;
+  cover?: "completa" | "economica";
 }) {
+  const [capa, setCapa] = useState(cover);
+  const [saving, startSave] = useTransition();
+  const pickCover = (c: "completa" | "economica") => {
+    setCapa(c);
+    startSave(async () => {
+      await setAssessmentCover(assessmentId, c);
+    });
+  };
   const [scope, setScope] = useState<"turma" | "aluno">("turma");
   const [picked, setPicked] = useState<string[]>([]);
   const chosen = students.filter((s) => picked.includes(s.id)); // na ordem da chamada
@@ -60,6 +71,31 @@ export function PrintPanel({
           <button type="button" className={tab(scope === "aluno")} onClick={() => setScope("aluno")} disabled={!students.length}>
             <User size={16} /> Escolher alunos{chosen.length ? ` (${chosen.length})` : ""}
           </button>
+        </div>
+      </div>
+
+      <div className="mb-4 rounded-xl border border-line p-3">
+        <p className="mb-2 text-[13px] font-bold text-brand-900">
+          Capa da prova {saving && <span className="font-semibold text-muted">· salvando…</span>}
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              ["completa", "Capa completa", "1ª página só com cabeçalho e instruções"],
+              ["economica", "Capa econômica", "Cabeçalho no topo e questões já na 1ª página (gasta menos papel)"],
+            ] as const
+          ).map(([v, t, d]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => pickCover(v)}
+              aria-pressed={capa === v}
+              className={`rounded-xl border-2 px-3 py-2.5 text-left transition ${capa === v ? "border-brand-700 bg-brand-50" : "border-line bg-white"}`}
+            >
+              <span className="block text-[14px] font-bold text-brand-900">{t}</span>
+              <span className="block text-[12px] text-muted">{d}</span>
+            </button>
+          ))}
         </div>
       </div>
 

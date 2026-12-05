@@ -331,3 +331,14 @@ async function redistributeCards(supabase: Awaited<ReturnType<typeof createClien
     await supabase.from("answer_sheets").update({ version: n > 1 ? i % n : 0 }).eq("id", sh.id);
   }
 }
+
+/** Capa da prova (Imprimir): completa ou econômica. Vale para o PDF e o Word. */
+export async function setAssessmentCover(id: string, cover: "completa" | "economica") {
+  const supabase = await createClient();
+  const { data } = await supabase.from("assessments").select("template_options").eq("id", id).maybeSingle();
+  const opts = { ...((data?.template_options as Record<string, unknown> | null) ?? {}), cover: cover === "economica" ? "economica" : "completa" };
+  const { error } = await supabase.from("assessments").update({ template_options: opts }).eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath(`/avaliacoes/${id}`);
+  return { ok: true };
+}

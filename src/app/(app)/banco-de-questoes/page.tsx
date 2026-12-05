@@ -72,7 +72,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
         <h2 className="mt-8 mb-3 text-[17px] font-extrabold text-brand-900">Concursos militares</h2>
         <SourcePicker
           tiles={[
-            { id: "ita", href: `/banco-de-questoes?fonte=ita${keep}`, title: "ITA", sub: "", mark: "ITA", tone: "mil", detail: `${ITA_QUESTIONS.length} questões · ${span(itaYears)}` },
+            { id: "ita", href: `/banco-de-questoes?fonte=ita${keep}`, title: "ITA", sub: "", mark: "ITA", tone: "mil", logo: "/banco/logos/ita.png", detail: `${ITA_QUESTIONS.length} questões · ${span(itaYears)}` },
             { id: "ime", href: null, title: "IME", sub: "", mark: "IME", tone: "mil", detail: "Instituto Militar de Engenharia" },
             { id: "afa", href: null, title: "AFA", sub: "", mark: "AFA", tone: "mil", detail: "Academia da Força Aérea" },
             { id: "espcex", href: null, title: "EsPCEx", sub: "", mark: "EsPCEx", tone: "mil", detail: "Escola de Cadetes do Exército" },
