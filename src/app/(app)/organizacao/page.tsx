@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, CheckCircle2, ChevronDown, Clock, MessageCircle, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
+import { Building2, CheckCircle2, ChevronDown, Clock, MessageCircle, Pencil, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { Card, PageHeader } from "@/components/ui/PageHeader";
@@ -7,7 +7,7 @@ import { ActionForm } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { ShareButtons } from "@/components/multi/InviteShare";
 import { buttonClass } from "@/components/ui/button";
-import { addOrgTeachers, createOrganization, removeOrgTeacher, renameOrganization, setOrgRole } from "@/services/organizations";
+import { addOrgTeachers, createOrganization, deleteOrganization, removeOrgTeacher, renameOrganization, setOrgRole } from "@/services/organizations";
 import { brDate, whatsappLink } from "@/lib/billing/plans";
 
 export const metadata: Metadata = { title: "Organização" };
@@ -62,7 +62,8 @@ function NewSchoolForm({ first }: { first: boolean }) {
   );
 }
 
-export default async function OrganizacaoPage() {
+export default async function OrganizacaoPage({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
+  const { editar } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -78,6 +79,8 @@ export default async function OrganizacaoPage() {
   const coordinates = (o: Org) => members.some((m) => m.org_id === o.id && m.user_id === user?.id && m.role === "coordenador");
   const mine = orgs.filter((o) => o.owner_id === user?.id || coordinates(o));
   const asTeacher = orgs.filter((o) => !mine.includes(o));
+  const { data: isAdmin } = await supabase.rpc("is_app_admin");
+  const canDelete = (o: Org) => o.owner_id === user?.id || !!isAdmin;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "deixa-que-eu-corrijo.vercel.app"}`;
 
@@ -168,6 +171,7 @@ export default async function OrganizacaoPage() {
                   <th className="py-2 pr-3 text-right font-bold">Cadastrados</th>
                   <th className="py-2 pr-3 text-right font-bold">Entraram</th>
                   <th className="py-2 text-right font-bold">Por mês</th>
+                  <th className="py-2 pl-2" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -184,6 +188,22 @@ export default async function OrganizacaoPage() {
                     <td className="py-2.5 pr-3 text-right tabular-nums">{list.length}</td>
                     <td className="py-2.5 pr-3 text-right tabular-nums">{linked}</td>
                     <td className="py-2.5 text-right font-bold tabular-nums">{money(total)}</td>
+                    <td className="py-1.5 pl-2 text-right">
+                      <span className="inline-flex gap-1">
+                        <a href={`?editar=${o.id}#editar-${o.id}`} className={`${buttonClass("secondary")} px-2.5!`} title="Editar" aria-label={`Editar ${o.name}`}>
+                          <Pencil size={15} />
+                        </a>
+                        {canDelete(o) && (
+                          <ConfirmButton
+                            action={deleteOrganization.bind(null, o.id)}
+                            className="px-2.5!"
+                            message={`Apagar a organização ${o.name}? A lista de ${list.length} professores e coordenadores some e eles perdem o acesso pago pela escola (as contas e as turmas deles continuam). Não dá para desfazer.`}
+                          >
+                            <Trash2 size={15} />
+                          </ConfirmButton>
+                        )}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -201,7 +221,7 @@ export default async function OrganizacaoPage() {
           `Olá, ${m.full_name.split(" ")[0]}! A ${o.name} assinou o *Deixa que eu Corrijo* para você: provas prontas, correção pela câmera do celular e notas para o diário.\n\n` +
           `Crie a sua conta com este e-mail (${m.email}), é por conta da escola:\n${origin}/login?modo=criar&email=${encodeURIComponent(m.email)}`;
         return (
-          <details key={o.id} id={`org-${o.id}`} open={rows.length === 1} className="group mb-5 scroll-mt-4 rounded-2xl border border-line bg-white">
+          <details key={o.id} id={`org-${o.id}`} open={rows.length === 1 || editar === o.id} className="group mb-5 scroll-mt-4 rounded-2xl border border-line bg-white">
             <summary className="flex cursor-pointer list-none items-center gap-3 p-5">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
                 <Building2 size={24} />
@@ -245,12 +265,33 @@ export default async function OrganizacaoPage() {
                 . Depois da confirmação do pagamento, todos os
                 professores cadastrados ficam liberados por 30 dias. Professor novo cadastrado entra na próxima mensalidade.
               </p>
-              <details>
-                <summary className="cursor-pointer text-[13px] font-bold text-brand-700">Trocar o nome</summary>
-                <form action={renameOrganization.bind(null, o.id)} className="mt-2 flex gap-2">
-                  <input name="name" defaultValue={o.name} className="field" />
-                  <button className={buttonClass("secondary")}>Salvar</button>
-                </form>
+              <details id={`editar-${o.id}`} open={editar === o.id} className="scroll-mt-4 rounded-2xl border border-line">
+                <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[14px] font-bold text-brand-700">
+                  <Pencil size={15} /> Editar ou apagar a escola
+                </summary>
+                <div className="space-y-4 border-t border-line p-4">
+                  <ActionForm action={renameOrganization.bind(null, o.id)} submitLabel="Salvar">
+                    <label className="label" htmlFor={`nome-${o.id}`}>
+                      Nome da escola
+                    </label>
+                    <input name="name" id={`nome-${o.id}`} defaultValue={o.name} className="field" required />
+                  </ActionForm>
+                  {canDelete(o) ? (
+                    <div className="rounded-xl bg-red-50/70 p-3">
+                      <p className="mb-2 text-[13px] text-red-900">
+                        Apagar tira a lista de professores e coordenadores e o acesso pago pela escola. As contas, turmas e provas de cada um continuam.
+                      </p>
+                      <ConfirmButton
+                        action={deleteOrganization.bind(null, o.id)}
+                        message={`Apagar a organização ${o.name}? A lista de ${list.length} professores e coordenadores some e eles perdem o acesso pago pela escola. Não dá para desfazer.`}
+                      >
+                        <Trash2 size={15} /> Apagar esta escola
+                      </ConfirmButton>
+                    </div>
+                  ) : (
+                    <p className="text-[12px] text-muted">Só a direção que criou a organização pode apagá-la.</p>
+                  )}
+                </div>
               </details>
 
               <div className="rounded-2xl border border-line p-4">

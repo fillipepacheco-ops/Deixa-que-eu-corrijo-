@@ -78,10 +78,25 @@ export async function setOrgRole(memberId: string, role: OrgRole) {
   revalidatePath("/organizacao");
 }
 
-export async function renameOrganization(orgId: string, formData: FormData) {
+export async function renameOrganization(orgId: string, _: State, formData: FormData): Promise<State> {
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Informe o nome da escola." };
   const supabase = await createClient();
-  await supabase.rpc("rename_org", { p_org: orgId, p_name: String(formData.get("name") ?? "") });
+  const { error } = await supabase.rpc("rename_org", { p_org: orgId, p_name: name });
+  if (error) return { error: error.message };
   revalidatePath("/organizacao");
+  revalidatePath("/gestao");
+  return { ok: true, message: "Nome salvo." };
+}
+
+/** Apaga a organização e a lista de professores dela (só a direção que criou ou o gestor). */
+export async function deleteOrganization(orgId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("organizations").delete().eq("id", orgId).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("Só a direção que criou a organização pode apagá-la.");
+  revalidatePath("/organizacao");
+  revalidatePath("/gestao");
 }
 
 /** Aba Gestão: confirmar pagamento (+30 dias), suspender, reativar ou mudar o preço por professor. */
