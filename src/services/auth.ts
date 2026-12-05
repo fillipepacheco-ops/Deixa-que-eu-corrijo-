@@ -55,6 +55,7 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // só este aparelho: sair no celular não pode derrubar o telão aberto no tablet/computador
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

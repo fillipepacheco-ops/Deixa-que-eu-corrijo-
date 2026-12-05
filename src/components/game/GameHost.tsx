@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Lock, Maximize, Minus, Play, ShieldAlert, SkipForward, Trophy, Unlock, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Check, Lock, Maximize, Play, ShieldAlert, SkipForward, Trophy, Unlock, Users, Volume2, VolumeX, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { MathPreview } from "@/components/math/MathPreview";
 import { GAME_COLORS, ranking } from "@/lib/game/scoring";
@@ -128,6 +128,14 @@ export function GameHost({
     if (as) setAnswers(as as Answer[]);
   }, [supabase, initial.id, index]);
 
+  // saiu da conta em outro aparelho / sessão vencida: avisa em vez de falhar calado
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") setError("Sua sessão terminou neste aparelho. Entre de novo na sua conta e reabra o jogo em Modo game.");
+    });
+    return () => data.subscription.unsubscribe();
+  }, [supabase]);
+
   // a cada 0,5 s: quem ficou 1,5 s sem sinal é bloqueado na hora (sirene logo em seguida)
   useEffect(() => {
     let busy = false;
@@ -213,7 +221,8 @@ export function GameHost({
         }
       } catch (e) {
         revealing.current = false; // deixa tentar de novo
-        setError(e instanceof Error ? e.message : "Erro ao mudar a fase do jogo.");
+        const m = e instanceof Error ? e.message : "";
+        setError(/permission denied|sem permissão|JWT/i.test(m) ? "Sua sessão terminou neste aparelho. Entre de novo na sua conta e reabra o jogo em Modo game." : m || "Erro ao mudar a fase do jogo.");
       } finally {
         setBusy(false);
       }
@@ -483,7 +492,7 @@ export function GameHost({
               </div>
             )}
 
-            {status === "reveal" && <RevealPanel players={players} answers={answers} hits={hits} misses={misses} noAnswer={noAnswer} />}
+            {status === "reveal" && <RevealPanel hits={hits} misses={misses} noAnswer={noAnswer} />}
 
             <div className="flex flex-wrap items-center justify-end gap-3">
               <EndEarly onEnd={() => go("finished")} disabled={busy} />
@@ -564,11 +573,13 @@ export function GameHost({
           players={blocked}
           onClose={() => setShowBlocked(false)}
           onUnlock={async (id) => {
-            await unlockPlayer(id);
+            const r = await unlockPlayer(id);
+            if (!r.ok) setError(r.error ?? "Não foi possível liberar.");
             refresh();
           }}
           onUnlockAll={async () => {
-            await unlockAll(initial.id);
+            const r = await unlockAll(initial.id);
+            if (!r.ok) setError(r.error ?? "Não foi possível liberar.");
             refresh();
           }}
         />
@@ -624,16 +635,16 @@ function RankingBoard({ ranked, after, total }: { ranked: (Player & { position: 
 }
 
 /** Resultado da questão: gráfico de acertos e erros + quem acertou e quem errou. */
-function RevealPanel({ players, answers, hits, misses, noAnswer }: { players: Player[]; answers: Answer[]; hits: number; misses: number; noAnswer: number }) {
+/** Só os totais: o telão não mostra quem acertou nem quem errou. */
+function RevealPanel({ hits, misses, noAnswer }: { hits: number; misses: number; noAnswer: number }) {
   const max = Math.max(1, hits, misses, noAnswer);
   const bars = [
     { label: "Acertaram", n: hits, color: GAME_COLORS.right },
     { label: "Erraram", n: misses, color: GAME_COLORS.wrong },
     { label: "Sem resposta", n: noAnswer, color: GAME_COLORS.none },
   ];
-  const byPlayer = new Map(answers.map((a) => [a.player_id, a]));
   return (
-    <div className="grid gap-4 rounded-3xl bg-white p-5 text-slate-900 shadow-xl lg:grid-cols-[360px_1fr]">
+    <div className="mx-auto w-full max-w-md rounded-3xl bg-white p-5 text-slate-900 shadow-xl">
       <div className="flex h-44 items-end justify-around gap-4">
         {bars.map((b) => (
           <div key={b.label} className="flex h-full w-full max-w-24 flex-col items-center justify-end gap-1">
@@ -642,23 +653,6 @@ function RevealPanel({ players, answers, hits, misses, noAnswer }: { players: Pl
             <span className="text-center text-[13px] font-extrabold text-slate-600">{b.label}</span>
           </div>
         ))}
-      </div>
-      <div className="flex max-h-44 flex-wrap content-start gap-2 overflow-y-auto">
-        {players.map((p) => {
-          const a = byPlayer.get(p.id);
-          const st = !a ? "none" : a.correct ? "right" : "wrong";
-          return (
-            <span
-              key={p.id}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[15px] font-bold ${
-                st === "right" ? "bg-green-100 text-green-800" : st === "wrong" ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-500"
-              }`}
-            >
-              {st === "right" ? <Check size={16} strokeWidth={3} /> : st === "wrong" ? <X size={16} strokeWidth={3} /> : <Minus size={16} />}
-              {p.name}
-            </span>
-          );
-        })}
       </div>
     </div>
   );

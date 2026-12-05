@@ -101,20 +101,27 @@ export async function createGameFromForm(state: State, formData: FormData): Prom
   return createGame(id, state, formData);
 }
 
+const SESSION_MSG = "Sua sessão terminou neste aparelho (você saiu da conta em outro lugar). Entre de novo e reabra o jogo.";
+
 /** Libera o aluno/equipe que saiu da tela do jogo. */
 export async function unlockAll(gameId: string) {
   const supabase = await createClient();
-  await supabase.from("game_players").update({ locked: false }).eq("game_id", gameId);
-  // quem continua longe do celular não volta a ser bloqueado até dar sinal de novo
-  await supabase.from("game_players").update({ last_seen: null }).eq("game_id", gameId).eq("locked", false);
-  return { ok: true };
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, error: SESSION_MSG };
+  const { data, error } = await supabase.from("game_players").update({ locked: false, last_seen: null }).eq("game_id", gameId).eq("locked", true).select("id");
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, n: data?.length ?? 0 };
 }
 
 export async function unlockPlayer(playerId: string) {
   const supabase = await createClient();
-  const { error } = await supabase.from("game_players").update({ locked: false }).eq("id", playerId);
-  if (!error) await supabase.from("game_players").update({ last_seen: null }).eq("id", playerId);
-  return { ok: !error, error: error?.message };
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, error: SESSION_MSG };
+  // last_seen zerado: quem ainda não voltou para a tela não é bloqueado de novo até dar sinal
+  const { data, error } = await supabase.from("game_players").update({ locked: false, last_seen: null }).eq("id", playerId).select("id");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) return { ok: false, error: "Não foi possível liberar. Recarregue a página do telão e tente de novo." };
+  return { ok: true };
 }
 
 export async function removePlayer(playerId: string) {
