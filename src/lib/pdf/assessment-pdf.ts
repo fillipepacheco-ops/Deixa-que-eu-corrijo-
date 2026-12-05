@@ -184,17 +184,24 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
     }
   }
   /** Peça com uma figura do texto: tamanho original (largura em mm), sem passar da coluna. */
-  const inlinePiece = (img: PDFImage, wmm: number | null, x0: number, maxW: number, extra?: (page: PDFPage, x: number, top: number) => void): Piece => {
-    const natural = (wmm ? mm(wmm) : (img.width * 72) / 200) * IMG_SCALE;
+  const inlinePiece = (
+    img: PDFImage,
+    wmm: number | null,
+    x0: number,
+    maxW: number,
+    extra?: (page: PDFPage, x: number, top: number) => void,
+    opt: { left?: boolean; scale?: number; pad?: number } = {},
+  ): Piece => {
+    const natural = (wmm ? mm(wmm) : (img.width * 72) / 200) * (opt.scale ?? IMG_SCALE);
     const maxH = mm(85);
     const w0 = Math.min(natural, maxW);
     const scale = Math.min(w0 / img.width, maxH / img.height);
-    const pad = lh * 0.3;
+    const pad = opt.pad ?? lh * 0.3;
     const make = (w: number, h: number): Piece => ({
       h: h + pad,
       brk: true,
       draw: (page, x, top) => {
-        page.drawImage(img, { x: x + x0 + Math.max(0, (maxW - w) / 2), y: A4.h - top - pad / 2 - h, width: w, height: h });
+        page.drawImage(img, { x: x + x0 + (opt.left ? 0 : Math.max(0, (maxW - w) / 2)), y: A4.h - top - pad / 2 - h, width: w, height: h });
         extra?.(page, x, top);
       },
       shrink: (avail) => {
@@ -280,9 +287,17 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
         const drawNum = numberPending;
         numberPending = false;
         pieces.push(
-          inlinePiece(img, seg.wmm, indent, textW, (page, x, top) => {
-            if (drawNum) drawTextTop(page, `${number}.`, { x, top, size: fs, font: bold, color: BRAND.dark });
-          }),
+          inlinePiece(
+            img,
+            seg.wmm,
+            indent,
+            textW,
+            (page, x, top) => {
+              if (drawNum) drawTextTop(page, `${number}.`, { x, top, size: fs, font: bold, color: BRAND.dark });
+            },
+            // recorte fiel da prova (ITA): texto no tamanho da letra da prova, alinhado à esquerda
+            seg.src.startsWith("/banco/ita/") ? { left: true, scale: 0.8 } : {},
+          ),
         );
         continue;
       }
@@ -379,9 +394,18 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
             if (!img) continue;
             const isFirst = first;
             first = false;
-            const p = inlinePiece(img, seg.wmm, indent + optIndent, textW - optIndent, (page, x, top) => {
-              if (isFirst) drawTextTop(page, `(${opt.label})`, { x: x + indent, top: top + 2, size: fs, font: bold, color: BRAND.mid });
-            });
+            // alternativa em figura (recorte da prova): alinhada à esquerda, logo depois do rótulo, no tamanho do texto
+            const crop = seg.src.startsWith("/banco/ita/");
+            const p = inlinePiece(
+              img,
+              seg.wmm,
+              indent + optIndent,
+              textW - optIndent,
+              (page, x, top) => {
+                if (isFirst) drawTextTop(page, `(${opt.label})`, { x: x + indent, top: top + (crop ? Math.max(0, (p.h - fs * 1.1) / 2) : 2), size: fs, font: bold, color: BRAND.mid });
+              },
+              { left: true, scale: crop ? 0.8 : IMG_SCALE, pad: crop ? lh * 0.12 : undefined },
+            );
             pieces.push({ ...p, brk: isFirst && !lastPair, shrink: undefined });
             continue;
           }
