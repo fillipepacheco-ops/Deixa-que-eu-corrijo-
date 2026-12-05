@@ -42,8 +42,10 @@ interface Shot {
   read: ReadResult;
   /** Versão da prova deste cartão (0 = A). */
   version: number;
-  /** De onde veio a versão: pintada pelo aluno, do cartão impresso ou não identificada. */
+  /** De onde veio a versão: a do aluno (cartão/turma), a pintada pelo aluno ou não identificada. */
   versionFrom: "marked" | "card" | "none";
+  /** O aluno pintou uma versão diferente da dele (fica corrigida pela versão dele). */
+  wrongMark?: number | null;
   /** Desenho com que o cartão foi impresso (os antigos continuam sendo lidos). */
   layoutVersion: number;
 }
@@ -132,22 +134,30 @@ export function CorrectionStation(props: Props) {
   // Versões: o cartão é lido na numeração da versão do aluno; a nota é salva na numeração da versão A.
   const orders = props.versionOrders && props.versionOrders.length > 1 ? props.versionOrders : null;
   const keyOf = useCallback((v: number) => (orders?.[v] ? keyForVersion(answerKey, orders[v]) : answerKey), [orders, answerKey]);
-  const versionOfRead = useCallback(
-    (r: ReadResult): { version: number; from: Shot["versionFrom"] } => {
-      if (!orders) return { version: 0, from: "card" };
-      // 1º: a letra que o aluno pintou no campo VERSÃO DA PROVA
-      if (r.versionMark === "ok" && r.examVersion !== null && r.examVersion !== undefined && r.examVersion < orders.length) {
-        return { version: r.examVersion, from: "marked" };
-      }
-      let sheet = r.sheetNumber !== null ? props.sheets.find((s) => s.sheet_number === r.sheetNumber) : undefined;
-      if (!sheet && r.rollNumber !== null) {
-        const st = students.find((s) => s.roll_number === r.rollNumber);
-        sheet = st ? props.sheets.find((s) => s.student_id === st.id) : undefined;
-      }
-      const v = sheet?.version ?? 0;
-      return { version: v >= 0 && v < orders.length ? v : 0, from: sheet ? "card" : "none" };
+  /** Versão que o aluno recebeu (do cartão dele, gerado com a prova da turma). */
+  const assignedVersion = useCallback(
+    (studentId: string | null | undefined, sheetNumber: number | null): number | null => {
+      if (!orders) return null;
+      let sheet = sheetNumber !== null ? props.sheets.find((x) => x.sheet_number === sheetNumber && x.student_id) : undefined;
+      if (!sheet && studentId) sheet = props.sheets.find((x) => x.student_id === studentId);
+      const v = sheet?.version;
+      return v !== null && v !== undefined && v >= 0 && v < orders.length ? v : null;
     },
-    [orders, props.sheets, students],
+    [orders, props.sheets],
+  );
+  const versionOfRead = useCallback(
+    (r: ReadResult): { version: number; from: Shot["versionFrom"]; wrongMark: number | null } => {
+      if (!orders) return { version: 0, from: "card", wrongMark: null };
+      const marked = r.versionMark === "ok" && r.examVersion !== null && r.examVersion !== undefined && r.examVersion < orders.length ? r.examVersion : null;
+      // 1º: a versão que o aluno RECEBEU (cartão dele / chamada). Se ele pintou outra, vale a dele mesmo assim.
+      const byRoll = r.rollNumber !== null ? students.find((s) => s.roll_number === r.rollNumber)?.id : undefined;
+      const assigned = assignedVersion(byRoll, r.sheetNumber);
+      if (assigned !== null) return { version: assigned, from: "card", wrongMark: marked !== null && marked !== assigned ? marked : null };
+      // 2º: cartão em branco (sem aluno): vale a letra pintada
+      if (marked !== null) return { version: marked, from: "marked", wrongMark: null };
+      return { version: 0, from: "none", wrongMark: null };
+    },
+    [orders, students, assignedVersion],
   );
 
   const gradeOf = useCallback(
@@ -225,7 +235,8 @@ export function CorrectionStation(props: Props) {
       const grade = gradeOf(answers, shot.version);
       const student = students.find((s) => s.id === ident.id);
       // prova com versões e o aluno não pintou (ou pintou duas) a VERSÃO DA PROVA: o professor confirma
-      const versionDoubt = !!orders && shot.versionFrom !== "marked";
+      // versão desconhecida (cartão em branco sem letra pintada): o professor confirma
+      const versionDoubt = !!orders && shot.versionFrom === "none";
       if (!student || grade.needsReview || ident.source === "other-assessment" || versionDoubt) {
         setBanner(null);
         setReview(shot);
@@ -294,7 +305,7 @@ export function CorrectionStation(props: Props) {
       }
       if (read.sheetNumber !== null) recent.current.set(read.sheetNumber, Date.now());
       const v = versionOfRead(read);
-      return { photo, read, version: v.version, versionFrom: v.from, layoutVersion };
+      return { photo, read, version: v.version, versionFrom: v.from, wrongMark: v.wrongMark, layoutVersion };
     },
     [specs, versionOfRead, orders, props.sheets],
   );
@@ -379,6 +390,19 @@ export function CorrectionStation(props: Props) {
     setStudentId(ident.id);
     setAnswers({ ...reviewRead.answers });
   }, [reviewRead, ident.id]);
+  // aluno escolhido na conferência: a versão passa a ser a dele
+  const versionFor = useRef("");
+  useEffect(() => {
+    if (!review || !studentId) return;
+    const key = `${studentId}:${review.read.sheetNumber ?? ""}:${review.photo.width}`;
+    if (versionFor.current === key) return; // só quando o aluno muda (a escolha manual do professor vale)
+    versionFor.current = key;
+    const v = assignedVersion(studentId, null);
+    if (v !== null && (v !== review.version || review.versionFrom !== "card")) {
+      const marked = review.read.versionMark === "ok" ? review.read.examVersion ?? null : null;
+      setReview({ ...review, version: v, versionFrom: "card", wrongMark: marked !== null && marked !== v ? marked : null });
+    }
+  }, [studentId, review, assignedVersion]);
   const grade = useMemo(() => gradeOf(answers, review?.version ?? 0), [gradeOf, answers, review]);
   const student = students.find((s) => s.id === studentId);
   const proofUrl = useMemo(
@@ -490,9 +514,13 @@ export function CorrectionStation(props: Props) {
           )}
 
           {orders && review && (
-            <div className={`rounded-2xl p-4 ${review.versionFrom === "marked" ? "bg-brand-50" : "border border-amber-300 bg-amber-50"}`}>
-              <p className={`text-[13px] font-bold ${review.versionFrom === "marked" ? "text-brand-900" : "text-amber-900"}`}>
-                {review.versionFrom === "marked"
+            <div className={`rounded-2xl p-4 ${review.versionFrom !== "none" && !review.wrongMark && review.wrongMark !== 0 ? "bg-brand-50" : "border border-amber-300 bg-amber-50"}`}>
+              <p className={`text-[13px] font-bold ${review.versionFrom !== "none" && !review.wrongMark && review.wrongMark !== 0 ? "text-brand-900" : "text-amber-900"}`}>
+                {review.versionFrom === "card"
+                  ? review.wrongMark !== null && review.wrongMark !== undefined
+                    ? `Versão da prova: ${versionLabel(review.version)}, a do aluno. Ele pintou ${versionLabel(review.wrongMark)} por engano; a correção segue a prova ${versionLabel(review.version)}.`
+                    : `Versão da prova: ${versionLabel(review.version)} (a do aluno)`
+                  : review.versionFrom === "marked"
                   ? `Versão da prova: ${versionLabel(review.version)} (pintada pelo aluno)`
                   : review.read.versionMark === "multiple"
                     ? "O aluno pintou mais de uma VERSÃO DA PROVA. Qual ele fez?"
@@ -503,7 +531,7 @@ export function CorrectionStation(props: Props) {
                   <button
                     key={v}
                     type="button"
-                    onClick={() => setReview({ ...review, version: v, versionFrom: "marked" })}
+                    onClick={() => setReview({ ...review, version: v, versionFrom: "marked", wrongMark: null })}
                     className={`h-10 w-10 rounded-full text-[15px] font-extrabold ${review.version === v ? "bg-brand-900 text-white" : "border border-line bg-white text-brand-900"}`}
                   >
                     {versionLabel(v)}
@@ -579,7 +607,13 @@ export function CorrectionStation(props: Props) {
                     <CheckCircle2 size={16} /> Gabarito corrigido e salvo
                   </p>
                   <p className="truncate text-[17px] font-extrabold">{banner.name}</p>
-                  <p className="text-[13px] font-semibold">Pode ler o próximo cartão</p>
+                  {banner.shot.wrongMark !== null && banner.shot.wrongMark !== undefined ? (
+                    <p className="text-[12px] font-semibold">
+                      Pintou a versão {versionLabel(banner.shot.wrongMark)}, mas a prova dele é a {versionLabel(banner.shot.version)}: corrigida pela {versionLabel(banner.shot.version)}.
+                    </p>
+                  ) : (
+                    <p className="text-[13px] font-semibold">Pode ler o próximo cartão</p>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] font-bold uppercase opacity-80">Nota</p>
