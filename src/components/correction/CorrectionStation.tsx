@@ -12,7 +12,7 @@ import { MARKED_MIN } from "@/lib/omr/reader";
 import { buildProof } from "@/lib/correction/proof";
 import { loadImage, readCanvas, toCanvas } from "@/lib/correction/capture";
 import { LAYOUT_VERSION, printedLayout } from "@/lib/answer-sheet/layout";
-import { saveCorrection } from "@/services/corrections";
+import { compactProof, friendlyError, postCorrection, withRetry } from "@/lib/correction/save-client";
 import { answersToBase, keyForVersion, versionLabel } from "@/lib/versions/versions";
 
 export interface StationStudent {
@@ -178,24 +178,33 @@ export function CorrectionStation(props: Props) {
   /** Envia o comprovante e grava a nota no banco. Devolve a nota salva. */
   const persist = useCallback(
     async (shot: Shot, student: StationStudent, answers: Record<number, GivenAnswer>, proof: string) => {
-      const blob = await (await fetch(proof)).blob();
       const supabase = createClient();
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error("Sessão expirada. Entre de novo.");
-      const path = `${user.id}/${props.assessmentId}/${student.id}-${Date.now()}.jpg`;
-      const { error } = await supabase.storage.from("answer-sheet-photos").upload(path, blob, { contentType: "image/jpeg" });
-      if (error) throw new Error(error.message);
+        data: { session },
+      } = await supabase.auth.getSession();
+      const userId = session?.user.id;
+      if (!userId) throw new Error("Sessão expirada. Entre de novo.");
+      // foto do comprovante: se não subir (internet ruim), a nota é salva assim mesmo
+      let path: string | null = `${userId}/${props.assessmentId}/${student.id}-${Date.now()}.jpg`;
+      try {
+        const blob = await compactProof(proof).catch(async () => (await fetch(proof)).blob());
+        await withRetry(async () => {
+          const { error } = await supabase.storage.from("answer-sheet-photos").upload(path!, blob, { contentType: "image/jpeg" });
+          // repetição depois de uma resposta perdida: a foto já está lá
+          if (error && !/exist|duplicate/i.test(error.message)) throw new Error(error.message);
+        });
+      } catch {
+        path = null;
+      }
       const order = orders?.[shot.version];
       const base = order ? answersToBase(answers, order) : answers;
-      const res = await saveCorrection(props.assessmentId, {
+      const res = await withRetry(() => postCorrection(props.assessmentId, {
         studentId: student.id,
         sheetNumber: shot.read.sheetNumber,
         answers: Object.fromEntries(Object.entries(base).map(([k, v]) => [k, v ?? null])),
         readDetails: shot.read.questions.map((q) => ({ n: order?.[q.number - 1] ?? q.number, printed: q.number, version: shot.version, fills: q.fills, conf: q.confidence })),
         imagePath: path,
-      });
+      }));
       if (!res.ok) throw new Error(res.error);
       setCorrected((c) => ({ ...c, [student.id]: res.score }));
       return res.score;
@@ -236,7 +245,7 @@ export function CorrectionStation(props: Props) {
         setBanner({ k: "saved", name: student.name, score, proof, shot });
       } catch (e) {
         setBanner(null);
-        setSaveError(e instanceof Error ? e.message : "Não foi possível salvar.");
+        setSaveError(friendlyError(e));
         setReview(shot);
         setMode("review");
       }
@@ -389,7 +398,7 @@ export function CorrectionStation(props: Props) {
       setReview(null);
       setMode("camera");
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Não foi possível salvar.");
+      setSaveError(friendlyError(e));
     } finally {
       setBusy(false);
     }
