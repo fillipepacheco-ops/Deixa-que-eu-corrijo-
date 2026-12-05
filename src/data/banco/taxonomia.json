@@ -378,7 +378,8 @@
      "Frações e números decimais",
      "Sistema de numeração e notação científica",
      "Potenciação e radiciação",
-     "Números inteiros e reta numérica"
+     "Números inteiros e reta numérica",
+     "Divisibilidade e congruências"
     ]
    },
    {
@@ -405,7 +406,8 @@
      "Funções trigonométricas",
      "Leitura e interpretação de gráficos",
      "Inequações e desigualdades",
-     "Expressões algébricas e fórmulas"
+     "Expressões algébricas e fórmulas",
+     "Funções: injeção, sobrejeção, composição e inversa"
     ]
    },
    {
@@ -415,7 +417,8 @@
      "PA: soma dos termos",
      "PG: termo geral",
      "PG: soma dos termos",
-     "Sequências e padrões"
+     "Sequências e padrões",
+     "Séries e somatórios"
     ]
    },
    {
@@ -441,7 +444,9 @@
      "Esferas",
      "Volume e capacidade",
      "Planificação, vistas e projeções",
-     "Poliedros (vértices, arestas e faces)"
+     "Poliedros (vértices, arestas e faces)",
+     "Geometria de posição (retas e planos)",
+     "Sólidos de revolução e troncos"
     ]
    },
    {
@@ -450,7 +455,9 @@
      "Plano cartesiano e pontos",
      "Distância entre pontos",
      "Equação da reta",
-     "Equação da circunferência"
+     "Equação da circunferência",
+     "Cônicas (elipse, hipérbole e parábola)",
+     "Lugares geométricos"
     ]
    },
    {
@@ -469,13 +476,53 @@
      "Permutação e arranjo",
      "Combinação",
      "Probabilidade simples",
-     "Probabilidade condicional e eventos"
+     "Probabilidade condicional e eventos",
+     "Binômio de Newton"
     ]
    },
    {
     "t": "Matemática financeira e cotidiano",
     "subs": [
      "Orçamento, compras e tarifas"
+    ]
+   },
+   {
+    "t": "Números complexos",
+    "subs": [
+     "Forma algébrica e operações",
+     "Forma trigonométrica e plano de Argand-Gauss",
+     "Potências e raízes de números complexos"
+    ]
+   },
+   {
+    "t": "Polinômios e equações algébricas",
+    "subs": [
+     "Raízes e relações de Girard",
+     "Divisão de polinômios e teorema do resto"
+    ]
+   },
+   {
+    "t": "Matrizes, determinantes e sistemas",
+    "subs": [
+     "Matrizes e operações",
+     "Determinantes",
+     "Sistemas lineares"
+    ]
+   },
+   {
+    "t": "Trigonometria",
+    "subs": [
+     "Identidades e equações trigonométricas",
+     "Funções trigonométricas inversas",
+     "Lei dos senos e dos cossenos"
+    ]
+   },
+   {
+    "t": "Conjuntos, lógica e números",
+    "subs": [
+     "Conjuntos e operações",
+     "Lógica e análise de afirmações",
+     "Números reais, racionais e irracionais"
     ]
    }
   ]
@@ -501,7 +548,8 @@
      "Plano inclinado",
      "Força peso, normal e tração",
      "Força elástica (Hooke)",
-     "Movimento circular e força centrípeta"
+     "Movimento circular e força centrípeta",
+     "Rotação e momento angular"
     ]
    },
    {
@@ -515,7 +563,8 @@
    {
     "t": "Impulso e quantidade de movimento",
     "subs": [
-     "Colisões e conservação do momento"
+     "Colisões e conservação do momento",
+     "Centro de massa e sistemas de partículas"
     ]
    },
    {
@@ -528,7 +577,8 @@
     "t": "Estática e hidrostática",
     "subs": [
      "Equilíbrio e alavancas (torque)",
-     "Pressão, empuxo e densidade"
+     "Pressão, empuxo e densidade",
+     "Hidrodinâmica (vazão e Bernoulli)"
     ]
    },
    {
@@ -538,7 +588,8 @@
      "Calor sensível, latente e calorimetria",
      "Propagação do calor",
      "Dilatação térmica",
-     "Termodinâmica e máquinas térmicas"
+     "Termodinâmica e máquinas térmicas",
+     "Gases ideais e transformações gasosas"
     ]
    },
    {
@@ -556,7 +607,8 @@
      "Ondas: frequência, comprimento e velocidade",
      "Som e acústica",
      "Fenômenos ondulatórios (interferência, difração, efeito Doppler)",
-     "Ondas eletromagnéticas e radiação"
+     "Ondas eletromagnéticas e radiação",
+     "MHS, pêndulos e oscilações"
     ]
    },
    {
@@ -565,20 +617,30 @@
      "Eletrostática e carga elétrica",
      "Corrente, resistência e leis de Ohm",
      "Circuitos elétricos (série e paralelo)",
-     "Potência e consumo de energia elétrica"
+     "Potência e consumo de energia elétrica",
+     "Campo e potencial elétrico",
+     "Capacitores"
     ]
    },
    {
     "t": "Magnetismo e eletromagnetismo",
     "subs": [
      "Ímãs e campo magnético",
-     "Indução eletromagnética, motores e geradores"
+     "Indução eletromagnética, motores e geradores",
+     "Força magnética sobre cargas e correntes"
     ]
    },
    {
     "t": "Física moderna",
     "subs": [
-     "Efeito fotoelétrico, radioatividade e física nuclear"
+     "Efeito fotoelétrico, radioatividade e física nuclear",
+     "Relatividade e física quântica"
+    ]
+   },
+   {
+    "t": "Fundamentos",
+    "subs": [
+     "Análise dimensional e unidades"
     ]
    }
   ]
@@ -593,7 +655,10 @@
      "Tabela periódica e propriedades",
      "Ligações químicas e geometria molecular",
      "Substâncias, misturas e separação",
-     "Propriedades da matéria e mudanças de estado"
+     "Propriedades da matéria e mudanças de estado",
+     "Forças intermoleculares",
+     "Configuração eletrônica e números quânticos",
+     "Método científico e história da química"
     ]
    },
    {
@@ -606,14 +671,19 @@
      "Equilíbrio químico e pH",
      "Eletroquímica (pilhas e eletrólise)",
      "Radioatividade",
-     "Propriedades coligativas e gases"
+     "Propriedades coligativas e gases",
+     "Termodinâmica química (entropia e energia de Gibbs)",
+     "Gases",
+     "Pressão de vapor e diagramas de fases",
+     "Titulação e soluções-tampão"
     ]
    },
    {
     "t": "Química inorgânica",
     "subs": [
      "Ácidos, bases, sais e óxidos",
-     "Reações químicas e balanceamento"
+     "Reações químicas e balanceamento",
+     "Química descritiva dos elementos"
     ]
    },
    {
@@ -624,7 +694,8 @@
      "Reações orgânicas",
      "Polímeros",
      "Bioquímica e química dos alimentos",
-     "Cadeias carbônicas e nomenclatura"
+     "Cadeias carbônicas e nomenclatura",
+     "Mecanismos de reação"
     ]
    },
    {

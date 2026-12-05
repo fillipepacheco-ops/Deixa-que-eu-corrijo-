@@ -65,7 +65,7 @@ export function BankFilters({
             className="field pl-9!"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Palavra ou nº e ano (ex.: 2025 101, pas 2024 31, barroco)"
+            placeholder="Palavra ou nº e ano (ex.: 2025 101, pas 2024 31, ita 2023 45, barroco)"
             enterKeyHint="search"
           />
         </div>
@@ -74,10 +74,11 @@ export function BankFilters({
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
         <select className="field" value={values.fonte} onChange={(e) => go({ fonte: e.target.value })} aria-label="Prova">
-          <option value="todas">ENEM e PAS</option>
+          <option value="todas">Todas as provas</option>
           <option value="enem">Só ENEM</option>
           <option value="pas1">Só PAS 1 (UnB)</option>
           <option value="pas2">Só PAS 2 (UnB)</option>
+          <option value="ita">Só ITA</option>
         </select>
         <select className="field" value={values.ano} onChange={(e) => go({ ano: e.target.value })} aria-label="Ano">
           <option value="">Todos os anos</option>

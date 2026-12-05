@@ -13,6 +13,7 @@ import {
   ENEM_DAY_COUNTS,
   PAS_QUESTIONS,
   PAS2_QUESTIONS,
+  ITA_QUESTIONS,
   TAXONOMY,
   answerLabel,
   contextItems,
@@ -54,16 +55,27 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     const enemYears = [...new Set(BANK_QUESTIONS.filter((q) => !q.src).map((q) => q.y))];
     const pasYears = [...new Set(PAS_QUESTIONS.map((q) => q.y))];
     const pas2Years = [...new Set(PAS2_QUESTIONS.map((q) => q.y))];
+    const itaYears = [...new Set(ITA_QUESTIONS.map((q) => q.y))];
     const span = (ys: number[]) => `${Math.min(...ys)}–${Math.max(...ys)}`;
     return (
       <>
         <PageHeader title="Banco de Questões" description="Escolha a prova. As questões vêm com texto, figuras e gabarito, prontas para entrar nas suas avaliações." />
+        <h2 className="mb-3 text-[17px] font-extrabold text-brand-900">Vestibulares e ENEM</h2>
         <SourcePicker
           tiles={[
             { id: "enem", href: `/banco-de-questoes?fonte=enem${keep}`, title: "ENEM", sub: "", mark: "ENEM", tone: "enem", detail: `${ENEM_DAY_COUNTS.d1 + ENEM_DAY_COUNTS.d2} questões · ${span(enemYears)}` },
             { id: "pas1", href: `/banco-de-questoes?fonte=pas1${keep}`, title: "PAS 1 · UnB", sub: "1", mark: "PAS", tone: "pas", detail: `${PAS_QUESTIONS.length} itens · ${span(pasYears)}` },
             { id: "pas2", href: `/banco-de-questoes?fonte=pas2${keep}`, title: "PAS 2 · UnB", sub: "2", mark: "PAS", tone: "pas", detail: `${PAS2_QUESTIONS.length} itens · ${span(pas2Years)}` },
             { id: "pas3", href: null, title: "PAS 3 · UnB", sub: "3", mark: "PAS", tone: "pas", detail: "3.ª etapa" },
+          ]}
+        />
+        <h2 className="mt-8 mb-3 text-[17px] font-extrabold text-brand-900">Concursos militares</h2>
+        <SourcePicker
+          tiles={[
+            { id: "ita", href: `/banco-de-questoes?fonte=ita${keep}`, title: "ITA", sub: "", mark: "ITA", tone: "mil", detail: `${ITA_QUESTIONS.length} questões · ${span(itaYears)}` },
+            { id: "ime", href: null, title: "IME", sub: "", mark: "IME", tone: "mil", detail: "Instituto Militar de Engenharia" },
+            { id: "afa", href: null, title: "AFA", sub: "", mark: "AFA", tone: "mil", detail: "Academia da Força Aérea" },
+            { id: "espcex", href: null, title: "EsPCEx", sub: "", mark: "EsPCEx", tone: "mil", detail: "Escola de Cadetes do Exército" },
           ]}
         />
         <p className="mt-6 text-center text-[13px] text-muted">
@@ -128,7 +140,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
           ← Escolher a prova
         </Link>
         <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">
-          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : values.fonte === "pas2" ? "PAS 2 · UnB" : "ENEM e PAS"}
+          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : values.fonte === "pas2" ? "PAS 2 · UnB" : values.fonte === "ita" ? "ITA" : "Todas as provas"}
         </span>
       </div>
 

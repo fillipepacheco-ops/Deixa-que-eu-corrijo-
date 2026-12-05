@@ -6,7 +6,7 @@ export interface SourceTile {
   title: string;
   sub: string;
   detail: string;
-  tone: "enem" | "pas";
+  tone: "enem" | "pas" | "mil";
   mark: string;
 }
 
@@ -24,8 +24,14 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
               t.href ? "" : "opacity-45 grayscale"
             }`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={t.tone === "enem" ? "/banco/logos/enem.png" : "/banco/logos/pas.jpg"} alt={t.title} className="h-full w-full object-contain" />
+            {t.tone === "mil" ? (
+              <span className="grid h-full w-full place-items-center rounded-[16px] bg-gradient-to-br from-[#0f2a4a] to-[#1f4f82] text-center">
+                <span className="text-[30px] font-black tracking-wide text-white sm:text-[40px]">{t.mark}</span>
+              </span>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={t.tone === "enem" ? "/banco/logos/enem.png" : "/banco/logos/pas.jpg"} alt={t.title} className="h-full w-full object-contain" />
+            )}
             {t.tone === "pas" && (
               <span className={`absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full text-[20px] font-black shadow sm:h-11 sm:w-11 sm:text-[24px] ${
                   t.id === "pas2" ? "bg-[#f5c400] text-[#3a2e00]" : "bg-[#1a5aa6] text-white"

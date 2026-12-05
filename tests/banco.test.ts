@@ -94,7 +94,7 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   const { PAS_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel } = await import("@/lib/banco/enem");
   assert.ok(PAS_QUESTIONS.length >= 890);
   const { PAS2_QUESTIONS } = await import("@/lib/banco/enem");
-  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length);
+  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 486);
   assert.equal(new Set(BANK_QUESTIONS.map((q) => q.id)).size, BANK_QUESTIONS.length);
   for (const q of PAS_QUESTIONS) {
     assert.ok(q.st.trim() || q.op.length, q.id);
