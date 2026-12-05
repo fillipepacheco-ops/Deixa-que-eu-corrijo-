@@ -34,21 +34,21 @@ export interface TemplateConfig {
 
 export const TEMPLATES: Record<Exclude<PdfTemplate, "personalizado">, TemplateConfig> = {
   escolar: {
-    columns: 1, fontSize: 11, header: "full", showGradeBox: true, showSignature: true,
+    columns: 1, fontSize: 10, header: "full", showGradeBox: true, showSignature: true,
     questionHeading: "inline", showWeights: true, essayLines: 6,
     lineHeight: 1.38, justify: false, coverPage: false,
   },
   simulado: {
-    columns: 2, fontSize: 9.5, header: "compact", showGradeBox: true, showSignature: false,
+    columns: 2, fontSize: 10, header: "compact", showGradeBox: true, showSignature: false,
     questionHeading: "inline", showWeights: false, essayLines: 5,
     lineHeight: 1.38, justify: false, coverPage: false,
   },
   // Padrão de larga escala: duas colunas (economia de papel), Arial/Helvetica 12,
   // justificado, espaçamento 1,5, "QUESTÃO 01" e capa com cabeçalho
   // (mesmos dados do cartão-resposta).
-  // Econômico na impressão: Calibri (Carlito) 8, entrelinha justa, margens estreitas.
+  // Econômico na impressão: Calibri (Carlito) 10, entrelinha justa, margens estreitas.
   larga_escala: {
-    columns: 2, fontSize: 8, header: "band", showGradeBox: false, showSignature: false,
+    columns: 2, fontSize: 10, header: "band", showGradeBox: false, showSignature: false,
     questionHeading: "label", showWeights: true, essayLines: 6,
     lineHeight: 1.3, justify: true, coverPage: true,
   },
@@ -575,18 +575,18 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
     // instruções numeradas, em letra pequena e duas colunas
     if (h.instructions.length) {
       top += mm(2);
-      const IS = 6.8;
+      const IS = 10; // Calibri 10
       const gap = mm(4);
       const cw = (contentW - mm(4) - gap) / 2;
       const items = h.instructions.map((t, i) => wrapText(regular, IS, `${i + 1}. ${t}`, cw));
       const half = Math.ceil(items.length / 2);
       const colH = (list: string[][]) => list.reduce((n, l) => n + l.length, 0) * IS * 1.25;
-      const boxH = Math.max(colH(items.slice(0, half)), colH(items.slice(half))) + mm(5.5);
+      const boxH = Math.max(colH(items.slice(0, half)), colH(items.slice(half))) + mm(6.5);
       p.drawRectangle({ x: MARGIN_X, y: A4.h - top - boxH, width: contentW, height: boxH, color: BRAND.light });
       p.drawRectangle({ x: MARGIN_X, y: A4.h - top - boxH, width: 2, height: boxH, color: BRAND.vivid });
-      drawTextTop(p, "INSTRUÇÕES", { x: MARGIN_X + mm(3), top: top + mm(1.2), size: 6, font: bold, color: BRAND.mid });
+      drawTextTop(p, "INSTRUÇÕES", { x: MARGIN_X + mm(3), top: top + mm(1.2), size: 8, font: bold, color: BRAND.mid });
       [items.slice(0, half), items.slice(half)].forEach((list, ci) => {
-        let y = top + mm(4.2);
+        let y = top + mm(5);
         const x = MARGIN_X + mm(3) + ci * (cw + gap);
         for (const lines of list) for (const line of lines) {
           drawTextTop(p, line, { x, top: y, size: IS, font: regular, color: BRAND.ink });

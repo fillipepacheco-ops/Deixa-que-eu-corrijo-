@@ -39,7 +39,7 @@ import { imageSize } from "@/lib/assessment/image-size";
 import { markupToDocx } from "./math-runs";
 
 const FONT = "Calibri";
-const SIZE = 16; // meio-pontos → 8 pt (questões): economia na impressão
+const SIZE = 20; // meio-pontos → 10 pt (Calibri 10)
 const COVER = 20; // capa: 10 pt
 const LINE_15 = { line: 264, lineRule: LineRuleType.AUTO }; // entrelinha 1,1 (econômica)
 const DARK = "0B3A1E";
@@ -200,8 +200,8 @@ function coverPage(h: ExamHeader, opts: DocxOptions): (Paragraph | Table)[] {
         alignment: AlignmentType.JUSTIFIED,
         shading: { type: ShadingType.CLEAR, color: "auto", fill: LIGHT },
         children: [
-          new TextRun({ text: "INSTRUÇÕES: ", bold: true, size: 13, color: DARK, font: FONT }),
-          new TextRun({ text: h.instructions.map((t, i) => `${i + 1}. ${t}`).join("  "), size: 13, font: FONT }),
+          new TextRun({ text: "INSTRUÇÕES: ", bold: true, size: SIZE, color: DARK, font: FONT }),
+          new TextRun({ text: h.instructions.map((t, i) => `${i + 1}. ${t}`).join("  "), size: SIZE, font: FONT }),
         ],
       }),
     );
@@ -337,7 +337,7 @@ function questionBlocks(q: AssessmentQuestion, number: number): (Paragraph | Tab
                       new Paragraph({
                         keepNext: true,
                         alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: r[ci] ?? "", bold: ri === 0, size: 16, font: FONT })],
+                        children: [new TextRun({ text: r[ci] ?? "", bold: ri === 0, size: SIZE, font: FONT })],
                       }),
                     ],
                   }),

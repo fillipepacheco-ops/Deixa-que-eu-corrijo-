@@ -2,6 +2,7 @@
  * Lista de notas em PDF (para conferir, lançar no diário de papel ou arquivar).
  * Tabela simples, zebrada, que continua nas páginas seguintes repetindo o cabeçalho.
  */
+import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { A4, BRAND, mm, sanitize } from "./common";
 
@@ -13,6 +14,8 @@ export interface GradesColumn {
 }
 
 export interface GradesPdfInput {
+  /** Carlito (Calibri): regular e negrito */
+  fonts?: { regular: Uint8Array; bold: Uint8Array } | null;
   title: string;
   info: string[]; // ex.: ["Escola X", "Turma 9º A · Matemática", "Aplicada em 10/11/2026"]
   columns: GradesColumn[];
@@ -38,8 +41,18 @@ export async function generateGradesPdf(input: GradesPdfInput): Promise<Uint8Arr
   const doc = await PDFDocument.create();
   doc.setTitle(input.title);
   doc.setCreator("Deixa que eu Corrijo");
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  // Calibri (Carlito) quando a fonte vem junto; senão, Helvetica
+  let regular: PDFFont, bold: PDFFont;
+  try {
+    if (!input.fonts) throw new Error("sem fonte");
+    doc.registerFontkit(fontkit);
+    const opt = { subset: true, features: { liga: false, kern: false, calt: false } };
+    regular = await doc.embedFont(input.fonts.regular, opt);
+    bold = await doc.embedFont(input.fonts.bold, opt);
+  } catch {
+    regular = await doc.embedFont(StandardFonts.Helvetica);
+    bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  }
   const W = input.landscape ? A4.h : A4.w;
   const H = input.landscape ? A4.w : A4.h;
   const M = mm(14);
@@ -55,7 +68,7 @@ export async function generateGradesPdf(input: GradesPdfInput): Promise<Uint8Arr
     }
   }
   const ROW = 17;
-  const SIZE = input.columns.length > 8 ? 8.5 : 10;
+  const SIZE = 10; // Calibri 10
 
   let page!: PDFPage;
   let y = 0;
