@@ -77,7 +77,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
         <SourcePicker
           tiles={[
             { id: "ita", href: `/banco-de-questoes?fonte=ita${keep}`, title: "ITA", sub: "", mark: "ITA", tone: "mil", logo: "/banco/logos/ita.png", detail: `${ITA_QUESTIONS.length} questões · ${span(itaYears)}` },
-            { id: "ime", href: `/banco-de-questoes?fonte=ime${keep}`, title: "IME", sub: "", mark: "IME", tone: "mil", detail: `${IME_QUESTIONS.length} questões · ${span(imeYears)}` },
+            { id: "ime", href: `/banco-de-questoes?fonte=ime${keep}`, title: "IME", sub: "", mark: "IME", tone: "mil", logo: "/banco/logos/ime.png", detail: `${IME_QUESTIONS.length} questões · ${span(imeYears)}` },
             { id: "afa", href: null, title: "AFA", sub: "", mark: "AFA", tone: "mil", detail: "Academia da Força Aérea" },
             { id: "espcex", href: null, title: "EsPCEx", sub: "", mark: "EsPCEx", tone: "mil", detail: "Escola de Cadetes do Exército" },
           ]}
