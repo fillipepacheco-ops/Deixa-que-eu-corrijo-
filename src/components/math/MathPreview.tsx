@@ -71,14 +71,15 @@ export function MathPreview({ text, className = "", imgScale = 1 }: { text: stri
     <div className={className}>
       {lines.map((l, i) => {
         const segs = splitInline(l);
-        // figura do banco de questões ([[img:...]]): no lugar dela, no tamanho original (até a largura da tela)
+        // figura do banco de questões ([[img:...]]): no lugar dela, no tamanho original (até a largura da tela);
+        // os recortes do ITA/IME (enunciado e alternativas inteiros) ficam alinhados à esquerda, como na prova
         if (segs.some((s) => s.t === "img")) {
           return (
             <div key={i} className="my-1.5">
               {segs.map((s, j) =>
                 s.t === "img" ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={j} src={s.src} alt="" loading="lazy" className="mx-auto block h-auto max-w-full" style={s.wmm ? { width: `${s.wmm * imgScale}mm` } : undefined} />
+                  <img key={j} src={s.src} alt="" loading="lazy" className={`${/^\/banco\/(ita|ime)\//.test(s.src) ? "" : "mx-auto "}block h-auto max-w-full`} style={s.wmm ? { width: `${s.wmm * imgScale}mm` } : undefined} />
                 ) : s.s.trim() ? (
                   <p key={j} className="text-justify">
                     <Nodes nodes={parseMath(s.s)} />
