@@ -80,7 +80,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
           tiles={[
             { id: "ita", href: `/banco-de-questoes?fonte=ita${keep}`, title: "ITA", sub: "", mark: "ITA", tone: "mil", logo: "/banco/logos/ita.png", detail: `${ITA_QUESTIONS.length} questões · ${span(itaYears)}` },
             { id: "ime", href: `/banco-de-questoes?fonte=ime${keep}`, title: "IME", sub: "", mark: "IME", tone: "mil", logo: "/banco/logos/ime.png", detail: `${IME_QUESTIONS.length} questões · ${span(imeYears)}` },
-            { id: "afa", href: `/banco-de-questoes?fonte=afa${keep}`, title: "AFA", sub: "", mark: "AFA", tone: "mil", detail: `${AFA_QUESTIONS.length} questões · ${span(afaYears)}` },
+            { id: "afa", href: `/banco-de-questoes?fonte=afa${keep}`, title: "AFA", sub: "", mark: "AFA", tone: "mil", logo: "/banco/logos/afa.png", detail: `${AFA_QUESTIONS.length} questões · ${span(afaYears)}` },
             { id: "espcex", href: null, title: "EsPCEx", sub: "", mark: "EsPCEx", tone: "mil", detail: "Escola de Cadetes do Exército" },
           ]}
         />
