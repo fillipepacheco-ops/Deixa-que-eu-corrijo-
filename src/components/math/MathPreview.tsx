@@ -79,7 +79,7 @@ export function MathPreview({ text, className = "", imgScale = 1 }: { text: stri
               {segs.map((s, j) =>
                 s.t === "img" ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={j} src={s.src} alt="" loading="lazy" className={`${/^\/banco\/(ita|ime)\//.test(s.src) ? "" : "mx-auto "}block h-auto max-w-full`} style={s.wmm ? { width: `${s.wmm * imgScale}mm` } : undefined} />
+                  <img key={j} src={s.src} alt="" loading="lazy" className={`${/^\/banco\/(ita|ime|afa)\//.test(s.src) ? "" : "mx-auto "}block h-auto max-w-full`} style={s.wmm ? { width: `${s.wmm * imgScale}mm` } : undefined} />
                 ) : s.s.trim() ? (
                   <p key={j} className="text-justify">
                     <Nodes nodes={parseMath(s.s)} />
