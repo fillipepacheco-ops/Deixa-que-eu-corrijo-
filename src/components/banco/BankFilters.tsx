@@ -80,6 +80,7 @@ export function BankFilters({
           <option value="pas2">Só PAS 2 (UnB)</option>
           <option value="pas3">Só PAS 3 (UnB)</option>
           <option value="ita">Só ITA</option>
+          <option value="ime">Só IME</option>
         </select>
         <select className="field" value={values.ano} onChange={(e) => go({ ano: e.target.value })} aria-label="Ano">
           <option value="">Todos os anos</option>

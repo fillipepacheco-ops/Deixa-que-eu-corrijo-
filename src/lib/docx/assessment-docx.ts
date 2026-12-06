@@ -250,7 +250,7 @@ function inlineImageRun(q: AssessmentQuestion, src: string, wmm: number | null, 
   const { width, height } = imageSize(im.bytes, im.kind);
   if (!width || !height) return null;
   // recorte fiel da prova (ITA): no tamanho da letra da prova
-  const naturalPx = (wmm ? (wmm / 25.4) * 96 : (width / 200) * 96) * (src.startsWith("/banco/ita/") ? 0.8 : IMG_SCALE);
+  const naturalPx = (wmm ? (wmm / 25.4) * 96 : (width / 200) * 96) * (/^\/banco\/(ita|ime)\//.test(src) ? 0.8 : IMG_SCALE);
   const maxPx = Math.round((maxTwips / 1440) * 96);
   const w = Math.min(naturalPx, maxPx);
   const scale = w / width;
@@ -282,7 +282,7 @@ function questionBlocks(q: AssessmentQuestion, number: number): (Paragraph | Tab
         blocks.push(
           new Paragraph({
             keepNext: true,
-            alignment: seg[0].src.startsWith("/banco/ita/") ? AlignmentType.LEFT : AlignmentType.CENTER,
+            alignment: /^\/banco\/(ita|ime)\//.test(seg[0].src) ? AlignmentType.LEFT : AlignmentType.CENTER,
             spacing: { before: 60, after: 100 },
             children: [run],
           }),

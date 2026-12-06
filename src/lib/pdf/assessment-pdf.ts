@@ -296,7 +296,7 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
               if (drawNum) drawTextTop(page, `${number}.`, { x, top, size: fs, font: bold, color: BRAND.dark });
             },
             // recorte fiel da prova (ITA): texto no tamanho da letra da prova, alinhado à esquerda
-            seg.src.startsWith("/banco/ita/") ? { left: true, scale: 0.8 } : {},
+            /^\/banco\/(ita|ime)\//.test(seg.src) ? { left: true, scale: 0.8 } : {},
           ),
         );
         continue;
@@ -395,7 +395,7 @@ export async function generateAssessmentPdf(input: AssessmentPdfInput): Promise<
             const isFirst = first;
             first = false;
             // alternativa em figura (recorte da prova): alinhada à esquerda, logo depois do rótulo, no tamanho do texto
-            const crop = seg.src.startsWith("/banco/ita/");
+            const crop = /^\/banco\/(ita|ime)\//.test(seg.src);
             const p = inlinePiece(
               img,
               seg.wmm,

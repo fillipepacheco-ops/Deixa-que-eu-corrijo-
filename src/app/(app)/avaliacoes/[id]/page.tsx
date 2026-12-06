@@ -201,7 +201,7 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
               href={`/banco-de-questoes?avaliacao=${id}`}
               className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 py-2.5 text-[13px] font-bold text-brand-900 hover:bg-brand-50 active:scale-[0.98]"
             >
-              <Library size={15} /> Buscar no Banco de Questões (ENEM, PAS e ITA)
+              <Library size={15} /> Buscar no Banco de Questões (ENEM, PAS, ITA e IME)
             </Link>
           </div>
         </section>
