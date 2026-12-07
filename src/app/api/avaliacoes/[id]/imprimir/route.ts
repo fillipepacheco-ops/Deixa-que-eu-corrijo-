@@ -7,8 +7,9 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
- * /api/avaliacoes/:id/imprimir?doc=prova|cartao|kit[&aluno=<id>][&branco=1]
+ * /api/avaliacoes/:id/imprimir?doc=prova|cartao|kit[&aluno=<id>][&branco=1][&porfolha=2]
  * Turma toda (sem "aluno") ou só os alunos escolhidos (aluno=id1,id2,...).
+ * porfolha=2: dois cartões-resposta por folha (para recortar).
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,7 +19,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   try {
     const logoRes = doc === "prova" ? null : await fetch(new URL("/brand/logo.png", request.url)).catch(() => null);
     const appLogo = logoRes?.ok ? new Uint8Array(await logoRes.arrayBuffer()) : null;
-    const bytes = await buildPrintPdf(supabase, id, { doc, studentIds: (q.get("aluno") ?? "").split(",").filter(Boolean), blank: q.get("branco") === "1", appLogo });
+    const bytes = await buildPrintPdf(supabase, id, { doc, studentIds: (q.get("aluno") ?? "").split(",").filter(Boolean), blank: q.get("branco") === "1", appLogo, cardsPerSheet: q.get("porfolha") === "2" ? 2 : 1 });
     return new NextResponse(toArrayBuffer(bytes), {
       headers: { "Content-Type": "application/pdf", "Content-Disposition": "inline", "Cache-Control": "no-store" },
     });

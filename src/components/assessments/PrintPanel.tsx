@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { setAssessmentCover } from "@/services/assessments";
 import { FileDown, FileStack, FileText, Printer, ScanLine, User, Users } from "lucide-react";
 import { FileButton } from "./FileButton";
@@ -36,6 +36,19 @@ export function PrintPanel({
     startSave(async () => {
       await setAssessmentCover(assessmentId, c);
     });
+  };
+  // Cartões por folha (1 = folha inteira; 2 = dois lado a lado, para recortar). Fica lembrado neste aparelho.
+  const [perSheet, setPerSheet] = useState<1 | 2>(1);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("dqec:cartoes-por-folha") === "2") setPerSheet(2);
+    } catch {}
+  }, []);
+  const pickPerSheet = (n: 1 | 2) => {
+    setPerSheet(n);
+    try {
+      localStorage.setItem("dqec:cartoes-por-folha", String(n));
+    } catch {}
   };
   const [scope, setScope] = useState<"turma" | "aluno">("turma");
   const [picked, setPicked] = useState<string[]>([]);
@@ -99,6 +112,31 @@ export function PrintPanel({
         </div>
       </div>
 
+      {hasObjective && (
+        <div className="mb-4 rounded-xl border border-line p-3">
+          <p className="mb-2 text-[13px] font-bold text-brand-900">Cartões-resposta por folha</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                [1, "1 por folha", "Cada cartão numa folha A4 inteira"],
+                [2, "2 por folha", "Metade do papel: corte na linha tracejada e entregue um para cada aluno"],
+              ] as const
+            ).map(([v, t, d]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => pickPerSheet(v)}
+                aria-pressed={perSheet === v}
+                className={`rounded-xl border-2 px-3 py-2.5 text-left transition ${perSheet === v ? "border-brand-700 bg-brand-50" : "border-line bg-white"}`}
+              >
+                <span className="block text-[14px] font-bold text-brand-900">{t}</span>
+                <span className="block text-[12px] text-muted">{d}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {scope === "aluno" && (
         <div className="mb-4 rounded-xl border border-line">
           <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
@@ -148,13 +186,16 @@ export function PrintPanel({
           disabled={noQ ?? needStudent ?? (scope === "turma" ? noStudents : undefined)}
         />
         <FileButton
-          key={`cartao${who}`}
-          href={`${base}?doc=cartao${who}`}
+          key={`cartao${who}${perSheet}`}
+          href={`${base}?doc=cartao${who}${perSheet === 2 ? "&porfolha=2" : ""}`}
           filename={name("Cartões")}
           mime="application/pdf"
           icon={<ScanLine size={24} />}
           title={scope === "turma" ? "Cartões da turma" : one ? "Cartão do aluno" : "Cartões dos marcados"}
-          subtitle={scope === "turma" ? `Um por aluno + ${students.length ? "3 em branco" : "35 em branco"}` : "Com o código e o nome de cada um"}
+          subtitle={
+            (scope === "turma" ? `Um por aluno + ${students.length ? "3 em branco" : "35 em branco"}` : "Com o código e o nome de cada um") +
+            (perSheet === 2 ? " · 2 por folha" : "")
+          }
           disabled={noQ ?? noObj ?? needStudent}
         />
         {scope === "turma" && (
