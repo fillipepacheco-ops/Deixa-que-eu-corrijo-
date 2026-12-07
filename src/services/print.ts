@@ -8,6 +8,7 @@ import { generateAnswerSheetsPdf, type AnswerSheetCard } from "@/lib/pdf/answer-
 import { generateAssessmentPdf } from "@/lib/pdf/assessment-pdf";
 import { LAYOUT_VERSION, sheetQuestionsFrom } from "@/lib/answer-sheet/layout";
 import { examHeader } from "@/lib/assessment/header";
+import { twoUpPdf } from "@/lib/pdf/two-up";
 import { attachQuestionImages, loadAssessment, loadExamFonts, loadSchoolLogo, loadStudents } from "./assessment-data";
 import { questionsForVersion, versionForIndex, versionLabel, versionOrders } from "@/lib/versions/versions";
 
@@ -72,6 +73,7 @@ export type PrintDoc = "prova" | "cartao" | "kit";
  * Monta o PDF pedido:
  *  - prova:  uma prova por aluno (nome na capa) — ou em branco se `blank` (uma de cada versão);
  *  - cartao: um cartão por aluno (+ extras em branco quando for a turma toda);
+ *            com `cardsPerSheet: 2`, dois cartões por folha para recortar;
  *  - kit:    para cada aluno, a prova seguida do cartão (um pacote por aluno).
  * `studentId`/`studentIds` limitam aos alunos escolhidos.
  * Com versões (A–D), cada aluno recebe a prova e o cartão da sua versão.
@@ -79,7 +81,16 @@ export type PrintDoc = "prova" | "cartao" | "kit";
 export async function buildPrintPdf(
   supabase: SupabaseClient,
   assessmentId: string,
-  opts: { doc: PrintDoc; studentId?: string | null; studentIds?: string[] | null; blank?: boolean; appLogo?: Uint8Array | null; version?: number | null },
+  opts: {
+    doc: PrintDoc;
+    studentId?: string | null;
+    studentIds?: string[] | null;
+    blank?: boolean;
+    appLogo?: Uint8Array | null;
+    version?: number | null;
+    /** Cartões: 2 = dois por folha (A5 lado a lado, para recortar). */
+    cardsPerSheet?: 1 | 2;
+  },
 ): Promise<Uint8Array> {
   const data = await loadAssessment(supabase, assessmentId);
   if (!data) throw new PrintError("Avaliação não encontrada.", 404);
@@ -132,7 +143,9 @@ export async function buildPrintPdf(
   };
   if (needsCards) {
     if (!specs.length && opts.doc !== "prova") throw new PrintError("Cadastre ao menos uma questão objetiva para gerar o cartão-resposta.");
-    const blankCount = opts.doc === "prova" ? 0 : wholeClass ? (all.length ? EXTRA_BLANK : BLANK_WITHOUT_CLASS) : 0;
+    let blankCount = opts.doc === "prova" ? 0 : wholeClass ? (all.length ? EXTRA_BLANK : BLANK_WITHOUT_CLASS) : 0;
+    // dois por folha: um cartão em branco a mais se sobraria meia folha vazia
+    if (opts.doc === "cartao" && opts.cardsPerSheet === 2 && wholeClass && (students.length + blankCount) % 2) blankCount++;
     const r = await ensureCards(supabase, assessmentId, students, blankCount, { versions, classOrder: all });
     cardOf = r.byStudent;
     blanks = r.blanks.slice(0, blankCount);
@@ -187,6 +200,7 @@ export async function buildPrintPdf(
       ...students.map((s) => ({ card: { sheetNumber: cardOf.get(s.id)!.number, studentName: s.name, rollNumber: s.roll_number }, v: versionOf(s.id) })),
       ...blanks.map((b) => ({ card: { sheetNumber: b.number }, v: b.version })),
     ]);
+    if (opts.cardsPerSheet === 2) return twoUpPdf(await merged.save(), data.assessment.title);
   } else {
     if (students.length === 0) throw new PrintError("A avaliação precisa de uma turma com alunos para montar prova + cartão por aluno.");
     for (const s of students) {

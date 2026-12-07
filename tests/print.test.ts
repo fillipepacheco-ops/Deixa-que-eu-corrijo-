@@ -60,3 +60,18 @@ test("impressão: turma toda e um aluno; prova, cartão e prova + cartão", asyn
   assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "kit", studentId: "s1" })), provaUm + 1);
   await assert.rejects(() => buildPrintPdf(sb, "a1", { doc: "prova", studentId: "nao-existe" }), /Aluno não encontrado/);
 });
+
+test("cartões: dois por folha (A4 deitada), sem meia folha sobrando", async () => {
+  const sb = fakeSupabase();
+  // 2 alunos + 3 em branco = 5 → ganha mais 1 em branco → 6 cartões em 3 folhas
+  const turma = await PDFDocument.load(await buildPrintPdf(sb, "a1", { doc: "cartao", cardsPerSheet: 2 }));
+  assert.equal(turma.getPageCount(), 3);
+  const { width, height } = turma.getPage(0).getSize();
+  assert.ok(width > height, "folha deitada");
+  // alunos escolhidos: sem cartões extras
+  assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "cartao", studentIds: ["s1", "s2"], cardsPerSheet: 2 })), 1);
+  assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "cartao", studentId: "s1", cardsPerSheet: 2 })), 1);
+  // só vale para cartões: a prova continua igual
+  const provaUm = await pages(await buildPrintPdf(sb, "a1", { doc: "prova", studentId: "s1" }));
+  assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "prova", studentId: "s1", cardsPerSheet: 2 })), provaUm);
+});
