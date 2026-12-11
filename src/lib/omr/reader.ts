@@ -13,7 +13,7 @@
  *    próprio aluno (caneta forte ou lápis fraco, X, bolinha incompleta):
  *    marcada, em branco, dupla marcação ou INCERTA (o professor confirma).
  */
-import { decodeSheetNumber } from "@/lib/answer-sheet/code";
+import { decodeSheetNumber, encodeSheetNumber } from "@/lib/answer-sheet/code";
 import { FIDUCIAL_SIZE, FIDUCIALS, codeCellsLayout, sheetLayout, type SheetQuestionSpec } from "@/lib/answer-sheet/layout";
 import { MULTIPLE_MARKS, UNCERTAIN } from "@/lib/grading/grading";
 import { applyHomography, computeHomography, type Homography, type Point } from "./homography";
@@ -463,29 +463,148 @@ function finishCard(img: GrayImage, f: number, blobs: Blob[]): (Located & { scor
   return best;
 }
 
-/** Só o número do cartão (para a correção sem escolher turma). */
-export function readSheetCode(img: GrayImage, loc: Located): number | null {
-  const { cells } = codeCellsLayout();
-  const H = loc.homography;
-  const fills = cells.map((c) => {
-    const local = Math.max(paperAround(img, H, c.x, c.y - 3.3, 0.1, 0.6), paperAround(img, H, c.x, c.y + 3.3, 0.1, 0.6));
-    const black = loc.calib.black * (local / loc.calib.white);
-    const g = meanGrayDisc(img, H, c.x, c.y, c.size * 0.3);
-    return Math.min(1, Math.max(0, (local - g) / Math.max(12, local - black)));
-  });
-  // separa cheios de vazios pelo maior salto entre os valores
+/** Separa cheios de vazios pelo maior salto entre os valores e decodifica (CRC). */
+function decodeFills(fills: number[]): number | null {
   const sorted = [...fills].sort((a, b) => a - b);
   let gap = 0, cut = MARKED_MIN;
   for (let i = 1; i < sorted.length; i++) {
     const d = sorted[i] - sorted[i - 1];
     const mid = (sorted[i] + sorted[i - 1]) / 2;
-    if (d > gap && mid > 0.2 && mid < 0.8) {
+    if (d > gap && mid > 0.15 && mid < 0.85) {
       gap = d;
       cut = mid;
     }
   }
-  if (gap < 0.2) return null;
+  if (gap < 0.18) return null;
   return decodeSheetNumber(fills.map((v) => (v >= cut ? 1 : 0)));
+}
+
+function discMeanPx(img: GrayImage, c: Point, r: number): number {
+  let s = 0;
+  for (const d of DISC) s += sampleGray(img, { x: c.x + d.x * r, y: c.y + d.y * r });
+  return s / DISC.length;
+}
+
+/** Centro de um quadradinho escuro perto de p (centroide ponderado pela escuridão). */
+function refineDark(img: GrayImage, p: Point, r: number): Point {
+  let c = p;
+  for (let it = 0; it < 3; it++) {
+    const x0 = Math.max(0, Math.floor(c.x - r)), x1 = Math.min(img.width - 1, Math.ceil(c.x + r));
+    const y0 = Math.max(0, Math.floor(c.y - r)), y1 = Math.min(img.height - 1, Math.ceil(c.y + r));
+    let lo = 255, hi = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const g = img.data[y * img.width + x];
+        if (g < lo) lo = g;
+        if (g > hi) hi = g;
+      }
+    if (hi - lo < 20) return c;
+    const t = (lo + hi) / 2;
+    let w = 0, sx = 0, sy = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const v = t - img.data[y * img.width + x];
+        if (v <= 0) continue;
+        w += v;
+        sx += v * x;
+        sy += v * y;
+      }
+    if (!w) return c;
+    c = { x: sx / w, y: sy / w };
+  }
+  return c;
+}
+
+/**
+ * Só o número do cartão (para a correção sem escolher turma).
+ * Mede a faixa de código de dois jeitos: pela perspectiva do cartão e "ajustada" pelas
+ * duas guias pretas das pontas (corrige foto de longe, papel curvo e canto mal achado).
+ */
+export function readSheetCode(img: GrayImage, loc: Located): number | null {
+  for (const f of codeFills(img, loc)) {
+    const n = decodeFills(f);
+    if (n !== null) return n;
+  }
+  return null;
+}
+
+/** Junta a faixa de código de vários quadros seguidos do mesmo cartão (vídeo com ruído). */
+export function decodeAveragedCode(frames: number[][][]): number | null {
+  if (!frames.length) return null;
+  for (let k = 0; k < frames[0].length; k++) {
+    const avg = frames[0][k].map((_, i) => frames.reduce((s, f) => s + (f[k]?.[i] ?? 0), 0) / frames.length);
+    const n = decodeFills(avg);
+    if (n !== null) return n;
+  }
+  return null;
+}
+
+/**
+ * Código ilegível pelo CRC (uma célula borrada)? Compara com os cartões que JÁ
+ * se sabe que existem (os das provas abertas): aceita só se um deles bate quase
+ * perfeitamente e nenhum outro chega perto.
+ */
+export function matchSheetCode(variants: number[][], candidates: number[]): number | null {
+  if (!candidates.length) return null;
+  const codes = [...new Set(candidates)].map((n) => ({ n, bits: encodeSheetNumber(n) }));
+  for (const f of variants) {
+    const scored = codes
+      .map((c) => ({
+        n: c.n,
+        soft: c.bits.reduce((s, b, i) => s + Math.abs(b - (f[i] ?? 0)), 0),
+        hard: c.bits.reduce((s, b, i) => s + (b !== (f[i] >= 0.5 ? 1 : 0) ? 1 : 0), 0),
+      }))
+      .sort((a, b) => a.soft - b.soft);
+    const best = scored[0];
+    const second = scored[1];
+    // o CRC garante distância ≥ 4 entre cartões: com 1 célula errada a escolha é segura
+    const secondHard = second ? Math.min(...scored.slice(1).map((x) => x.hard)) : 99;
+    if (best.hard <= 1 && secondHard >= 3 && (!second || second.soft - best.soft >= 1.5)) return best.n;
+  }
+  return null;
+}
+
+/** Preenchimento de cada célula do código, medido de dois jeitos (perspectiva e guias). */
+export function codeFills(img: GrayImage, loc: Located): number[][] {
+  const { cells, guards } = codeCellsLayout();
+  const H = loc.homography;
+  const byH = cells.map((c) => {
+    const local = Math.max(paperAround(img, H, c.x, c.y - 3.3, 0.1, 0.6), paperAround(img, H, c.x, c.y + 3.3, 0.1, 0.6));
+    const black = loc.calib.black * (local / loc.calib.white);
+    const g = meanGrayDisc(img, H, c.x, c.y, c.size * 0.3);
+    return Math.min(1, Math.max(0, (local - g) / Math.max(12, local - black)));
+  });
+  const out = [byH];
+
+  // pelas guias: cada célula fica em fração fixa entre as duas guias pretas das pontas
+  const g0 = applyHomography(H, guards[0]);
+  const g1 = applyHomography(H, guards[1]);
+  const span = guards[1].x - guards[0].x;
+  const pxPerMm = dist(g0, g1) / span;
+  if (pxPerMm < 1) return out;
+  const a = refineDark(img, g0, 1.9 * pxPerMm);
+  const b = refineDark(img, g1, 1.9 * pxPerMm);
+  const len = dist(a, b);
+  if (Math.abs(len / pxPerMm - span) > span * 0.12) return out; // guias mal achadas
+  const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+  const down = applyHomography(H, { x: guards[0].x, y: guards[0].y + 1 });
+  const sgn = Math.sign((down.x - g0.x) * -uy + (down.y - g0.y) * ux) || 1;
+  const nx = -uy * sgn, ny = ux * sgn;
+  const step = len / (cells.length + 1);
+  const off = 3.3 * pxPerMm;
+  const rr = cells[0].size * 0.3 * pxPerMm;
+  const guardDark = Math.min(discMeanPx(img, a, rr), discMeanPx(img, b, rr));
+  out.push(
+    cells.map((_, i) => {
+      const c = { x: a.x + ux * step * (i + 1), y: a.y + uy * step * (i + 1) };
+      const up = discMeanPx(img, { x: c.x - nx * off, y: c.y - ny * off }, rr);
+      const dn = discMeanPx(img, { x: c.x + nx * off, y: c.y + ny * off }, rr);
+      const local = Math.max(up, dn);
+      const black = Math.min(guardDark, loc.calib.black * (local / loc.calib.white));
+      return Math.min(1, Math.max(0, (local - discMeanPx(img, c, rr)) / Math.max(12, local - black)));
+    }),
+  );
+  return out;
 }
 
 // ------------------------------------------------------------------ decisão
