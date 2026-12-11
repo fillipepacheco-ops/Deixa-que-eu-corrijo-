@@ -14,7 +14,7 @@ import { AlertTriangle, Camera, CheckCircle2, Flashlight, ImageUp, Loader2, Refr
 import { createClient } from "@/lib/supabase/client";
 import { gradeSubmission, formatScore, UNCERTAIN, type AnswerKeyItem, type GivenAnswer, type GradeResult } from "@/lib/grading/grading";
 import { LAYOUT_VERSION, printedLayout, type SheetQuestionSpec } from "@/lib/answer-sheet/layout";
-import { locateCards, readAnswerSheet, readSheetCode, toGray, type GrayImage, type Located, type ReadResult } from "@/lib/omr/reader";
+import { codeFills, decodeAveragedCode, locateCards, matchSheetCode, readAnswerSheet, readSheetCode, toGray, type GrayImage, type Located, type ReadResult } from "@/lib/omr/reader";
 import { buildProof } from "@/lib/correction/proof";
 import { loadImage, toCanvas } from "@/lib/correction/capture";
 import { compactProof, friendlyError, postCorrection, withRetry } from "@/lib/correction/save-client";
@@ -49,7 +49,7 @@ interface LogItem {
   answers: Record<number, GivenAnswer>;
 }
 
-const FRAME_SIDE = 1600; // a mesma foto serve para achar, ler e guardar
+const FRAME_SIDE = 1920; // a mesma foto serve para achar, ler e guardar (sem reduzir a câmera)
 const TICK_MS = 220;
 const SAME_CARD_MS = 5000;
 const KEEP_PHOTOS = 8; // fotos guardadas para "Revisar" (o resto vira só o comprovante)
@@ -324,7 +324,8 @@ export function ScanStation({ contexts: initial, focusId }: { contexts: Correcti
     streamRef.current?.getTracks().forEach((t) => t.stop());
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        // 4:3 em alta: o cartão (em pé) ocupa mais pixels que no vídeo 16:9
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 }, aspectRatio: { ideal: 4 / 3 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -339,6 +340,11 @@ export function ScanStation({ contexts: initial, focusId }: { contexts: Correcti
       if (video.current) {
         video.current.srcObject = stream;
         await video.current.play().catch(() => {});
+        const v = video.current;
+        const show = () => v.videoWidth && setRes(`${v.videoWidth}×${v.videoHeight}`);
+        v.onloadedmetadata = show;
+        v.onresize = show;
+        show();
       }
       setCameraError("");
     } catch {
@@ -398,6 +404,9 @@ export function ScanStation({ contexts: initial, focusId }: { contexts: Correcti
   }
 
   const handled = useRef(new Map<number, number>()); // cartão → última vez visto depois de lido
+  const codeBuf = useRef<{ corners: { x: number; y: number }[]; fills: number[][] }[]>([]);
+  const codeMiss = useRef(0);
+  const [res, setRes] = useState("");
   const seen = useRef(new Map<number, number>()); // cartão → quadros seguidos com o código lido
 
   /**
@@ -406,11 +415,34 @@ export function ScanStation({ contexts: initial, focusId }: { contexts: Correcti
    */
   const processCard = useCallback(
     async (gray: GrayImage, canvas: HTMLCanvasElement, loc: Located, live: boolean): Promise<"wait" | "done" | "review" | "skip"> => {
-      const code = readSheetCode(gray, loc);
+      let code = readSheetCode(gray, loc);
+      if (code === null && live) {
+        // junta os últimos quadros do mesmo cartão parado: o ruído do vídeo se cancela
+        const buf = codeBuf.current;
+        const near = buf.length && loc.corners.every((p, i) => Math.hypot(p.x - buf[buf.length - 1].corners[i].x, p.y - buf[buf.length - 1].corners[i].y) < gray.width * 0.03);
+        if (!near) buf.length = 0;
+        buf.push({ corners: loc.corners, fills: codeFills(gray, loc) });
+        if (buf.length > 6) buf.shift();
+        if (buf.length >= 3) code = decodeAveragedCode(buf.map((b) => b.fills));
+      }
       if (code === null) {
-        setHint("Cartão encontrado. Aproxime um pouco ou melhore a luz para ler o código do topo.");
+        // compara com os cartões das provas já abertas (tolera 1–2 células borradas)
+        const known = [...ctxs.current.values()].flatMap((c) => c.sheets.map((x) => x.sheet_number));
+        const buf = codeBuf.current;
+        const variants = buf.length >= 2 ? buf[0].fills.map((_, k) => buf[0].fills[k].map((__, i) => buf.reduce((t, b) => t + (b.fills[k]?.[i] ?? 0), 0) / buf.length)) : codeFills(gray, loc);
+        if (!live || buf.length >= 2) code = matchSheetCode(variants, known);
+      }
+      if (code === null) {
+        codeMiss.current++;
+        setHint(
+          codeMiss.current > 12
+            ? "Não estou conseguindo ler o código do topo deste cartão. Toque em “Ler agora” para escolher o aluno."
+            : "Cartão encontrado. Segure parado, sem sombra no topo do cartão, para ler o código.",
+        );
         return "wait";
       }
+      codeMiss.current = 0;
+      codeBuf.current = [];
       const last = handled.current.get(code);
       if (last && Date.now() - last < SAME_CARD_MS) {
         handled.current.set(code, Date.now());
@@ -573,6 +605,7 @@ export function ScanStation({ contexts: initial, focusId }: { contexts: Correcti
       if (r === "wait") {
         // sem código legível: o professor escolhe a turma/aluno na conferência
         const first = [...ctxs.current.values()][0];
+        if (!first) setHint("Não consegui ler o código deste cartão. Abra a correção da avaliação da turma dele para escolher o aluno à mão.");
         if (first) {
           const read = readAnswerSheet(gray, first.specs, { located: l });
           if (read.ok) openReview({ id: uid(), photo: cloneCanvas(canvas), read, ctxId: first.assessmentId, version: 0, versionFrom: "none", wrongMark: null, layoutVersion: LAYOUT_VERSION });
@@ -681,6 +714,7 @@ export function ScanStation({ contexts: initial, focusId }: { contexts: Correcti
           </div>
         )}
         <p className="mt-3 text-center text-[13px] text-muted">
+          {res && <span className="mr-1 text-[11px] opacity-70">Câmera {res} ·</span>}
           Pode misturar cartões de turmas e provas diferentes: o app reconhece cada cartão pelo código do topo. Se houver dúvida, ele para e pergunta.
         </p>
       </div>
