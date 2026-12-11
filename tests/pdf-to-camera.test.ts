@@ -134,3 +134,37 @@ test("dois por folha: cada metade recortada é lida pela câmera", { skip: !hasP
     assert.deepEqual(r.problems, []);
   }
 });
+
+test("folha de dois cartões SEM recortar e cartão de cabeça para baixo são lidos", { skip: !hasPdftoppm() }, async () => {
+  const { locateCards, readSheetCode } = await import("../src/lib/omr/reader");
+  const questions = Array.from({ length: 12 }, (_, i) => ({ number: i + 1, labels: ["A", "B", "C", "D"] }));
+  const pdfBytes = await generateAnswerSheetsPdf({
+    assessmentTitle: "Recuperação",
+    className: "1º K",
+    questions,
+    cards: [
+      { sheetNumber: 7001, studentName: "Ana", rollNumber: 1 },
+      { sheetNumber: 7002, studentName: "Beto", rollNumber: 2 },
+    ],
+  });
+  const marks: Record<number, string> = { 1: "A", 4: "D", 7: "C", 12: "B" };
+  const doc = await PDFDocument.load(pdfBytes);
+  const layout = sheetLayout(questions);
+  for (const page of doc.getPages())
+    for (const b of layout.bubbles)
+      if (marks[b.question] === b.label) page.drawCircle({ x: mm(b.x), y: A4.h - mm(b.y), size: mm(b.r * 0.92), color: rgb(0.1, 0.12, 0.35) });
+  const dir = mkdtempSync(join(tmpdir(), "dqec3-"));
+  writeFileSync(join(dir, "dois.pdf"), await twoUpPdf(await doc.save()));
+  execFileSync("pdftoppm", ["-gray", "-r", "120", "-singlefile", join(dir, "dois.pdf"), join(dir, "foto")]);
+  const img = readPgm(readFileSync(join(dir, "foto.pgm")));
+  const locs = locateCards(img, 2);
+  assert.deepEqual(locs.map((l) => readSheetCode(img, l)).sort(), [7001, 7002]);
+  for (const l of locs) {
+    const r = readAnswerSheet(img, questions, { located: l });
+    for (const q of questions) assert.equal(r.answers[q.number], marks[q.number] ?? null, `questão ${q.number}`);
+  }
+  // a mesma foto girada 180°: o cartão de cabeça para baixo também é lido
+  const rot = { width: img.width, height: img.height, data: new Uint8Array(img.data).reverse() };
+  const r2 = locateCards(rot, 2).map((l) => readSheetCode(rot, l)).sort();
+  assert.deepEqual(r2, [7001, 7002]);
+});

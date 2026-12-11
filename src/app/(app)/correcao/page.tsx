@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, ScanLine } from "lucide-react";
+import { ChevronRight, ScanLine, Zap } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { classIdsOfCurrent } from "@/services/school-context";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
@@ -41,6 +41,19 @@ export default async function CorrecaoPage({ searchParams }: { searchParams: Pro
         />
       ) : (
         <>
+        <Link
+          href="/correcao/leitura"
+          className="mb-5 flex items-center gap-4 rounded-2xl bg-linear-to-br from-brand-700 to-brand-900 px-5 py-4 text-white shadow-sm active:scale-[0.99]"
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15">
+            <Zap size={24} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-extrabold">Ler cartões de todas as turmas</span>
+            <span className="block text-[13px] text-brand-100/90">Sem abrir turma por turma: o app reconhece a prova, a turma e o aluno pelo cartão.</span>
+          </span>
+          <ChevronRight size={20} />
+        </Link>
         <TermFilter groups={groups} current={current} basePath="/correcao" />
         {shown.map((g) => (
         <section key={g.key}>
