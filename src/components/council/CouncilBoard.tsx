@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Brain, Check, ClipboardList, ListChecks, Loader2, Moon, NotebookPen, X } from "lucide-react";
+import { Brain, Check, ClipboardList, ListChecks, Loader2, Moon, NotebookPen, Table2, X } from "lucide-react";
 import { COUNCIL_FLAGS, NEURO_SUGGESTIONS, cleanPeriods, periodActive, periodLabel, type FlagPeriods } from "@/lib/council/flags";
 import { saveCouncilRecord, saveNeuro } from "@/services/council";
 
@@ -20,10 +20,11 @@ export interface CouncilStudent {
   periods: FlagPeriods;
 }
 
-type Assessment = { id: string; title: string; max: number };
+type Assessment = { id: string; title: string; max: number; kind?: "prova" | "atividade" };
 
 const todayISO = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
 const num = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const short = (t: string) => (t.length > 18 ? `${t.slice(0, 17)}…` : t);
 const FLAG = Object.fromEntries(COUNCIL_FLAGS.map((f) => [f.id, f]));
 
 const TONE: Record<string, { on: string; off: string; dot: string }> = {
@@ -52,7 +53,7 @@ export function CouncilBoard({
   const [students, setStudents] = useState(initial);
   const [filter, setFilter] = useState<"todos" | "neuro" | "registros" | "abaixo">("todos");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"lista" | "neuro" | "registros">("lista");
+  const [mode, setMode] = useState<"lista" | "neuro" | "registros" | "notas">("lista");
   const update = (id: string, patch: Partial<CouncilStudent>) => setStudents((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
 
   const active = students.filter((s) => !s.inactive);
@@ -85,9 +86,14 @@ export function CouncilBoard({
           </h2>
           <p className="text-[13px] text-muted">
             {assessments.length
-              ? `${assessments.length} ${assessments.length === 1 ? "avaliação" : "avaliações"} no bimestre`
-              : "Nenhuma avaliação com nota neste bimestre ainda"}
-            {classAvg !== null && ` · média da turma ${num(classAvg)}`}
+              ? [
+                  `${assessments.filter((a) => a.kind !== "atividade").length} avaliações`,
+                  assessments.some((a) => a.kind === "atividade") ? `${assessments.filter((a) => a.kind === "atividade").length} controle(s) de atividades` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "Nenhuma nota neste bimestre ainda"}
+            {classAvg !== null && ` · nota final média da turma ${num(classAvg)}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -96,6 +102,15 @@ export function CouncilBoard({
               Voltar à lista
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setMode(mode === "notas" ? "lista" : "notas")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
+              mode === "notas" ? "bg-brand-700 text-white" : "bg-brand-50 text-brand-800 ring-1 ring-brand-200"
+            }`}
+          >
+            <Table2 size={16} /> Tabela de notas
+          </button>
           <button
             type="button"
             onClick={() => setMode(mode === "registros" ? "lista" : "registros")}
@@ -117,7 +132,9 @@ export function CouncilBoard({
         </div>
       </div>
 
-      {mode === "neuro" ? (
+      {mode === "notas" ? (
+        <GradesTable students={students} assessments={assessments} onOpen={setOpenId} />
+      ) : mode === "neuro" ? (
         <NeuroClassifier students={students} onSaved={(id, neuro) => update(id, { neuro })} />
       ) : mode === "registros" ? (
         <RecordsGrid students={students} period={period} onSaved={(id, flags) => update(id, { flags })} onOpen={setOpenId} />
@@ -137,6 +154,13 @@ export function CouncilBoard({
                   <span className="w-6 shrink-0 text-right text-[13px] font-bold tabular-nums text-muted">{s.roll ?? "–"}</span>
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[15px] font-semibold ${s.inactive ? "text-gray-400" : "text-brand-900"}`}>{s.name}</span>
+                    {assessments.length > 0 && (
+                      <span className="mt-0.5 block truncate text-[12px] text-muted">
+                        {assessments
+                          .map((a, i) => `${short(a.title)} ${s.scores[i] === null || s.scores[i] === undefined ? "—" : num(s.scores[i] as number)}/${num(a.max)}`)
+                          .join(" · ")}
+                      </span>
+                    )}
                     {(s.neuro || s.inactive || s.flags.length > 0 || s.note) && (
                       <span className="mt-0.5 flex flex-wrap items-center gap-1">
                         {s.neuro && (
@@ -258,19 +282,22 @@ function RecordSheet({
         <div className="mb-4 rounded-xl bg-brand-50/60 p-3">
           <div className="flex items-center justify-between">
             <p className="text-[12px] font-bold uppercase text-muted">Notas do bimestre</p>
-            <p className="text-[13px] font-bold text-brand-900">Média {s.average === null ? "—" : num(s.average)}</p>
+            <p className="text-[13px] font-bold text-brand-900">Nota final {s.average === null ? "—" : num(s.average)}</p>
           </div>
           {assessments.length ? (
             <ul className="mt-1.5 space-y-1">
               {assessments.map((a, i) => (
                 <li key={a.id} className="flex justify-between gap-3 text-[13px]">
-                  <span className="truncate text-ink">{a.title}</span>
+                  <span className="truncate text-ink">
+                    {a.kind === "atividade" && <span className="mr-1 rounded bg-brand-100 px-1 text-[10px] font-bold text-brand-800">ATIVIDADES</span>}
+                    {a.title}
+                  </span>
                   <b className="shrink-0">{s.scores[i] === null || s.scores[i] === undefined ? "—" : `${num(s.scores[i] as number)} / ${num(a.max)}`}</b>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-[13px] text-muted">Sem avaliações com nota neste bimestre.</p>
+            <p className="mt-1 text-[13px] text-muted">Sem notas neste bimestre.</p>
           )}
         </div>
 
@@ -529,5 +556,54 @@ function NeuroRow({ s, onSaved }: { s: CouncilStudent; onSaved: (id: string, neu
       )}
       {error && <p className="mt-1 pl-8 text-[12px] text-red-700">{error}</p>}
     </li>
+  );
+}
+
+/** Todas as notas da turma lado a lado, com a nota final. */
+function GradesTable({ students, assessments, onOpen }: { students: CouncilStudent[]; assessments: Assessment[]; onOpen: (id: string) => void }) {
+  if (!assessments.length) return <p className="rounded-2xl border border-line bg-white p-6 text-center text-[14px] text-muted">Nenhuma nota neste bimestre ainda.</p>;
+  const total = assessments.reduce((s, a) => s + a.max, 0);
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+      <table className="w-full border-collapse text-[13px]">
+        <thead>
+          <tr className="bg-brand-50/70 align-bottom">
+            <th className="sticky left-0 z-10 bg-brand-50 px-3 py-2 text-left font-bold text-brand-900">Aluno</th>
+            {assessments.map((a) => (
+              <th key={a.id} className="max-w-[110px] px-2 py-2 text-center font-bold text-brand-900">
+                {a.kind === "atividade" && <span className="block text-[10px] font-bold text-brand-600">ATIVIDADES</span>}
+                <span className="line-clamp-2">{a.title}</span>
+                <span className="block text-[11px] font-semibold text-muted">vale {num(a.max)}</span>
+              </th>
+            ))}
+            <th className="px-3 py-2 text-right font-bold text-brand-900">
+              Nota final
+              <span className="block text-[11px] font-semibold text-muted">{num(total)} pts → 0–10</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((s) => (
+            <tr key={s.id} className={`border-t border-line ${s.inactive ? "text-gray-400" : ""}`}>
+              <td className="sticky left-0 z-10 max-w-[190px] truncate bg-white px-3 py-2 font-semibold text-brand-900">
+                <button type="button" onClick={() => onOpen(s.id)} className="truncate text-left hover:underline">
+                  <span className="mr-1.5 text-muted">{s.roll ?? ""}</span>
+                  {s.name}
+                </button>
+              </td>
+              {assessments.map((a, i) => (
+                <td key={a.id} className="px-2 py-2 text-center tabular-nums">
+                  {s.scores[i] === null || s.scores[i] === undefined ? <span className="text-gray-300">—</span> : num(s.scores[i] as number)}
+                </td>
+              ))}
+              <td className={`px-3 py-2 text-right text-[15px] font-extrabold tabular-nums ${s.average === null ? "text-gray-300" : s.average < 6 ? "text-red-600" : "text-brand-700"}`}>
+                {s.average === null ? "—" : num(s.average)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-[12px] text-muted">Nota final = pontos obtidos ÷ pontos possíveis × 10 (com provas de 5, 3 e caderno de 2, é a soma dos pontos).</p>
+    </div>
   );
 }

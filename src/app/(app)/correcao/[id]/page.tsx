@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BarChart3 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { loadAssessment, loadStudents, schoolLogoUrl } from "@/services/assessment-data";
+import { loadAssessment, loadStudents } from "@/services/assessment-data";
 import { sheetQuestionsFrom } from "@/lib/answer-sheet/layout";
-import { keyFromQuestions } from "@/lib/correction/key";
-import { versionOrders } from "@/lib/versions/versions";
-import { CorrectionStation } from "@/components/correction/CorrectionStation";
+import { ScanStation } from "@/components/correction/ScanStation";
+import { loadCorrectionContext } from "@/services/correction-context";
 import { ProofList, type ProofRow } from "@/components/correction/ProofList";
 import { EmptyState } from "@/components/ui/PageHeader";
 
@@ -21,9 +20,9 @@ export default async function CorrigirPage({ params }: { params: Promise<{ id: s
   const { assessment, questions, row } = data;
 
   const specs = sheetQuestionsFrom(questions);
-  const [students, { data: sheets }, { data: subs }] = await Promise.all([
+  const [students, ctx, { data: subs }] = await Promise.all([
     loadStudents(supabase, row.class_id),
-    supabase.from("answer_sheets").select("*").eq("assessment_id", id),
+    loadCorrectionContext(supabase, id),
     supabase.from("submissions").select("student_id, score, correct_count, confirmed_at, image_path").eq("assessment_id", id),
   ]);
 
@@ -65,24 +64,7 @@ export default async function CorrigirPage({ params }: { params: Promise<{ id: s
         <EmptyState title="A avaliação não tem turma com alunos" text="Escolha a turma no cabeçalho da avaliação para o app saber de quem é cada cartão." />
       ) : (
         <div className="space-y-8">
-          <CorrectionStation
-            assessmentId={id}
-            assessmentTitle={assessment.title}
-            maxScore={assessment.max_score}
-            annulPolicy={assessment.annul_policy}
-            answerKey={keyFromQuestions(questions)}
-            specs={specs}
-            sheets={((sheets ?? []) as { sheet_number: number; student_id: string | null; version?: number | null; layout_version?: number | null }[]).map((s) => ({
-              sheet_number: s.sheet_number,
-              student_id: s.student_id,
-              version: s.version ?? 0,
-              layout_version: s.layout_version ?? 1,
-            }))}
-            versionOrders={(assessment.versions ?? 1) > 1 ? versionOrders(questions, assessment.versions ?? 1, id) : null}
-            students={students}
-            corrected={corrected}
-            schoolLogoUrl={await schoolLogoUrl(supabase, row.school_logo_path)}
-          />
+          {ctx && <ScanStation contexts={[ctx]} focusId={id} />}
           <ProofList rows={rows} total={students.length} />
         </div>
       )}
