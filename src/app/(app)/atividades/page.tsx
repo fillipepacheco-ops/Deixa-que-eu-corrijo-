@@ -77,8 +77,8 @@ export default async function AtividadesPage({ searchParams }: { searchParams: P
 
       {missing ? (
         <EmptyState
-          title="Falta uma atualização no banco de dados"
-          text="Rode o arquivo supabase/migrations/0028_controle_atividades.sql no SQL Editor do Supabase e recarregue esta página."
+          title="Não foi possível abrir o controle"
+          text="Recarregue a página. Se continuar, saia e entre de novo no app."
         />
       ) : students.length === 0 ? (
         <EmptyState title="A turma não tem alunos" text="Cadastre os alunos da turma para marcar as entregas." />
