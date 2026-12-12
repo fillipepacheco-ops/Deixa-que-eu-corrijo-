@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(HERE, "../banco-enem"))
 from taxonomy import AREA, T, T1  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "../.."))
-KEYS = ["2019-2", "2019-3", "2022-2", "2022-3", "2023-2", "2023-3", "2024-2", "2024-3", "2025-2", "2025-3"]
+KEYS = ["2019-2", "2019-3", "2022-2", "2022-3", "2023-2", "2023-3", "2024-2", "2024-3", "2025-2", "2025-3", "2026-2", "2026-3"]
 IDX_H = [(d, t, s) for d, tops in T1.items() for t, subs in tops.items() for s in subs]
 IDX_N = [(d, t, s) for d, tops in T.items() for t, subs in tops.items() for s in subs]
 gab = json.load(open(os.path.join(HERE, "gabaritos.json")))
@@ -63,6 +63,58 @@ TEXTFIX = {"2023-3": [
 GROUPFIX = {("2025-3", 41): [(r"\[\[img:/banco/unb/2025-3/t09-[123]\.png\|[\d.]+\]\]\n?", "")]}
 STFIX = {("2025-3", 109): [(r"\n?\[\[img:/banco/unb/2025-3/q109-1\.png\|[\d.]+\]\]", "")],
          ("2019-3", 73): [(r"\n?\[\[img:/banco/unb/2019-3/q73-[12]\.png\|[\d.]+\]\]", "")]}
+
+
+# 2026, Conhecimentos III: a última página é de largura inteira e o extrator a corta em duas colunas.
+# Itens 114 a 120 e seus textos-base, conforme a prova.
+_T114 = ("Os profissionais de tecnologia da informação (TI) brasileiros estão entre os mais requisitados em países da América do Norte e "
+         "da Europa. Por exemplo, na Irlanda, a probabilidade de um desenvolvedor de software que trabalha na modalidade presencial ser "
+         "brasileiro (evento I), considerando-se uma seleção aleatória, é igual a 0,75. A probabilidade de um desenvolvedor de software, nessas "
+         "condições, ser promovido para cargo de gestão (evento II) é de 0,4.\n"
+         "A partir dessas informações hipotéticas, julgue os itens subsequentes, relativos aos eventos descritos.")
+_T117 = ("A respeito dos impactos da inteligência artificial (IA) e das redes sociais nos campos da saúde, do ambiente e da sociedade, "
+         "julgue os itens a seguir.")
+_T119 = ("Considerando que determinado jovem pretenda obter visto para os países A e B, que a obtenção dos vistos para esses países "
+         "seja independente e que a probabilidade de aprovação do visto seja de 1/2 para o país A e de 3/4 para o país B, julgue os "
+         "itens subsequentes.")
+FULLPAGE = {"2026-3": {
+    114: ("Caso a probabilidade de ambos os eventos ocorrerem conjuntamente seja igual a 0,3, esses eventos são independentes.", _T114),
+    115: ("Os eventos descritos são complementares.", _T114),
+    116: ("Os dois eventos serão mutuamente exclusivos se a probabilidade do conjunto resultante da intersecção entre eles for maior que zero.", _T114),
+    117: ("As estratégias que podem reduzir os efeitos nocivos à saúde física e mental causados pelo uso excessivo de dispositivos "
+          "tecnológicos de acesso às redes sociais na Internet incluem estabelecer um tempo de uso do celular e dedicar tempo a hobbies e "
+          "interações face a face com amigos e familiares.", _T117),
+    118: ("As IAs são consideradas sistemas inteligentes ecologicamente sustentáveis na medida em que seu funcionamento independe do "
+          "consumo de bens naturais como a água.", _T117),
+    119: ("A probabilidade de o jovem obter o visto de exatamente um dos países é igual a 1/2.", _T119),
+    120: ("A probabilidade de o jovem não obter o visto de pelo menos um dos países é menor que 1/2.", _T119),
+}}
+
+
+# 2026: itens partidos entre colunas, textos-base trocados e trechos com símbolos musicais (viram recorte da prova)
+ITEMFIX = {
+    "2026-2": {
+        "regroup": {26: 21, 27: 21, 28: 21, 29: 21},
+        "gsub": {112: [(r"^[\s\S]*?(?=Igor Stravinsky nasceu)", "")]},
+        "gset": {115: [(10, 28, 420, 567, 628), "Em relação à partitura precedente, que representa os compassos de 4 a 8 do balé A sagração da primavera, "
+                       "de Igor Stravinsky, julgue os seguintes itens."]},
+        "st": {116: ["No trecho apresentado, aparecem somente dois sinais que alteram a altura do som: o sustenido (#) e o bequadro (♮)."],
+               117: [(10, 40, 684, 567, 709)], 119: [(10, 40, 722, 567, 780)]},
+    },
+    "2026-3": {
+        "regroup": {35: 34, 36: 34, 37: 34},
+        "gsub": {96: [(r"\[\[img:/banco/unb/2026-3/t33-1\.png\|[\d.]+\]\]\n\[\[img:/banco/unb/2026-3/t33-2\.png\|[\d.]+\]\]", "N(t) = 4/(1 + 8e^{(7 − t)/2})")]},
+        "st": {34: ["O calor que entra na parte 1 é igual ao calor que sai da parte 2, sendo a variação de entropia do gás na parte 1 "
+                    "positiva e de mesmo valor, em módulo, que a variação da entropia na parte 2, que é negativa."]},
+    },
+}
+
+
+def build(key, n, tag, parts):
+    out = []
+    for k, p in enumerate(parts):
+        out.append(crop(key, n, f"{tag}{k}", p) if isinstance(p, tuple) else p)
+    return "\n".join(out)
 
 
 def crop(key, n, letter, box):
@@ -140,6 +192,28 @@ for key in KEYS:
             it["op"] = {l: crop(key, it["n"], l, b) for l, b in zip("ABCD", CROPS[(key, it["n"])])}
         if (key, it["n"]) in TEXT_OPS:
             it["op"] = dict(zip("ABCD", TEXT_OPS[(key, it["n"])]))
+    fp = FULLPAGE.get(key, {})
+    if fp:
+        items = [i for i in items if i["n"] not in fp]
+        gids = {}
+        for n, (st, ctx) in sorted(fp.items()):
+            if ctx not in gids:
+                gids[ctx] = 900 + len(gids)
+                d["groups"].append({"id": gids[ctx], "st": ctx})
+                G[gids[ctx]] = d["groups"][-1]
+            items.append({"n": n, "lang": None, "g": gids[ctx], "st": st, "op": {}})
+        items.sort(key=lambda i: i["n"])
+    fx = ITEMFIX.get(key, {})
+    byn = {i["n"]: i for i in items}
+    for n, to in fx.get("regroup", {}).items():
+        byn[n]["g"] = byn[to]["g"]
+    for n, subs in fx.get("gsub", {}).items():
+        for pat, rep in subs:
+            G[byn[n]["g"]]["st"] = re.sub(pat, rep, G[byn[n]["g"]]["st"])
+    for n, parts in fx.get("gset", {}).items():
+        G[byn[n]["g"]]["st"] = build(key, n, "t", parts)
+    for n, parts in fx.get("st", {}).items():
+        byn[n]["st"] = build(key, n, "s", parts)
     gy = gab[key]
     order = [g["id"] for g in d["groups"]]
     ctx_text = {}
@@ -167,6 +241,8 @@ for key in KEYS:
             typ = "multiple_choice"
         elif a and re.fullmatch(r"\d{1,3}", a):
             typ = "numeric"
+        elif a == "X" and re.search(r"despreze, para a marcação no Caderno de Respostas", it["st"]):
+            typ = "numeric"  # tipo B anulado
         elif a == "TIPOD":
             typ = "essay"
         else:

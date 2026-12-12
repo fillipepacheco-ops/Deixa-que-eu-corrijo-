@@ -81,7 +81,7 @@ export const ITA_QUESTIONS = (itaData as unknown as BankQuestion[]).slice().sort
 export const IME_QUESTIONS = (imeData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
 /** AFA, provas objetivas (ano = ano do exame: EA 2025 = prova aplicada em 2024), 4 alternativas. */
 export const AFA_QUESTIONS = (afaData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
-/** Vestibular UnB (2019, 2022–2025): Provas de Conhecimentos II e III, itens do Cebraspe; a língua estrangeira fica de fora. */
+/** Vestibular UnB (2019, 2022–2026): Provas de Conhecimentos II e III, itens do Cebraspe; a língua estrangeira fica de fora. */
 export const UNB_QUESTIONS = (unbData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || (a.cad ?? 0) - (b.cad ?? 0) || a.n - b.n);
 /** Concursos militares (ITA, IME e AFA). */
 export const isMilitary = (q: BankQuestion) => q.src === "ita" || q.src === "ime" || q.src === "afa";

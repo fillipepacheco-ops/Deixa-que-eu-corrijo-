@@ -94,7 +94,7 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   const { PAS_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel } = await import("@/lib/banco/enem");
   assert.ok(PAS_QUESTIONS.length >= 890);
   const { PAS2_QUESTIONS } = await import("@/lib/banco/enem");
-  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 880 + 1350 + 486 + 320 + 448);
+  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 880 + 1570 + 486 + 320 + 448);
   assert.equal(new Set(BANK_QUESTIONS.map((q) => q.id)).size, BANK_QUESTIONS.length);
   for (const q of PAS_QUESTIONS) {
     assert.ok(q.st.trim() || q.op.length, q.id);
@@ -191,8 +191,8 @@ test("PAS 3: itens com texto-base, tipos, gabarito e figuras", async () => {
 
 test("Vestibular UnB: Conhecimentos II e III, itens do Cebraspe com texto-base e gabarito", async () => {
   const { UNB_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, sourceLabel, numberLabel, isPas } = await import("@/lib/banco/enem");
-  assert.equal(UNB_QUESTIONS.length, 1350);
-  assert.deepEqual([...new Set(UNB_QUESTIONS.map((q) => q.y))].sort(), [2019, 2022, 2023, 2024, 2025]);
+  assert.equal(UNB_QUESTIONS.length, 1570);
+  assert.deepEqual([...new Set(UNB_QUESTIONS.map((q) => q.y))].sort(), [2019, 2022, 2023, 2024, 2025, 2026]);
   for (const q of UNB_QUESTIONS) {
     assert.equal(q.src, "unb");
     assert.ok(q.cad === 2 || q.cad === 3, q.id);
@@ -213,6 +213,11 @@ test("Vestibular UnB: Conhecimentos II e III, itens do Cebraspe com texto-base e
     assert.equal(UNB_QUESTIONS.filter((q) => q.y === y && q.cad === 2).length, 120, String(y));
     assert.equal(UNB_QUESTIONS.filter((q) => q.y === y && q.cad === 3).length, 150, String(y));
   }
+  // 2026: Conhecimentos II do item 21 ao 120 e Conhecimentos III do 1 ao 120
+  assert.equal(UNB_QUESTIONS.filter((q) => q.y === 2026 && q.cad === 2).length, 100);
+  assert.equal(UNB_QUESTIONS.filter((q) => q.y === 2026 && q.cad === 3).length, 120);
+  assert.equal(UNB_QUESTIONS.find((q) => q.id === "unb-2026-3-037")!.ans, "315");
+  assert.equal(UNB_QUESTIONS.find((q) => q.id === "unb-2026-2-077")!.type, "essay");
   const it = UNB_QUESTIONS.find((q) => q.id === "unb-2019-2-044")!;
   assert.match(contextText(it), /Leito de folhas verdes/);
   assert.ok(contextItems(it).length >= 9);
@@ -225,13 +230,13 @@ test("Vestibular UnB: Conhecimentos II e III, itens do Cebraspe com texto-base e
   assert.equal(UNB_QUESTIONS.find((q) => q.id === "unb-2023-2-083")!.ans, "32");
   // busca
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "unb" }).every((q) => q.src === "unb"));
-  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb" }).length, 1350);
+  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb" }).length, 1570);
   assert.ok(filterBank(BANK_QUESTIONS, { q: "vestibular unb Gonçalves Dias" }).some((q) => q.id === "unb-2019-2-051"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas" }).every((q) => q.src?.startsWith("pas")));
   // filtro por tipo de item (A, B, C, D)
   const tipoB = filterBank(BANK_QUESTIONS, { fonte: "unb", tipo: "B" });
   assert.ok(tipoB.length > 0 && tipoB.every((q) => q.type === "numeric"));
-  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb", tipo: "D" }).length, 12);
+  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb", tipo: "D" }).length, 14);
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas2", tipo: "C" }).every((q) => q.src === "pas2" && q.type === "multiple_choice"));
   assert.equal(filterBank(BANK_QUESTIONS, { fonte: "enem", tipo: "A" }).length, 0);
 });

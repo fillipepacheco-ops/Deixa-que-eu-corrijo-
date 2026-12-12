@@ -1,6 +1,6 @@
 # Banco de Questões — Vestibular UnB
 
-Provas de Conhecimentos II e III do Vestibular UnB (Cebraspe) de 2019, 2022, 2023, 2024 e 2025.
+Provas de Conhecimentos II e III do Vestibular UnB (Cebraspe) de 2019 e de 2022 a 2026.
 A língua estrangeira (Conhecimentos I) fica de fora, como no PAS.
 
 1. Os cadernos ficam em `/tmp/unbpdf/ANO-CAD.pdf` (CAD 2 = Conhecimentos II, 3 = Conhecimentos III).
