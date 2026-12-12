@@ -51,6 +51,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     q: sp.q ?? "",
     anuladas: sp.anuladas ?? "",
     avaliacao: sp.avaliacao ?? "",
+    tipo: /^[ABCD]$/.test(sp.tipo ?? "") ? sp.tipo! : "",
   };
 
   // sem prova escolhida (nem busca): primeiro a escolha entre ENEM, PAS 1, PAS 2 e PAS 3
@@ -100,7 +101,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
   const fonte = values.fonte === "todas" ? null : values.fonte || null;
 
   // recorte por ano/área: base dos números que aparecem nos filtros
-  const base = filterBank(BANK_QUESTIONS, { fonte, ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao" });
+  const base = filterBank(BANK_QUESTIONS, { fonte, ano: Number(values.ano) || null, area: values.area || null, semAnuladas: values.anuladas === "nao", tipo: /^(pas|unb)/.test(values.fonte) ? values.tipo || null : null });
   const counts = tagCounts(base);
   const found = filterBank(base, { d: values.d || null, t: values.t || null, s: values.s || null, q: values.q || null });
   // "times de futebol de 2025": se a questão com todas as palavras é de outro ano, avisa e leva até ela

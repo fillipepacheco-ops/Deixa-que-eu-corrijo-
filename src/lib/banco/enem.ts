@@ -136,6 +136,8 @@ export interface BankFilter {
   q?: string | null;
   /** esconder as anuladas */
   semAnuladas?: boolean;
+  /** PAS e Vestibular UnB: tipo do item (A = certo ou errado, B = numérico, C = múltipla escolha, D = discursivo) */
+  tipo?: string | null;
 }
 
 const fold = (s: string) =>
@@ -269,6 +271,7 @@ export function filterBank(list: BankQuestion[], f: BankFilter): BankQuestion[] 
     if (loc?.lang && q.lang !== loc.lang) return false;
     if (f.area && q.area !== f.area) return false;
     if (f.semAnuladas && q.nul) return false;
+    if (f.tipo && (!isPas(q) || q.type !== TIPO_TYPE[f.tipo])) return false;
     if (f.d || f.t || f.s) {
       const ok = q.tags.some(([d, t, s]) => (!f.d || d === f.d) && (!f.t || t === f.t) && (!f.s || s === f.s));
       if (!ok) return false;
@@ -330,6 +333,9 @@ export function sourceLabel(q: BankQuestion) {
   if (q.src === "unb") return `Vestibular UnB ${q.y} – Conhecimentos ${q.cad === 3 ? "III" : "II"}`;
   return q.src === "pas2" ? `PAS 2 – ${q.y}` : q.src === "pas1" ? `PAS 1 – ${q.y}` : `ENEM ${q.y}`;
 }
+
+/** letra do tipo (Cebraspe) → tipo do item no app */
+const TIPO_TYPE: Record<string, string> = { A: "true_false", B: "numeric", C: "multiple_choice", D: "essay" };
 
 const PAS_TYPE: Record<string, string> = { true_false: "tipo A", numeric: "tipo B", multiple_choice: "tipo C", essay: "tipo D" };
 

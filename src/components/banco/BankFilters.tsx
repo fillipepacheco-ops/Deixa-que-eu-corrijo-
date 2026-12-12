@@ -15,7 +15,17 @@ export interface BankFilterValues {
   q: string;
   anuladas: string;
   avaliacao: string;
+  /** tipo do item no PAS e no Vestibular UnB: A, B, C ou D */
+  tipo: string;
 }
+
+const TIPOS = [
+  ["", "Todos os tipos"],
+  ["A", "Tipo A · certo ou errado"],
+  ["B", "Tipo B · resposta numérica"],
+  ["C", "Tipo C · múltipla escolha"],
+  ["D", "Tipo D · discursivo"],
+] as const;
 
 /** Filtros do banco: ano, área, disciplina › tópico › subtópico, busca no texto. */
 export function BankFilters({
@@ -73,7 +83,7 @@ export function BankFilters({
       </form>
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-        <select className="field" value={values.fonte} onChange={(e) => go({ fonte: e.target.value })} aria-label="Prova">
+        <select className="field" value={values.fonte} onChange={(e) => go({ fonte: e.target.value, tipo: "" })} aria-label="Prova">
           <option value="todas">Todas as provas</option>
           <option value="enem">Só ENEM</option>
           <option value="pas1">Só PAS 1 (UnB)</option>
@@ -128,6 +138,23 @@ export function BankFilters({
           ))}
         </select>
       </div>
+
+      {/^(pas|unb)/.test(values.fonte) && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tipo de item">
+          <span className="text-[13px] font-bold text-brand-900">Tipo de item:</span>
+          {TIPOS.map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => go({ tipo: v })}
+              aria-pressed={values.tipo === v}
+              className={`rounded-full border px-3 py-1.5 text-[13px] font-bold ${values.tipo === v ? "border-brand-900 bg-brand-900 text-white" : "border-line bg-white text-brand-700 hover:bg-brand-50"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 text-[13px]">
         <label className="flex cursor-pointer items-center gap-2 font-semibold text-brand-900">

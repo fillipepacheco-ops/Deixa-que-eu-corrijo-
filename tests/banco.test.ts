@@ -228,6 +228,12 @@ test("Vestibular UnB: Conhecimentos II e III, itens do Cebraspe com texto-base e
   assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb" }).length, 1350);
   assert.ok(filterBank(BANK_QUESTIONS, { q: "vestibular unb Gonçalves Dias" }).some((q) => q.id === "unb-2019-2-051"));
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas" }).every((q) => q.src?.startsWith("pas")));
+  // filtro por tipo de item (A, B, C, D)
+  const tipoB = filterBank(BANK_QUESTIONS, { fonte: "unb", tipo: "B" });
+  assert.ok(tipoB.length > 0 && tipoB.every((q) => q.type === "numeric"));
+  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb", tipo: "D" }).length, 12);
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas2", tipo: "C" }).every((q) => q.src === "pas2" && q.type === "multiple_choice"));
+  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "enem", tipo: "A" }).length, 0);
 });
 
 test("texto-base compartilhado vai uma vez só para a prova", async () => {
