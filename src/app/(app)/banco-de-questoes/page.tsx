@@ -75,7 +75,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
             { id: "pas1", href: `/banco-de-questoes?fonte=pas1${keep}`, title: "PAS 1 · UnB", sub: "1", mark: "PAS", tone: "pas", detail: `${PAS_QUESTIONS.length} itens · ${span(pasYears)}` },
             { id: "pas2", href: `/banco-de-questoes?fonte=pas2${keep}`, title: "PAS 2 · UnB", sub: "2", mark: "PAS", tone: "pas", detail: `${PAS2_QUESTIONS.length} itens · ${span(pas2Years)}` },
             { id: "pas3", href: `/banco-de-questoes?fonte=pas3${keep}`, title: "PAS 3 · UnB", sub: "3", mark: "PAS", tone: "pas", detail: `${PAS3_QUESTIONS.length} itens · ${span(pas3Years)}` },
-            { id: "unb", href: `/banco-de-questoes?fonte=unb${keep}`, title: "Vestibular UnB", sub: "", mark: "UnB", tone: "unb", detail: `${UNB_QUESTIONS.length} itens · ${span(unbYears)}` },
+            { id: "unb", href: `/banco-de-questoes?fonte=unb${keep}`, title: "Vestibular UnB", sub: "", mark: "UnB", tone: "unb", logo: "/banco/logos/unb.png", detail: `${UNB_QUESTIONS.length} itens · ${span(unbYears)}` },
           ]}
         />
         <h2 className="mt-8 mb-3 text-[17px] font-extrabold text-brand-900">Concursos militares</h2>
@@ -83,7 +83,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
           tiles={[
             { id: "ita", href: `/banco-de-questoes?fonte=ita${keep}`, title: "ITA", sub: "", mark: "ITA", tone: "mil", logo: "/banco/logos/ita.png", detail: `${ITA_QUESTIONS.length} questões · ${span(itaYears)}` },
             { id: "ime", href: `/banco-de-questoes?fonte=ime${keep}`, title: "IME", sub: "", mark: "IME", tone: "mil", logo: "/banco/logos/ime.png", detail: `${IME_QUESTIONS.length} questões · ${span(imeYears)}` },
-            { id: "afa", href: `/banco-de-questoes?fonte=afa${keep}`, title: "AFA", sub: "", mark: "AFA", tone: "mil", logo: "/banco/logos/afa.png", detail: `${AFA_QUESTIONS.length} questões · ${span(afaYears)}` },
+            { id: "afa", href: `/banco-de-questoes?fonte=afa${keep}`, title: "AFA", sub: "", mark: "AFA", tone: "mil", logo: "/banco/logos/afa-oficial.png", detail: `${AFA_QUESTIONS.length} questões · ${span(afaYears)}` },
             { id: "espcex", href: null, title: "EsPCEx", sub: "", mark: "EsPCEx", tone: "mil", detail: "Escola de Cadetes do Exército" },
           ]}
         />
