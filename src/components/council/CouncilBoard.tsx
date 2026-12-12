@@ -144,7 +144,7 @@ export function CouncilBoard({
             {tab("todos", "Todos", students.length)}
             {tab("neuro", "Neurodivergentes", neuroCount)}
             {tab("registros", "Com registros", withFlags)}
-            {tab("abaixo", "Média abaixo de 6", below)}
+            {tab("abaixo", "Nota abaixo de 6", below)}
           </div>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
             {shown.length === 0 && <li className="p-6 text-center text-[14px] text-muted">Ninguém neste filtro.</li>}
@@ -578,7 +578,7 @@ function GradesTable({ students, assessments, onOpen }: { students: CouncilStude
             ))}
             <th className="px-3 py-2 text-right font-bold text-brand-900">
               Nota final
-              <span className="block text-[11px] font-semibold text-muted">{num(total)} pts → 0–10</span>
+              <span className="block text-[11px] font-semibold text-muted">soma · vale {num(total)}</span>
             </th>
           </tr>
         </thead>
@@ -603,7 +603,7 @@ function GradesTable({ students, assessments, onOpen }: { students: CouncilStude
           ))}
         </tbody>
       </table>
-      <p className="px-3 py-2 text-[12px] text-muted">Nota final = pontos obtidos ÷ pontos possíveis × 10 (com provas de 5, 3 e caderno de 2, é a soma dos pontos).</p>
+      <p className="px-3 py-2 text-[12px] text-muted">Nota final = soma de tudo que o aluno tirou no bimestre (provas + atividades). O que ele não fez conta zero.</p>
     </div>
   );
 }
