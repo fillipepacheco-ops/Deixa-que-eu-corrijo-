@@ -6,14 +6,14 @@ export interface SourceTile {
   title: string;
   sub: string;
   detail: string;
-  tone: "enem" | "pas" | "mil";
+  tone: "enem" | "pas" | "mil" | "unb";
   mark: string;
   /** logo da prova (tirada da capa do caderno oficial) */
   logo?: string;
 }
 
 /**
- * Escolha da prova antes do banco: um cartão para cada (ENEM, PAS 1, PAS 2, PAS 3).
+ * Escolha da prova antes do banco: um cartão para cada (ENEM, PAS 1, PAS 2, PAS 3, Vestibular UnB).
  * Logos do ENEM e do PAS (enviadas pelo gestor); o PAS leva a etapa num selo.
  */
 export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
@@ -30,6 +30,13 @@ export function SourcePicker({ tiles }: { tiles: SourceTile[] }) {
               // eslint-disable-next-line @next/next/no-img-element
               <span className="absolute inset-[7%] flex items-center justify-center">
                 <img src={t.logo} alt={t.title} className="block max-h-full max-w-full object-contain" />
+              </span>
+            ) : t.tone === "unb" ? (
+              <span className="absolute inset-2 grid place-items-center rounded-[16px] bg-gradient-to-br from-[#003a70] to-[#00703c] text-center">
+                <span className="leading-none">
+                  <span className="block text-[34px] font-black tracking-tight text-white sm:text-[46px]">UnB</span>
+                  <span className="mt-1 block text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/85 sm:text-[12px]">Vestibular</span>
+                </span>
               </span>
             ) : t.tone === "mil" ? (
               <span className="absolute inset-2 grid place-items-center rounded-[16px] bg-gradient-to-br from-[#0f2a4a] to-[#1f4f82] text-center">

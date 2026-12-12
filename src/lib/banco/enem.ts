@@ -18,6 +18,8 @@ import itaTexts from "@/data/banco/ita_textos.json";
 import imeData from "@/data/banco/ime.json";
 import afaData from "@/data/banco/afa.json";
 import afaTexts from "@/data/banco/afa_textos.json";
+import unbData from "@/data/banco/unb.json";
+import unbTexts from "@/data/banco/unb_textos.json";
 import enemTexts from "@/data/banco/enem_textos.json";
 import tax from "@/data/banco/taxonomia.json";
 import { stripInline } from "@/lib/assessment/inline-images";
@@ -43,8 +45,10 @@ export interface BankQuestion {
   nul: boolean;
   /** questões 1–5 do 1º dia: língua estrangeira escolhida (i = inglês, e = espanhol) */
   lang?: "i" | "e";
-  /** prova de origem: ausente = ENEM; "pas1"/"pas2"/"pas3" = PAS/UnB 1.ª/2.ª/3.ª etapa; "ita" = vestibular do ITA (1ª fase); "ime" = vestibular do IME (prova objetiva); "afa" = exame de admissão da AFA (CFOAV/CFOINT/CFOINF, versão A) */
-  src?: "pas1" | "pas2" | "pas3" | "ita" | "ime" | "afa";
+  /** prova de origem: ausente = ENEM; "pas1"/"pas2"/"pas3" = PAS/UnB 1.ª/2.ª/3.ª etapa; "ita" = vestibular do ITA (1ª fase); "ime" = vestibular do IME (prova objetiva); "afa" = exame de admissão da AFA (CFOAV/CFOINT/CFOINF, versão A); "unb" = Vestibular UnB (Cebraspe) */
+  src?: "pas1" | "pas2" | "pas3" | "ita" | "ime" | "afa" | "unb";
+  /** Vestibular UnB: caderno (2 = Prova de Conhecimentos II, 3 = Prova de Conhecimentos III) */
+  cad?: 2 | 3;
   /** texto da questão só para a busca (no ITA o enunciado é o recorte fiel da prova) */
   tx?: string;
   /** tipo do item (ausente = múltipla escolha A–E). PAS: certo/errado (A), numérico (B), 4 opções (C), discursivo (D) */
@@ -77,10 +81,12 @@ export const ITA_QUESTIONS = (itaData as unknown as BankQuestion[]).slice().sort
 export const IME_QUESTIONS = (imeData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
 /** AFA, provas objetivas (ano = ano do exame: EA 2025 = prova aplicada em 2024), 4 alternativas. */
 export const AFA_QUESTIONS = (afaData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
+/** Vestibular UnB (2019, 2022–2025): Provas de Conhecimentos II e III, itens do Cebraspe; a língua estrangeira fica de fora. */
+export const UNB_QUESTIONS = (unbData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || (a.cad ?? 0) - (b.cad ?? 0) || a.n - b.n);
 /** Concursos militares (ITA, IME e AFA). */
 export const isMilitary = (q: BankQuestion) => q.src === "ita" || q.src === "ime" || q.src === "afa";
-/** Item do PAS (qualquer etapa)? */
-export const isPas = (q: BankQuestion) => !!q.src && q.src.startsWith("pas");
+/** Item no formato Cebraspe (PAS de qualquer etapa ou Vestibular UnB): itens tipo A, B, C e D. */
+export const isPas = (q: BankQuestion) => !!q.src && (q.src.startsWith("pas") || q.src === "unb");
 const CTX_TEXTS = {
   ...(enemTexts as unknown as Record<string, string>),
   ...(pasTexts as unknown as Record<string, string>),
@@ -88,6 +94,7 @@ const CTX_TEXTS = {
   ...(pas3Texts as unknown as Record<string, string>),
   ...(itaTexts as unknown as Record<string, string>),
   ...(afaTexts as unknown as Record<string, string>),
+  ...(unbTexts as unknown as Record<string, string>),
 };
 /** Texto-base de uma questão (o mesmo para todas as questões ligadas a ele). */
 export function contextText(q: BankQuestion): string {
@@ -95,19 +102,20 @@ export function contextText(q: BankQuestion): string {
 }
 /** Questões que compartilham o texto-base desta (em ordem). */
 const ctxMembers = new Map<string, BankQuestion[]>();
-for (const q of [...ENEM_QUESTIONS, ...PAS_QUESTIONS, ...PAS2_QUESTIONS, ...PAS3_QUESTIONS, ...ITA_QUESTIONS, ...IME_QUESTIONS, ...AFA_QUESTIONS]) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
+for (const q of [...ENEM_QUESTIONS, ...PAS_QUESTIONS, ...PAS2_QUESTIONS, ...PAS3_QUESTIONS, ...ITA_QUESTIONS, ...IME_QUESTIONS, ...AFA_QUESTIONS, ...UNB_QUESTIONS]) if (q.ctx) ctxMembers.set(q.ctx, [...(ctxMembers.get(q.ctx) ?? []), q]);
 for (const l of ctxMembers.values()) l.sort((a, b) => a.n - b.n);
 export function contextItems(q: BankQuestion): BankQuestion[] {
   return q.ctx ? (ctxMembers.get(q.ctx) ?? [q]) : [q];
 }
 
 /** Todo o banco: ENEM e PAS. */
-export const BANK_QUESTIONS = [...ENEM_QUESTIONS, ...PAS_QUESTIONS, ...PAS2_QUESTIONS, ...PAS3_QUESTIONS, ...ITA_QUESTIONS, ...IME_QUESTIONS, ...AFA_QUESTIONS];
+export const BANK_QUESTIONS = [...ENEM_QUESTIONS, ...PAS_QUESTIONS, ...PAS2_QUESTIONS, ...PAS3_QUESTIONS, ...UNB_QUESTIONS, ...ITA_QUESTIONS, ...IME_QUESTIONS, ...AFA_QUESTIONS];
 export const BANK_SOURCES = [
   { id: "enem", label: "ENEM" },
   { id: "pas1", label: "PAS 1 (UnB)" },
   { id: "pas2", label: "PAS 2 (UnB)" },
   { id: "pas3", label: "PAS 3 (UnB)" },
+  { id: "unb", label: "Vestibular UnB" },
   { id: "ita", label: "ITA" },
   { id: "ime", label: "IME" },
   { id: "afa", label: "AFA" },
@@ -154,7 +162,7 @@ function searchable(q: BankQuestion) {
 export function parseLocator(q: string | null | undefined): { ano: number | null; num: number | null; lang?: "i" | "e" } | null {
   const t = fold(q ?? "").replace(/[^a-z0-9]+/g, " ").replace(/\bpas ?[123]\b/g, "pas").trim();
   if (!t || !/\d/.test(t)) return null;
-  const toks = t.split(" ").filter((w) => !["enem", "pas", "pas1", "pas2", "pas3", "ita", "ime", "afa", "item", "itens", "questao", "questoes", "q", "n", "no", "num", "numero", "ano", "de", "do", "da"].includes(w));
+  const toks = t.split(" ").filter((w) => !["enem", "pas", "pas1", "pas2", "pas3", "unb", "vestibular", "ita", "ime", "afa", "item", "itens", "questao", "questoes", "q", "n", "no", "num", "numero", "ano", "de", "do", "da"].includes(w));
   let ano: number | null = null;
   let num: number | null = null;
   let lang: "i" | "e" | undefined;
@@ -186,7 +194,7 @@ const STOP = new Set(
     "que qual quais quem como onde quando se sua seu suas seus ao aos ate entre tem ter tinha mais menos muito muita " +
     "questao questoes enem prova provas exame ano anos dia fala falando falava trata tratando envolve envolvendo aborda abordando " +
     "tema assunto aquela aquele aquelas aqueles essa esse essas esses esta este isso aquilo tipo sobre mostra mostrando aparece " +
-    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar pas pas1 pas2 pas3 unb ita item itens"
+    "texto imagem figura grafico tabela me eu quero achar procuro buscar encontrar pas pas1 pas2 pas3 unb vestibular ita item itens"
   ).split(" "),
 );
 
@@ -251,9 +259,9 @@ export function filterBank(list: BankQuestion[], f: BankFilter): BankQuestion[] 
   const nq = loc ? { ano: null, words: [] as string[] } : parseQuery(f.q);
   // "pas 2025 31" / "enem 2025 101": a palavra da prova também vale como filtro
   const qf = fold(f.q ?? "");
-  const fonte = f.fonte || (/\bita\b/.test(qf) ? "ita" : /\bime\b/.test(qf) ? "ime" : /\bafa\b/.test(qf) ? "afa" : /\bpas ?3\b/.test(qf) ? "pas3" : /\bpas ?2\b/.test(qf) ? "pas2" : /\bpas ?1\b/.test(qf) ? "pas1" : /\bpas\b/.test(qf) ? "pas" : /\benem\b/.test(qf) ? "enem" : null);
+  const fonte = f.fonte || (/\bita\b/.test(qf) ? "ita" : /\bime\b/.test(qf) ? "ime" : /\bafa\b/.test(qf) ? "afa" : /\bpas ?3\b/.test(qf) ? "pas3" : /\bpas ?2\b/.test(qf) ? "pas2" : /\bpas ?1\b/.test(qf) ? "pas1" : /\bpas\b/.test(qf) ? "pas" : /\b(unb|vestibular)\b/.test(qf) ? "unb" : /\benem\b/.test(qf) ? "enem" : null);
   const base = list.filter((q) => {
-    if (fonte === "pas" ? !isPas(q) : fonte && (q.src ?? "enem") !== fonte) return false;
+    if (fonte === "pas" ? !q.src?.startsWith("pas") : fonte && (q.src ?? "enem") !== fonte) return false;
     if (f.ano && q.y !== f.ano) return false;
     if (loc?.ano && q.y !== loc.ano) return false;
     if (nq.ano && q.y !== nq.ano) return false;
@@ -319,6 +327,7 @@ export function sourceLabel(q: BankQuestion) {
   if (q.src === "ime") return `IME ${q.y}`;
   if (q.src === "afa") return `AFA ${q.y}`;
   if (q.src === "pas3") return `PAS 3 – ${q.y}`;
+  if (q.src === "unb") return `Vestibular UnB ${q.y} – Conhecimentos ${q.cad === 3 ? "III" : "II"}`;
   return q.src === "pas2" ? `PAS 2 – ${q.y}` : q.src === "pas1" ? `PAS 1 – ${q.y}` : `ENEM ${q.y}`;
 }
 

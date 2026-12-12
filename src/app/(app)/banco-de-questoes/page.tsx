@@ -17,6 +17,7 @@ import {
   ITA_QUESTIONS,
   IME_QUESTIONS,
   AFA_QUESTIONS,
+  UNB_QUESTIONS,
   TAXONOMY,
   answerLabel,
   contextItems,
@@ -62,6 +63,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
     const itaYears = [...new Set(ITA_QUESTIONS.map((q) => q.y))];
     const imeYears = [...new Set(IME_QUESTIONS.map((q) => q.y))];
     const afaYears = [...new Set(AFA_QUESTIONS.map((q) => q.y))];
+    const unbYears = [...new Set(UNB_QUESTIONS.map((q) => q.y))];
     const span = (ys: number[]) => `${Math.min(...ys)}–${Math.max(...ys)}`;
     return (
       <>
@@ -73,6 +75,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
             { id: "pas1", href: `/banco-de-questoes?fonte=pas1${keep}`, title: "PAS 1 · UnB", sub: "1", mark: "PAS", tone: "pas", detail: `${PAS_QUESTIONS.length} itens · ${span(pasYears)}` },
             { id: "pas2", href: `/banco-de-questoes?fonte=pas2${keep}`, title: "PAS 2 · UnB", sub: "2", mark: "PAS", tone: "pas", detail: `${PAS2_QUESTIONS.length} itens · ${span(pas2Years)}` },
             { id: "pas3", href: `/banco-de-questoes?fonte=pas3${keep}`, title: "PAS 3 · UnB", sub: "3", mark: "PAS", tone: "pas", detail: `${PAS3_QUESTIONS.length} itens · ${span(pas3Years)}` },
+            { id: "unb", href: `/banco-de-questoes?fonte=unb${keep}`, title: "Vestibular UnB", sub: "", mark: "UnB", tone: "unb", detail: `${UNB_QUESTIONS.length} itens · ${span(unbYears)}` },
           ]}
         />
         <h2 className="mt-8 mb-3 text-[17px] font-extrabold text-brand-900">Concursos militares</h2>
@@ -146,7 +149,7 @@ export default async function BancoPage({ searchParams }: { searchParams: Promis
           ← Escolher a prova
         </Link>
         <span className="rounded-full bg-brand-900 px-3.5 py-1.5 text-white">
-          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : values.fonte === "pas2" ? "PAS 2 · UnB" : values.fonte === "pas3" ? "PAS 3 · UnB" : values.fonte === "ita" ? "ITA" : values.fonte === "ime" ? "IME" : values.fonte === "afa" ? "AFA" : "Todas as provas"}
+          {values.fonte === "enem" ? "ENEM" : values.fonte === "pas1" ? "PAS 1 · UnB" : values.fonte === "pas2" ? "PAS 2 · UnB" : values.fonte === "pas3" ? "PAS 3 · UnB" : values.fonte === "unb" ? "Vestibular UnB" : values.fonte === "ita" ? "ITA" : values.fonte === "ime" ? "IME" : values.fonte === "afa" ? "AFA" : "Todas as provas"}
         </span>
       </div>
 

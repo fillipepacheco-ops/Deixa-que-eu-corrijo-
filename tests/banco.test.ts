@@ -94,7 +94,7 @@ test("PAS 1: itens com texto-base, tipos e gabarito", async () => {
   const { PAS_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, answerLabel } = await import("@/lib/banco/enem");
   assert.ok(PAS_QUESTIONS.length >= 890);
   const { PAS2_QUESTIONS } = await import("@/lib/banco/enem");
-  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 880 + 486 + 320 + 448);
+  assert.equal(BANK_QUESTIONS.length, ENEM_QUESTIONS.length + PAS_QUESTIONS.length + PAS2_QUESTIONS.length + 880 + 1350 + 486 + 320 + 448);
   assert.equal(new Set(BANK_QUESTIONS.map((q) => q.id)).size, BANK_QUESTIONS.length);
   for (const q of PAS_QUESTIONS) {
     assert.ok(q.st.trim() || q.op.length, q.id);
@@ -187,6 +187,47 @@ test("PAS 3: itens com texto-base, tipos, gabarito e figuras", async () => {
   assert.deepEqual(filterBank(BANK_QUESTIONS, { q: "pas 3 2020 97" }).map((q) => q.id), ["pas3-2020-097"]);
   assert.ok(filterBank(BANK_QUESTIONS, { q: "Quebranto", fonte: "pas3" }).length >= 3);
   assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas3" }).every((q) => q.src === "pas3"));
+});
+
+test("Vestibular UnB: Conhecimentos II e III, itens do Cebraspe com texto-base e gabarito", async () => {
+  const { UNB_QUESTIONS, BANK_QUESTIONS, contextText, contextItems, sourceLabel, numberLabel, isPas } = await import("@/lib/banco/enem");
+  assert.equal(UNB_QUESTIONS.length, 1350);
+  assert.deepEqual([...new Set(UNB_QUESTIONS.map((q) => q.y))].sort(), [2019, 2022, 2023, 2024, 2025]);
+  for (const q of UNB_QUESTIONS) {
+    assert.equal(q.src, "unb");
+    assert.ok(q.cad === 2 || q.cad === 3, q.id);
+    assert.ok(isPas(q), q.id);
+    assert.ok(q.st.trim() || q.op.length, q.id);
+    assert.ok(q.tags.length, q.id);
+    assert.doesNotMatch(q.st + q.op.join(" ") + contextText(q), /\(cid:|[\uf000-\uf8ff]|FIM ITEM|\d{6}_\d{2}N\d{4,6}|PROVA DE CON|HECIMENTOS/, q.id);
+    if (q.type === "multiple_choice") assert.equal(q.op.filter((o) => o.trim()).length, 4, q.id);
+    if (q.type === "true_false" && !q.nul) assert.ok(q.ans === "C" || q.ans === "E", q.id);
+    if (q.type === "numeric" && !q.nul) assert.ok(/^\d{1,3}$/.test(q.ans ?? ""), q.id);
+    for (const src of inlineImageSources({ statement: contextText(q) + q.st, options: q.op.map((text) => ({ text })) })) {
+      assert.ok(isAllowedInlineSrc(src), src);
+      assert.ok(src.startsWith("/banco/unb/"), src);
+    }
+  }
+  // cadernos II (120 itens) e III (150 itens) de cada ano
+  for (const y of [2019, 2022, 2023, 2024, 2025]) {
+    assert.equal(UNB_QUESTIONS.filter((q) => q.y === y && q.cad === 2).length, 120, String(y));
+    assert.equal(UNB_QUESTIONS.filter((q) => q.y === y && q.cad === 3).length, 150, String(y));
+  }
+  const it = UNB_QUESTIONS.find((q) => q.id === "unb-2019-2-044")!;
+  assert.match(contextText(it), /Leito de folhas verdes/);
+  assert.ok(contextItems(it).length >= 9);
+  assert.equal(sourceLabel(it), "Vestibular UnB 2019 – Conhecimentos II");
+  assert.equal(numberLabel(it), "Item 44 (tipo A)");
+  assert.ok(bankQuestionRow(it).statement.startsWith("(Vestibular UnB 2019 – Conhecimentos II)"));
+  // gabarito definitivo (Conhecimentos III de 2025: item 37 numérico, 40 com figuras nas opções)
+  assert.equal(UNB_QUESTIONS.find((q) => q.id === "unb-2025-3-037")!.ans, "300");
+  assert.equal(UNB_QUESTIONS.find((q) => q.id === "unb-2025-3-040")!.ans, "B");
+  assert.equal(UNB_QUESTIONS.find((q) => q.id === "unb-2023-2-083")!.ans, "32");
+  // busca
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "unb" }).every((q) => q.src === "unb"));
+  assert.equal(filterBank(BANK_QUESTIONS, { fonte: "unb" }).length, 1350);
+  assert.ok(filterBank(BANK_QUESTIONS, { q: "vestibular unb Gonçalves Dias" }).some((q) => q.id === "unb-2019-2-051"));
+  assert.ok(filterBank(BANK_QUESTIONS, { fonte: "pas" }).every((q) => q.src?.startsWith("pas")));
 });
 
 test("texto-base compartilhado vai uma vez só para a prova", async () => {

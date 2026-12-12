@@ -79,6 +79,7 @@ export function BankFilters({
           <option value="pas1">Só PAS 1 (UnB)</option>
           <option value="pas2">Só PAS 2 (UnB)</option>
           <option value="pas3">Só PAS 3 (UnB)</option>
+          <option value="unb">Só Vestibular UnB</option>
           <option value="ita">Só ITA</option>
           <option value="ime">Só IME</option>
           <option value="afa">Só AFA</option>
