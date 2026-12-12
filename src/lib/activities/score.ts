@@ -16,14 +16,10 @@ export function activityScore(points: number, deliveries: Delivery[], total = de
 export const valuePerActivity = (points: number, total: number) => (total ? Math.round((points / total) * 100) / 100 : points);
 
 /**
- * Nota final do bimestre (0–10) a partir de tudo que tem nota: provas e controles de atividades.
- * Soma os pontos obtidos e divide pelo total possível — quem lança 5 + 3 + 2 pontos vê a soma
- * na escala de 10; quem lança provas valendo 10 vê a média delas.
+ * Nota final do bimestre = SOMA de tudo que o aluno tirou (provas + controles de atividades).
+ * Ex.: caderno 3/3 + comportamento 1/2 + prova 4/5 = 8. O que ele não fez conta zero.
  */
 export function finalGrade(items: { score: number; max: number }[]): number | null {
-  const ok = items.filter((i) => i.max > 0);
-  if (!ok.length) return null;
-  const got = ok.reduce((s, i) => s + i.score, 0);
-  const max = ok.reduce((s, i) => s + i.max, 0);
-  return Math.round((got / max) * 10 * 100) / 100;
+  if (!items.length) return null;
+  return Math.round(items.reduce((s, i) => s + i.score, 0) * 100) / 100;
 }

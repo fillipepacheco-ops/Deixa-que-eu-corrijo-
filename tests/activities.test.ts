@@ -10,8 +10,9 @@ test("caderno de 2 pontos com 7 atividades", () => {
   assert.equal(valuePerActivity(2, 7), 0.29);
 });
 
-test("nota final soma pontos na escala de 10", () => {
+test("nota final é a soma dos pontos", () => {
+  assert.equal(finalGrade([{ score: 3, max: 3 }, { score: 1, max: 2 }]), 4);
+  assert.equal(finalGrade([{ score: 2, max: 4 }]), 2);
   assert.equal(finalGrade([{ score: 4, max: 5 }, { score: 2.5, max: 3 }, { score: 1.43, max: 2 }]), 7.93);
-  assert.equal(finalGrade([{ score: 8, max: 10 }, { score: 6, max: 10 }]), 7);
   assert.equal(finalGrade([]), null);
 });
