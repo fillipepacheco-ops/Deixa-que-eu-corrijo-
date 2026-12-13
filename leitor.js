@@ -297,9 +297,9 @@ function bind(el){
  sg.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))vai(R.s+(dx<0?1:-1))},{passive:true});
  R.onkey=e=>{if(!R)return;if(e.key==='ArrowRight')vai(R.s+1);if(e.key==='ArrowLeft')vai(R.s-1);if(e.key==='Escape')fechar()};document.addEventListener('keydown',R.onkey);
  R.onrs=()=>{if(!R||!R.all)return;layout()};addEventListener('resize',R.onrs)}
-function treinar(bx,y,n){let f=[];try{f=JSON.parse(bx.dataset.f)}catch(e){}const pr=bx.dataset.p||R.l.e;
+function treinar(bx,y,n){let f=[],ids=null;try{f=JSON.parse(bx.dataset.f)}catch(e){}try{if(bx.dataset.i)ids=JSON.parse(bx.dataset.i)}catch(e){}const pr=bx.dataset.p||R.l.e;
  const volta={id:R.l.k,p:pagesOf(R.s).filter(i=>i>=0)[0]};fechar();
- if(window.MPTreinar)window.MPTreinar({f,y,n,p:pr,volta})}
+ if(window.MPTreinar)window.MPTreinar({f,y,n,p:pr,volta,ids,nome:bx.dataset.nome||''})}
 function fechar(silencioso){if(!R)return;document.removeEventListener('keydown',R.onkey);removeEventListener('resize',R.onrs);R.el.remove();R=null;document.body.style.overflow=''}
 window.MPLivros={estante,abrir,fechar,LIVROS};
 })();

@@ -6,7 +6,9 @@ Uso:
 - APOSTILA.html: a apostila escrita no formato do modelo (sumário + <section class="cap"> por capítulo).
 - ETAPA: pas1, pas2 ou pas3 (é a "prova" no banco de questões do app).
 - MAPA.json: lista com um item por capítulo (na ordem das <section class="cap">). Cada item é null (sem caixa)
-  ou uma lista de filtros [disciplina, conteúdo, assunto] do banco (conteúdo/assunto podem ser "" = todos).
+  ou uma lista de filtros [disciplina, conteúdo, assunto] do banco (conteúdo/assunto podem ser "" = todos),
+  ou uma LISTA FECHADA {"nome": "Razão áurea", "itens": [[2017, 49], [2021, 58], ...]} quando o tema não tem tag própria
+  no banco (a caixa mostra só esses itens e, no app, o "Próxima" fica dentro da lista).
 - BANCO.json: o arquivo src/data/banco/<etapa>.json do repositório Deixa-que-eu-corrijo-.
 
 Em cada capítulo com filtro entra a caixa "Pratique no banco de questões" (antes do treino, ou no fim),
@@ -31,7 +33,27 @@ def items(filters):
     return {y: sorted(v) for y, v in sorted(r.items(), reverse=True)}
 
 
+def lista(L):
+    ok = {(x['y'], x['n']) for x in q if not x.get('nul') and x.get('type', 'multiple_choice') in ('true_false', 'multiple_choice')}
+    r = collections.defaultdict(set)
+    for y, n in L['itens']:
+        if (y, n) not in ok:
+            sys.exit(f'item {y}/{n} não está no banco (ou não é C/E nem múltipla escolha)')
+        r[y].add(n)
+    it = {y: sorted(v) for y, v in sorted(r.items(), reverse=True)}
+    n = sum(len(v) for v in it.values())
+    rows = ''.join(f'<div class="bq-r" data-y="{y}"><b>{y}</b><span>' + ''.join(f'<i>{k}</i>' for k in v) + '</span></div>' for y, v in it.items())
+    ij = json.dumps(L['itens']).replace('"', '&quot;')
+    nm = L['nome']
+    etq = etapa.upper().replace('PAS', 'PAS ')
+    return (f'<div class="box bq" data-p="{etapa}" data-f="[]" data-i="{ij}" data-nome="{nm}"><b class="t">PRATIQUE NO BANCO DE QUESTÕES</b>'
+            f'<p>Itens oficiais do {etq} sobre <strong>{nm}</strong> ({n} itens). Toque num número para resolver o item.</p>'
+            f'{rows}<button class="bq-go">Resolver as {n} questões deste tema</button></div>')
+
+
 def box(f):
+    if isinstance(f, dict):
+        return lista(f)
     it = items(f)
     n = sum(len(v) for v in it.values())
     if not n:

@@ -403,9 +403,9 @@ ${S.aulas.length?'<a class="pill" href="#aulas" style="width:100%;margin-top:16p
 /* ---------- questões ---------- */
 const QF=Object.assign({mode:'plano',pc:'all',p:'all',d:'',t:'',u:''},store.get('qf3',{}));let QCUR=null,QPICK=null;
 const saveQF=()=>store.set('qf3',QF);
-function pool(){if(!S.banco)return[];if(QF.mode==='plano'){const sel=QF.pc==='all'?S.plano:S.plano.filter(c=>String(c.id)===String(QF.pc));const f=sel.length?sel:S.plano;return S.banco.filter(q=>f.some(c=>hasTag(q,{d:c.disciplina,t:c.conteudo,u:c.assunto})))}
+function pool(){if(!S.banco)return[];if(QF.mode==='lista'){const L=QF.lista||{ids:[]};return L.ids.map(([y,n])=>S.banco.find(q=>q.p===QF.p&&q.y===y&&q.n===n)).filter(Boolean)}if(QF.mode==='plano'){const sel=QF.pc==='all'?S.plano:S.plano.filter(c=>String(c.id)===String(QF.pc));const f=sel.length?sel:S.plano;return S.banco.filter(q=>f.some(c=>hasTag(q,{d:c.disciplina,t:c.conteudo,u:c.assunto})))}
   return S.banco.filter(q=>(QF.p==='all'||q.p===QF.p)&&hasTag(q,{d:QF.d,t:QF.t,u:QF.u}))}
-function nextQ(){const pl=pool();const seen=new Set(S.minhas.map(a=>a.questao));const fresh=pl.filter(q=>!seen.has(q.i));const from=fresh.length?fresh:pl;QCUR=from.length?from[Math.floor(Math.random()*from.length)]:null;QPICK=null}
+function nextQ(){const pl=pool();if(QF.mode==='lista'){const i=QCUR?pl.indexOf(QCUR):-1;QCUR=pl.length?pl[(i+1)%pl.length]:null;QPICK=null;return}const seen=new Set(S.minhas.map(a=>a.questao));const fresh=pl.filter(q=>!seen.has(q.i));const from=fresh.length?fresh:pl;QCUR=from.length?from[Math.floor(Math.random()*from.length)]:null;QPICK=null}
 function qBody(q,pick,attr){const ans=pick!=null;const cls=v=>!ans?'':v===q.a?'good':v===pick?'bad':'dim';const g=tagOf(q);
   const ctx=q.c?`<details class="txt"><summary>Ler o texto-base</summary><p>${fmt(S.textos[q.c])}</p></details>`:'';
   const opts=q.t==='ce'?`<div class="ce">${['C','E'].map(v=>`<button ${attr} data-v="${v}" class="${cls(v)}">${v==='C'?'CERTO':'ERRADO'}</button>`).join('')}</div>`
@@ -416,19 +416,20 @@ function sel(id,label,all,cur,list){return `<label class="field" style="margin:0
 V.questoes=()=>{const s=stats();const head=`<div class="top"><h1 style="font-size:36px">Questões</h1><div class="row" style="gap:8px">${donut(100*s.hoje/META,'var(--n)',54,8,`<b style="font:400 13px Anton,sans-serif">${s.hojeOk}/${s.hoje}</b>`)}</div></div>
 ${S.volta?'<button class="pill dark" data-act="voltaLivro" style="width:100%;margin-bottom:12px">← Voltar à apostila</button>':''}<div class="seg" role="group" aria-label="Modo de estudo"><button class="${QF.mode==='plano'?'on':''}" data-mode="plano">Plano da semana</button><button class="${QF.mode==='livre'?'on':''}" data-mode="livre">Escolher matéria</button></div>`;
   const wait=needBanco();if(wait)return head+wait;
-  if(S.forceQ){const F=S.forceQ;S.forceQ=null;const fq=S.banco.find(x=>x.p===F.p&&x.y===F.y&&x.n===F.n);if(fq){const tg=fq.tg.find(g=>F.f.some(([d,t,u])=>g.d===d&&(!t||g.t===t)&&(!u||g.u===u)))||tagOf(fq);Object.assign(QF,{d:tg.d,t:tg.t,u:tg.u});saveQF();QCUR=fq;QPICK=null}}
+  if(S.forceQ){const F=S.forceQ;S.forceQ=null;const fq=S.banco.find(x=>x.p===F.p&&x.y===F.y&&x.n===F.n);if(fq&&QF.mode==='lista'){QCUR=fq;QPICK=null}else if(fq){const tg=fq.tg.find(g=>F.f.some(([d,t,u])=>g.d===d&&(!t||g.t===t)&&(!u||g.u===u)))||tagOf(fq);Object.assign(QF,{d:tg.d,t:tg.t,u:tg.u});saveQF();QCUR=fq;QPICK=null}}
   const pl=pool();if(!QCUR||!pl.includes(QCUR))nextQ();const q=QCUR;
   let fb='';if(q&&QPICK!=null){const ok=QPICK===q.a,g=q.t==='ce'?(q.a==='C'?'CERTO':'ERRADO'):'letra '+q.a;
    fb=`<div class="fb" style="background:${ok?'var(--y)':'var(--r)'};color:${ok?'var(--n)':'#fff'}"><div style="flex:1"><div style="font:400 28px Anton,sans-serif;letter-spacing:.5px">${ok?'ACERTOU!':'ERROU'}</div><div class="small" style="font-weight:700">${ok?(q.t==='ce'?'+1 ponto no PAS':'Gabarito: '+g):'Gabarito: '+g+(q.t==='ce'?' · −1 ponto no PAS':'')}</div></div><button class="pill ${ok?'dark':'yel'}" data-act="next" style="min-height:52px;font-size:16px">Próxima →</button></div>`}
   let filt='';
-  if(QF.mode==='plano')filt=S.plano.length?`<div class="chips"><button class="pill ${QF.pc==='all'?'on':''}" data-pc="all">Todos do plano</button>${S.plano.map(c=>`<button data-pc="${c.id}" class="pill ${String(QF.pc)===String(c.id)?'on':''}">${esc(c.disciplina)} · ${esc(c.conteudo)}</button>`).join('')}</div>`:`<div class="card empty small">O plano desta semana ainda está vazio. <button class="pill dark" data-mode="livre" style="margin-top:10px">Escolher matéria</button></div>`;
+  if(QF.mode==='lista')filt=`<div class="card small" style="text-align:left"><b>Lista da apostila:</b> ${esc((QF.lista&&QF.lista.nome)||'questões do capítulo')}. O botão “Próxima” segue só por estes itens.<button class="pill" data-mode="livre" style="width:100%;margin-top:10px">Sair da lista e escolher matéria</button></div>`;
+  else if(QF.mode==='plano')filt=S.plano.length?`<div class="chips"><button class="pill ${QF.pc==='all'?'on':''}" data-pc="all">Todos do plano</button>${S.plano.map(c=>`<button data-pc="${c.id}" class="pill ${String(QF.pc)===String(c.id)?'on':''}">${esc(c.disciplina)} · ${esc(c.conteudo)}</button>`).join('')}</div>`:`<div class="card empty small">O plano desta semana ainda está vazio. <button class="pill dark" data-mode="livre" style="margin-top:10px">Escolher matéria</button></div>`;
   else{const base=S.banco.filter(x=>QF.p==='all'||x.p===QF.p);const tags=base.flatMap(x=>x.tg);
     const ds=cnt(tags,g=>g.d).map(([k,n])=>[k,`${k} (${n})`]),ts=QF.d?cnt(tags.filter(g=>g.d===QF.d),g=>g.t).map(([k,n])=>[k,`${k} (${n})`]):[],us=QF.t?cnt(tags.filter(g=>g.d===QF.d&&g.t===QF.t),g=>g.u).map(([k,n])=>[k,`${k} (${n})`]):[];
     const inPlan=S.plano.some(c=>c.disciplina===QF.d&&c.conteudo===QF.t&&(c.assunto||'')===(QF.u||''));
     filt=`<div class="chips">${[['all','Todas'],...FILES.map(f=>[f,PROVA[f]])].map(([k,l])=>`<button class="pill ${QF.p===k?'on':''}" data-qp="${k}">${l}</button>`).join('')}</div>
 <div class="stack" style="margin-top:6px;gap:10px">${sel('qD','Matéria','Todas as matérias',QF.d,ds)}${QF.d?sel('qT','Conteúdo','Todos os conteúdos',QF.t,ts):''}${QF.t?sel('qU','Assunto','Todos os assuntos',QF.u,us):''}</div>
 ${isProf()&&QF.d&&QF.t?`<button class="pill ${inPlan?'':'grn'}" data-act="addPlano" style="width:100%;margin-top:12px" ${inPlan?'disabled':''}>${inPlan?'Já está no plano da turma':'+ Pôr no plano da turma'}</button>`:''}`}
-  return `${head}${filt}<p class="small" style="margin:8px 0 12px;text-align:left;font-weight:700">${pl.length.toLocaleString('pt-BR')} questões ${QF.mode==='plano'?'no plano':'neste filtro'}</p>
+  return `${head}${filt}<p class="small" style="margin:8px 0 12px;text-align:left;font-weight:700">${pl.length.toLocaleString('pt-BR')} questões ${QF.mode==='plano'?'no plano':QF.mode==='lista'?'nesta lista':'neste filtro'}</p>
 ${q?`<div class="card">${qBody(q,QPICK,'data-pick')}</div>`:'<div class="card empty">Nenhuma questão com esse filtro.</div>'}${fb}`};
 
 /* ---------- simulado ---------- */
@@ -527,7 +528,7 @@ ${ed?`<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input clas
 
 /* ---------- apostilas (leitor 3D em leitor.js) ---------- */
 V.biblioteca=()=>window.MPLivros?window.MPLivros.estante():'<div class="card empty">Carregando a estante…</div>';
-window.MPTreinar=({f,y,n,p,volta})=>{S.volta=volta||S.volta;const g=(f&&f[0])||['','',''];const pv=p||'pas1';Object.assign(QF,{mode:'livre',p:pv,d:g[0]||'',t:g[1]||'',u:g[2]||''});saveQF();S.forceQ=y&&n?{y,n,p:pv,f:f||[]}:null;QCUR=null;QPICK=null;if(location.hash==='#questoes')render();else location.hash='questoes'};
+window.MPTreinar=({f,y,n,p,volta,ids,nome})=>{S.volta=volta||S.volta;const g=(f&&f[0])||['','',''];const pv=p||'pas1';if(ids&&ids.length)Object.assign(QF,{mode:'lista',p:pv,lista:{nome:nome||'',ids}});else Object.assign(QF,{mode:'livre',p:pv,d:g[0]||'',t:g[1]||'',u:g[2]||''});saveQF();S.forceQ=y&&n?{y,n,p:pv,f:f||[]}:null;QCUR=null;QPICK=null;if(location.hash==='#questoes')render();else location.hash='questoes'};
 
 /* ---------- roteador ---------- */
 const ICON={professor:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',aulas:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',plano:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',questoes:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',simulado:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'};
