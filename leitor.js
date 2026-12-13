@@ -29,6 +29,7 @@ const st={get(k){try{return JSON.parse(localStorage.getItem('mpas_'+k))}catch(e)
 
 /* ---------- estilos ---------- */
 const CSS=`
+@font-face{font-family:'MP Math';src:url(${BASE}math/mp-math.woff2) format('woff2');font-display:block}
 body.biblio{background:#08090c!important;background-image:none!important}
 body.biblio .app{max-width:1100px}
 .bib{color:#f2f2f2}
@@ -154,6 +155,11 @@ body.biblio .app{max-width:1100px}
 .pg .bq-r i{font:700 11px Poppins,sans-serif;font-style:normal;border:1.5px solid #9aa3c0;border-radius:6px;padding:2px 6px;color:#0E1A3A;background:#fff;cursor:pointer}
 .pg .bq-r i:hover{background:#EFE61F}
 .pg .bq-go{display:block;width:100%;margin:8px 0 6px;min-height:40px;border-radius:99px;border:0;background:#0E1A3A;color:#EFE61F;font:800 13px Poppins,sans-serif;cursor:pointer}
+.pg math{font-family:'MP Math','STIX Two Math','Cambria Math',math;font-size:1.13em;line-height:1;hyphens:manual;-webkit-hyphens:manual}
+.pg .fm{margin:8px 0 10px;display:flex;justify-content:center;overflow-x:auto;overflow-y:hidden}.pg .fm math{font-size:1.25em}
+.pg .gab span.C,.pg .gab span.E{margin-right:5px}
+.pg td math{font-size:1.08em}.pg .gab math{font-size:1.05em}
+.pg mfrac{padding:0 1px}
 .pg .sumh{font:400 34px Anton,sans-serif;margin:0 0 4px}
 .pg .sumb{height:5px;width:120px;background:var(--ac);margin-bottom:14px}
 .pg .suml{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #ddd;font-weight:600;font-size:13.5px;cursor:pointer}
@@ -178,7 +184,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bib-etapa]
 /* ---------- paginação ---------- */
 const CACHE={};
 function dims(mode){return mode==='p'?{W:430,H:Math.round(430*Math.min(1.75,Math.max(1.42,(innerHeight-170)/(innerWidth-12)))),PX:24,PY:24}:{W:560,H:792,PX:38,PY:34}}
-async function fonts(){try{await Promise.all(['400 14px Inter','700 14px Inter','800 14px Inter','400 20px Anton','700 12px Poppins'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}}
+async function fonts(){try{await Promise.all(['400 14px Inter','700 14px Inter','800 14px Inter','400 20px Anton','700 12px Poppins','400 16px "MP Math"'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}}
 async function paginar(l,mode){const key=l.k+'|'+mode;if(CACHE[key])return CACHE[key];
  const html=await fetch(BASE+'livros/'+l.k+'.html').then(r=>{if(!r.ok)throw new Error('Não foi possível abrir a apostila.');return r.text()});
  await fonts();

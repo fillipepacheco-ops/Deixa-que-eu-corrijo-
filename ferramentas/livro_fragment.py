@@ -69,6 +69,26 @@ def box(f):
 
 s = open(src, encoding='utf-8').read()
 s = re.sub(r'<!--.*?-->', '', s, flags=re.S)
+
+
+# Fórmulas: \( ... \) no texto e \[ ... \] em destaque, escritas em LaTeX na fonte, viram MathML
+# (fração empilhada, raiz com traço, expoentes), desenhado pelo navegador como nos livros.
+# Requer: pip install latex2mathml. Vírgula decimal: escreva 1{,}618.
+def mathml(tex, bloco):
+    from latex2mathml.converter import convert
+    tex = tex.replace('&lt;', r'\lt ').replace('&gt;', r'\gt ').replace('&amp;', '&')
+    tex = re.sub(r'\\(log|cos)(?![a-z])', r'\\operatorname{\1}', tex)
+    m = convert(tex, display='block' if bloco else 'inline')
+    m = m.replace(' xmlns="http://www.w3.org/1998/Math/MathML"', '')
+    for _ in range(3):
+        m = re.sub(r'<mn>([\d.]+)</mn><mrow><mo>&#x0002C;</mo></mrow><mn>(\d+)</mn>', r'<mn>\1,\2</mn>', m)
+        m = re.sub(r'<mn>([\d.]+)</mn><mo>&#x0002C;</mo><mn>(\d+)</mn>', r'<mn>\1,\2</mn>', m)
+    return m
+
+
+if '\\(' in s or '\\[' in s:
+    s = re.sub(r'\\\[(.*?)\\\]', lambda mm: mathml(mm.group(1), True), s, flags=re.S)
+    s = re.sub(r'\\\((.*?)\\\)', lambda mm: mathml(mm.group(1), False), s, flags=re.S)
 m = re.search(r'<div class="sumario">.*?(<div class="apresenta">.*?</div>)\s*</div>', s, flags=re.S)
 intro = m.group(1) if m else ''
 s = s[m.end():] if m else s
