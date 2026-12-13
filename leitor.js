@@ -62,7 +62,7 @@ body.biblio .app{max-width:1100px}
 .ld-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
 .ld-top .tt{flex:1;min-width:0}.ld-top .tt small{display:block;font-size:11px;font-weight:800;letter-spacing:3px;color:#E8C547;text-transform:uppercase}
 .ld-top .tt b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ld-bt{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #3a4160;background:rgba(14,26,58,.5);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+.ld-bt{text-decoration:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #3a4160;background:rgba(14,26,58,.5);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
 .ld-bt.on{background:#7a1f2b;border-color:#c0394d}
 .ld-bt svg{width:18px;height:18px}
 .ld-bt.x{width:44px;padding:0;justify-content:center}
