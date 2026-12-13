@@ -66,7 +66,7 @@ body.biblio .app{max-width:1100px}
 /* leitor */
 .ld{position:fixed;inset:0;z-index:9000;background:radial-gradient(1200px 700px at 50% 30%,#141a33,#05060c 70%);color:#fff;display:flex;flex-direction:column;font-family:Poppins,sans-serif;user-select:none;-webkit-user-select:none}
 .ld-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
-.ld-top .tt{flex:1;min-width:0}.ld-top .tt small{display:block;font-size:11px;font-weight:800;letter-spacing:3px;color:#E8C547;text-transform:uppercase}
+.ld-top .tt{flex:1;min-width:0}.ld-top .tt small{display:block;font-size:11px;font-weight:800;letter-spacing:3px;color:#E8C547;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-top .tt b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-bt{text-decoration:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #3a4160;background:rgba(14,26,58,.5);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
 .ld-bt.on{background:#7a1f2b;border-color:#c0394d}
@@ -93,6 +93,7 @@ body.biblio .app{max-width:1100px}
 .ld-bot{display:flex;align-items:center;gap:14px;padding:8px 18px calc(12px + env(safe-area-inset-bottom))}
 .ld-bot input{flex:1;accent-color:#E8C547;height:30px}
 .ld-bot span{font-size:14px;font-weight:600;white-space:nowrap;color:#d6dbe8}
+@media(max-width:380px){.ld-bot{gap:8px;padding-left:10px;padding-right:10px}.ld-bot span{font-size:12px}.ld-bot input{min-width:40px}}
 .ld-fita{position:absolute;top:-10px;right:46px;width:18px;height:90px;background:linear-gradient(90deg,#6d1520,#a3283a,#6d1520);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);z-index:6;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
 .ld-sum{position:absolute;top:0;right:0;bottom:0;width:min(380px,90vw);background:#0b1024;border-left:1px solid #26305a;z-index:20;transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column}
 .ld-sum.on{transform:none}
@@ -221,7 +222,14 @@ function pagHtml(i){const d=R.d,n=R.all.length;
  const pg=R.all[i];
  if(pg.cover)return `<div class="pg cvp">${capa(R.l,d.W)}</div>`;
  return `<div class="pg" lang="pt-BR"><div class="pgin">${pg.h}</div><div class="pgft"><span>CÁLCULO DE BALADA · ${R.l.en} · ${esc(R.l.t.toUpperCase())}</span><span>${i+1}</span></div></div>`}
-function sumarioHtml(){return `<div class="sumh">SUMÁRIO</div><div class="sumb"></div>`+R.caps.slice(1).map((c,k)=>`<div class="suml" data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>${c.p+1}</em></div>`).join('')}
+/* Sumário em quantas páginas forem precisas: mede as linhas numa página do tamanho da tela e quebra quando não cabem. */
+function sumarioPags(caps,d){const PIH=d.H-d.PY-44;
+ const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;--pw:${d.W}px;--ph:${d.H}px;--px:${d.PX}px;--py:${d.PY}px;--pih:${PIH}px`;document.body.appendChild(host);
+ const out=[];let cur;const novo=()=>{const pg=document.createElement('div');pg.className='pg';pg.lang='pt-BR';cur=document.createElement('div');cur.className='pgin';pg.appendChild(cur);host.appendChild(pg);out.push(cur)};
+ novo();cur.innerHTML=`<div class="sumh">SUMÁRIO</div><div class="sumb"></div>`;
+ caps.slice(1).forEach((c,k)=>{const t=document.createElement('div');t.innerHTML=`<div class="suml" data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>${c.p+1}</em></div>`;const el=t.firstChild;
+  cur.appendChild(el);if(cur.scrollHeight>cur.clientHeight+1&&cur.children.length>1){cur.removeChild(el);novo();cur.innerHTML=`<div class="sumh" style="font-size:22px">SUMÁRIO <span style="color:#888;font-size:15px">(continuação)</span></div><div class="sumb"></div>`;cur.appendChild(el)}});
+ const r=out.map(x=>x.innerHTML);host.remove();return r}
 function spreadOf(i){return R.two?(i===0?0:Math.floor((i+1)/2)):i}
 function pagesOf(s){if(!R.two)return [s];if(s===0)return [-1,0];return [2*s-1,2*s]}
 function nSpreads(){const n=R.all.length;return R.two?Math.floor(n/2)+1:n}
@@ -279,8 +287,8 @@ async function abrir(id,pagina){const l=LIVROS.find(x=>x.k===id)||LIVROS.find(x=
  bind(el)}
 async function montar(pagina){const el=R.el,st0=el.querySelector('.ld-st');const two=st0.clientWidth>=900&&st0.clientWidth/st0.clientHeight>1.15;const mode=innerWidth<600?'p':'g';
  const P=await paginar(R.l,mode);R.d=P.d;R.two=two;
- const caps=[{t:'Sumário',p:1},...P.caps.map(c=>({t:c.t,p:c.p+2}))];R.caps=caps;
- R.all=[{cover:1},{h:''},...P.pages.map(h=>({h}))];R.all[1].h=sumarioHtml();
+ let k=1,caps,sp;for(let t=0;t<4;t++){caps=[{t:'Sumário',p:1},...P.caps.map(c=>({t:c.t,p:c.p+1+k}))];sp=sumarioPags(caps,R.d);if(sp.length===k)break;k=sp.length}R.caps=caps;
+ R.all=[{cover:1},...sp.map(h=>({h})),...P.pages.map(h=>({h}))];
  const bk=el.querySelector('.ld-bk');bk.style.setProperty('--pw',R.d.W+'px');bk.style.setProperty('--ph',R.d.H+'px');bk.style.setProperty('--px',R.d.PX+'px');bk.style.setProperty('--py',R.d.PY+'px');bk.style.setProperty('--pih',(R.d.H-R.d.PY-44)+'px');
  el.querySelector('.ld-sum ol').innerHTML=caps.map((c,k)=>`<li><button data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>pág. ${c.p+1}</em></button></li>`).join('');
  el.querySelector('.ld-load').remove();
