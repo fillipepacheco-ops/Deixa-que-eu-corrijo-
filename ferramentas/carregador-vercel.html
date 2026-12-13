@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#FFD21F"><title>Mentoria PAS</title><link rel="icon" href="professor.jpg"><link rel="apple-touch-icon" href="professor.jpg">
+<style>html,body{margin:0;background:#FFD21F;font:800 16px Poppins,system-ui,sans-serif;color:#0E1A3A}#m{padding:40vh 20px 0;text-align:center}button{margin-top:14px;min-height:46px;padding:0 20px;border-radius:99px;border:3px solid #0E1A3A;background:#0E1A3A;color:#FFD21F;font:inherit}</style></head>
+<body><div id="m">Carregando a Mentoria…</div>
+<script>
+/* Carregador: o app completo fica no ramo mentoria-apostilas do GitHub (servido pelo jsDelivr, com o GitHub como reserva). */
+(function(){var V='e5440e4c96b28b8a02e9560dd4ede5d74c64dde2',F='app/index.html',B='https://cdn.jsdelivr.net/gh/fillipepacheco-ops/Deixa-que-eu-corrijo-@'+V+'/';
+var U=[B+F,'https://raw.githubusercontent.com/fillipepacheco-ops/Deixa-que-eu-corrijo-/'+V+'/'+F];
+function vai(i){if(i>=U.length){document.getElementById('m').innerHTML='Não foi possível abrir a Mentoria agora.<br><button onclick="location.reload()">Tentar de novo</button>';return}
+fetch(U[i]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){if(h.indexOf('Mentoria PAS')<0)throw 0;h=h.split('%%MPBASE%%').join(B);document.open();document.write(h);document.close()}).catch(function(){vai(i+1)})}
+vai(0)})();
+</script></body></html>
