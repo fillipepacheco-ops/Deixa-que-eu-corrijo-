@@ -18,7 +18,7 @@ const MATS=[
  {id:'quimica',t:'Química',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'},
  {id:'biologia',t:'Biologia',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'}];
 const ETAPAS=[['pas1','PAS 1'],['pas2','PAS 2'],['pas3','PAS 3']];
-const PRONTOS={pas1:['gramatica','literatura','artes','matematica','fisica','quimica'],pas2:[],pas3:[]};
+const PRONTOS={pas1:['gramatica','literatura','artes','matematica','fisica','quimica','biologia'],pas2:[],pas3:[]};
 const LIVROS=ETAPAS.flatMap(([e,en])=>MATS.map(m=>({...m,k:e+'-'+m.id,e,en,ok:PRONTOS[e].includes(m.id)})));
 let ETAPA=(()=>{try{return localStorage.getItem('mpas_bib_etapa')||'pas1'}catch(e){return 'pas1'}})();
 const PRAT=['Linguagens','Humanidades','Matemática e Natureza'];
