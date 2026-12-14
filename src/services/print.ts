@@ -90,6 +90,9 @@ export async function buildPrintPdf(
     version?: number | null;
     /** Cartões: 2 = dois por folha (A5 lado a lado, para recortar). */
     cardsPerSheet?: 1 | 2;
+    /** Impressora frente e verso: completa cada prova com página em branco para
+     *  o número de páginas ficar par (o cartão e a prova do próximo aluno começam em folha nova). */
+    duplex?: boolean;
   },
 ): Promise<Uint8Array> {
   const data = await loadAssessment(supabase, assessmentId);
@@ -176,6 +179,17 @@ export async function buildPrintPdf(
     const src = await PDFDocument.load(bytes);
     (await merged.copyPages(src, src.getPageIndices())).forEach((p) => merged.addPage(p));
   };
+  /** Frente e verso: completa com uma página em branco se o total for ímpar (o próximo item começa em folha nova). */
+  const padEven = () => {
+    if (opts.duplex && merged.getPageCount() % 2) {
+      const last = merged.getPage(merged.getPageCount() - 1).getSize();
+      merged.addPage([last.width, last.height]);
+    }
+  };
+  const appendExam = async (bytes: Uint8Array) => {
+    await append(bytes);
+    padEven();
+  };
   /** Cartões em sequência, agrupando os vizinhos da mesma versão num só PDF. */
   const appendCards = async (list: { card: AnswerSheetCard; v: number }[]) => {
     for (let i = 0; i < list.length; ) {
@@ -193,8 +207,8 @@ export async function buildPrintPdf(
   if (opts.doc === "prova") {
     if (opts.blank || students.length === 0) {
       const only = opts.version !== null && opts.version !== undefined && opts.version < versions ? [opts.version] : null;
-      for (const v of only ?? Array.from({ length: versions }, (_, k) => k)) await append(await examFor!(null, null, v));
-    } else for (const s of students) await append(await examFor!(s.name, s.roll_number, versionOf(s.id)));
+      for (const v of only ?? Array.from({ length: versions }, (_, k) => k)) await appendExam(await examFor!(null, null, v));
+    } else for (const s of students) await appendExam(await examFor!(s.name, s.roll_number, versionOf(s.id)));
   } else if (opts.doc === "cartao") {
     await appendCards([
       ...students.map((s) => ({ card: { sheetNumber: cardOf.get(s.id)!.number, studentName: s.name, rollNumber: s.roll_number }, v: versionOf(s.id) })),
@@ -205,8 +219,9 @@ export async function buildPrintPdf(
     if (students.length === 0) throw new PrintError("A avaliação precisa de uma turma com alunos para montar prova + cartão por aluno.");
     for (const s of students) {
       const v = versionOf(s.id);
-      await append(await examFor!(s.name, s.roll_number, v));
+      await appendExam(await examFor!(s.name, s.roll_number, v));
       await append(await cardsFor!([{ sheetNumber: cardOf.get(s.id)!.number, studentName: s.name, rollNumber: s.roll_number }], v));
+      padEven(); // verso do cartão em branco: a prova do próximo aluno começa em folha nova
     }
   }
   return merged.save();

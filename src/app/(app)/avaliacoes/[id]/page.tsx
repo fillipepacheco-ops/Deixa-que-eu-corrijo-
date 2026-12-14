@@ -38,13 +38,16 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
   const data = await loadAssessment(supabase, id);
   if (!data) notFound();
   const { row, assessment, questions } = data;
-  const [{ data: classes }, students, logoUrl, imageUrls, schools] = await Promise.all([
+  const [{ data: classes }, students, logoUrl, imageUrls, schools, { data: sameTitle }] = await Promise.all([
     supabase.from("classes").select("id, name, school_id").order("name"),
     loadStudents(supabase, row.class_id),
     schoolLogoUrl(supabase, row.school_logo_path),
     questionImageUrls(supabase, questions),
     schoolOptions(supabase),
+    // turmas onde esta prova já foi aplicada (cópia com o mesmo título): já vêm marcadas na impressão de várias turmas
+    supabase.from("assessments").select("class_id").eq("title", row.title),
   ]);
+  const appliedClasses = [...new Set([row.class_id, ...(sameTitle ?? []).map((a) => a.class_id)].filter(Boolean) as string[])];
 
   const objective = questions.filter((q) => q.type === "multiple_choice" || q.type === "true_false");
 
@@ -83,6 +86,8 @@ export default async function AvaliacaoPage({ params }: { params: Promise<{ id: 
         hasQuestions={questions.length > 0}
         hasObjective={objective.length > 0}
         cover={assessment.cover === "economica" ? "economica" : "completa"}
+        classes={(classes ?? []).map((c) => ({ id: c.id as string, name: c.name as string }))}
+        preselectedClasses={appliedClasses.filter((c) => (classes ?? []).some((k) => k.id === c))}
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">

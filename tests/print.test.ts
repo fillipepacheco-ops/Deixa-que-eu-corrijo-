@@ -75,3 +75,30 @@ test("cartões: dois por folha (A4 deitada), sem meia folha sobrando", async () 
   const provaUm = await pages(await buildPrintPdf(sb, "a1", { doc: "prova", studentId: "s1" }));
   assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "prova", studentId: "s1", cardsPerSheet: 2 })), provaUm);
 });
+
+test("frente e verso: cada prova fecha em número par e o cartão sai em folha própria", async () => {
+  const sb = fakeSupabase();
+  const provaUm = await pages(await buildPrintPdf(sb, "a1", { doc: "prova", studentId: "s1" }));
+  const par = provaUm + (provaUm % 2);
+  assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "kit", duplex: true })), (par + 2) * 2); // cartão com verso em branco
+  assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "prova", duplex: true })), par * 2);
+  // cartões não mudam
+  assert.equal(await pages(await buildPrintPdf(sb, "a1", { doc: "cartao", duplex: true })), 2 + 3);
+});
+
+test("turma de 35: prova + cartão sai a tempo (bem abaixo do limite de 60 s do servidor)", async () => {
+  const sb = fakeSupabase() as unknown as { from: (t: string) => unknown };
+  const many = Array.from({ length: 35 }, (_, i) => ({ id: `x${i}`, name: `Aluno ${i + 1}`, roll_number: i + 1 }));
+  const orig = sb.from;
+  (sb as { from: (t: string) => unknown }).from = (t: string) => {
+    const q = orig(t) as Record<string, unknown>;
+    if (t === "students") q.then = (res: (v: unknown) => void) => res({ data: many, error: null });
+    return q;
+  };
+  const t0 = Date.now();
+  const n = await pages(await buildPrintPdf(sb as never, "a1", { doc: "kit" }));
+  const ms = Date.now() - t0;
+  assert.ok(n >= 35 * 2);
+  assert.ok(ms < 30_000, `levou ${ms} ms`);
+  console.log(`kit 35 alunos: ${n} páginas em ${ms} ms`);
+});

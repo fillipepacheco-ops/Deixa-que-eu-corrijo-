@@ -51,3 +51,43 @@ export async function copyAssessmentToClass(
   }
   return { id: row.id as string, created: true };
 }
+
+/**
+ * Deixa a cópia de outra turma igual à original (cabeçalho, questões e gabarito),
+ * para a impressão de várias turmas sair sempre com a versão mais nova da prova.
+ * Se a cópia já tem correções, não mexe (as notas ficariam erradas) e avisa.
+ * Mantém a turma, a escola (nome e logo) e os cartões da cópia.
+ */
+export async function syncCopyFromOriginal(
+  supabase: SupabaseClient,
+  originalId: string,
+  copyId: string,
+): Promise<{ synced: boolean; locked: boolean; versionsChanged: boolean } | { error: string }> {
+  if (originalId === copyId) return { synced: false, locked: false, versionsChanged: false };
+  const [{ data: original }, { data: copy }, { count }] = await Promise.all([
+    supabase.from("assessments").select("*").eq("id", originalId).maybeSingle(),
+    supabase.from("assessments").select("*").eq("id", copyId).maybeSingle(),
+    supabase.from("submissions").select("id", { count: "exact", head: true }).eq("assessment_id", copyId),
+  ]);
+  if (!original || !copy) return { error: "Avaliação não encontrada." };
+  if ((count ?? 0) > 0) return { synced: false, locked: true, versionsChanged: false };
+
+  const KEEP = new Set([...SKIP, "class_id", "school_name", "school_logo_path", "status"]);
+  // matéria e série vazias na original: fica o que a turma da cópia tem
+  const header = Object.fromEntries(
+    Object.entries(original).filter(([k, v]) => !KEEP.has(k) && !((k === "subject" || k === "grade_level") && (v === null || v === ""))),
+  );
+  const { error: hErr } = await supabase.from("assessments").update(header).eq("id", copyId);
+  if (hErr) return { error: `Não foi possível atualizar a cópia. (${hErr.message})` };
+
+  const { data: questions } = await supabase.from("assessment_questions").select("*").eq("assessment_id", originalId).order("position");
+  const { error: dErr } = await supabase.from("assessment_questions").delete().eq("assessment_id", copyId);
+  if (dErr) return { error: `Não foi possível atualizar as questões da cópia. (${dErr.message})` };
+  if (questions?.length) {
+    const { error: qErr } = await supabase
+      .from("assessment_questions")
+      .insert(questions.map((q) => ({ ...copyRow(q), assessment_id: copyId, question_id: q.question_id ?? null })));
+    if (qErr) return { error: `Não foi possível atualizar as questões da cópia. (${qErr.message})` };
+  }
+  return { synced: true, locked: false, versionsChanged: (original.versions ?? 1) !== (copy.versions ?? 1) };
+}

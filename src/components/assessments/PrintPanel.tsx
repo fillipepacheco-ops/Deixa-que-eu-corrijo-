@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { setAssessmentCover } from "@/services/assessments";
 import { FileDown, FileStack, FileText, Printer, ScanLine, User, Users } from "lucide-react";
 import { FileButton } from "./FileButton";
+import { MultiClassPrint } from "./MultiClassPrint";
 import { fileTitle } from "@/lib/assessment/header";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -20,6 +21,8 @@ export function PrintPanel({
   hasQuestions,
   hasObjective,
   cover = "completa",
+  classes = [],
+  preselectedClasses = [],
 }: {
   assessmentId: string;
   title: string;
@@ -28,6 +31,9 @@ export function PrintPanel({
   hasQuestions: boolean;
   hasObjective: boolean;
   cover?: "completa" | "economica";
+  /** Turmas do professor (para imprimir várias de uma vez) e as já marcadas (esta + as que já têm cópia). */
+  classes?: { id: string; name: string }[];
+  preselectedClasses?: string[];
 }) {
   const [capa, setCapa] = useState(cover);
   const [saving, startSave] = useTransition();
@@ -50,6 +56,20 @@ export function PrintPanel({
       localStorage.setItem("dqec:cartoes-por-folha", String(n));
     } catch {}
   };
+  // Impressora frente e verso: cada prova fecha em número par de páginas (o cartão sai em folha própria).
+  const [duplex, setDuplex] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("dqec:frente-verso") === "1") setDuplex(true);
+    } catch {}
+  }, []);
+  const pickDuplex = (on: boolean) => {
+    setDuplex(on);
+    try {
+      localStorage.setItem("dqec:frente-verso", on ? "1" : "0");
+    } catch {}
+  };
+  const fv = duplex ? "&fv=1" : "";
   const [scope, setScope] = useState<"turma" | "aluno">("turma");
   const [picked, setPicked] = useState<string[]>([]);
   const chosen = students.filter((s) => picked.includes(s.id)); // na ordem da chamada
@@ -137,6 +157,14 @@ export function PrintPanel({
         </div>
       )}
 
+      <label className="mb-4 flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3">
+        <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-700" checked={duplex} onChange={(e) => pickDuplex(e.target.checked)} />
+        <span>
+          <span className="block text-[14px] font-bold text-brand-900">Impressora frente e verso</span>
+          <span className="block text-[12px] text-muted">O cartão de cada aluno sai sempre numa folha separada (não cai no verso da prova)</span>
+        </span>
+      </label>
+
       {scope === "aluno" && (
         <div className="mb-4 rounded-xl border border-line">
           <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
@@ -166,8 +194,8 @@ export function PrintPanel({
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <FileButton
-          key={`kit${who}`}
-          href={`${base}?doc=kit${who}`}
+          key={`kit${who}${fv}`}
+          href={`${base}?doc=kit${who}${fv}`}
           filename={name("")}
           mime="application/pdf"
           icon={<FileStack size={24} />}
@@ -176,8 +204,8 @@ export function PrintPanel({
           disabled={noQ ?? needStudent ?? noStudents ?? noObj}
         />
         <FileButton
-          key={`prova${who}`}
-          href={`${base}?doc=prova${who}`}
+          key={`prova${who}${fv}`}
+          href={`${base}?doc=prova${who}${fv}`}
           filename={name("Provas")}
           mime="application/pdf"
           icon={<FileDown size={24} />}
@@ -221,6 +249,19 @@ export function PrintPanel({
           </>
         )}
       </div>
+
+      {classes.length > 1 && (
+        <MultiClassPrint
+          assessmentId={assessmentId}
+          title={title}
+          classes={classes}
+          preselected={preselectedClasses}
+          duplex={duplex}
+          perSheet={perSheet}
+          hasObjective={hasObjective}
+          hasQuestions={hasQuestions}
+        />
+      )}
     </section>
   );
 }

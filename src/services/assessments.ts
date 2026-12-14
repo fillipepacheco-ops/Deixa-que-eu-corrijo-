@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { copyAssessmentToClass } from "./assessment-copy";
+import { copyAssessmentToClass, syncCopyFromOriginal } from "./assessment-copy";
 import { blankQuestion, parseQuestionForm } from "@/lib/assessment/question-form";
 import { importedToRows } from "@/lib/import/to-rows";
 import type { QuestionType } from "@/lib/models/types";
@@ -293,6 +293,50 @@ export async function applyToClasses(assessmentId: string, _: FormState, formDat
   }
   revalidatePath("/avaliacoes");
   return { ok: true, message: `Prova aplicada em: ${created.join(", ")}. Cada turma tem a sua cópia, com cartões e notas separados.` };
+}
+
+/** Uma turma pronta para imprimir: a avaliação (original ou cópia) daquela turma. */
+export type ClassPrintTarget = { classId: string; className: string; assessmentId: string; locked: boolean };
+
+/**
+ * Impressão de várias turmas de uma vez: garante a cópia da prova em cada turma marcada
+ * (cria se faltar; atualiza se a original mudou e a cópia ainda não tem correções)
+ * e devolve, em ordem de turma, qual avaliação imprimir em cada uma.
+ */
+export async function prepareClassPrint(
+  assessmentId: string,
+  classIds: string[],
+): Promise<{ targets: ClassPrintTarget[] } | { error: string }> {
+  const ids = [...new Set(classIds.map(String).filter(Boolean))];
+  if (!ids.length) return { error: "Marque pelo menos uma turma." };
+  const supabase = await createClient();
+  const { data: a } = await supabase.from("assessments").select("id, class_id").eq("id", assessmentId).maybeSingle();
+  if (!a) return { error: "Avaliação não encontrada." };
+  const { data: classes } = await supabase.from("classes").select("id, name").in("id", ids).order("name");
+  if (!classes?.length) return { error: "Turmas não encontradas." };
+  const targets: ClassPrintTarget[] = [];
+  for (const turma of classes) {
+    const classId = turma.id as string;
+    if (classId === a.class_id) {
+      targets.push({ classId, className: turma.name as string, assessmentId, locked: false });
+      continue;
+    }
+    const r = await copyAssessmentToClass(supabase, assessmentId, classId, { reuse: true });
+    if ("error" in r) return { error: r.error };
+    let locked = false;
+    if (!r.created) {
+      const s = await syncCopyFromOriginal(supabase, assessmentId, r.id);
+      if ("error" in s) return { error: `${turma.name}: ${s.error}` };
+      locked = s.locked;
+      if (s.versionsChanged) {
+        const { data: v } = await supabase.from("assessments").select("versions").eq("id", r.id).maybeSingle();
+        await redistributeCards(supabase, r.id, classId, Number(v?.versions ?? 1));
+      }
+    }
+    targets.push({ classId, className: turma.name as string, assessmentId: r.id, locked });
+  }
+  revalidatePath("/avaliacoes");
+  return { targets };
 }
 
 /**

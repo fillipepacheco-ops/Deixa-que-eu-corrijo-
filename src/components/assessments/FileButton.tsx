@@ -5,11 +5,11 @@ import { Check, Loader2, Share2 } from "lucide-react";
 
 type Status = { s: "idle" } | { s: "busy" } | { s: "ready"; file: File } | { s: "error"; msg: string };
 
-function canShareFiles(file: File) {
+export function canShareFiles(file: File) {
   return typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 }
 
-function download(file: File) {
+export function download(file: File) {
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
@@ -18,6 +18,17 @@ function download(file: File) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+/** Abre a folha de compartilhar (iPad/celular); se falhar, baixa. */
+export async function share(file: File) {
+  try {
+    // só o arquivo: com "title" o iPad/iPhone salva também um "texto N" junto no Arquivos
+    await navigator.share({ files: [file] });
+  } catch (e) {
+    // cancelado pelo usuário: tudo bem. Outro erro: tenta baixar.
+    if (!(e instanceof DOMException && e.name === "AbortError")) download(file);
+  }
 }
 
 /**
@@ -64,15 +75,6 @@ export function FileButton({
     }
   }
 
-  async function share(file: File) {
-    try {
-      // só o arquivo: com "title" o iPad/iPhone salva também um "texto N" junto no Arquivos
-      await navigator.share({ files: [file] });
-    } catch (e) {
-      // cancelado pelo usuário: tudo bem. Outro erro: tenta baixar.
-      if (!(e instanceof DOMException && e.name === "AbortError")) download(file);
-    }
-  }
 
   const ready = st.s === "ready";
   const iconBox = (
