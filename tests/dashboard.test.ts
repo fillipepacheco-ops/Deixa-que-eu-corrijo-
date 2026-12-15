@@ -38,3 +38,9 @@ test("variação e topo do eixo", () => {
   assert.equal(niceMax(137), 150);
   assert.equal(niceMax(0), 100);
 });
+
+test("pagamentos das escolas entram na receita do mês", () => {
+  const s = monthlySeries([], [], ["2026-12"], [{ at: "2026-12-10T15:00:00Z", cents: 5940 }]);
+  assert.equal(s[0].cents, 5940);
+  assert.equal(s[0].payments, 1);
+});

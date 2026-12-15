@@ -68,12 +68,14 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const period: 6 | 12 = pParam === "6" ? 6 : 12;
   // contas na lixeira há mais de 30 dias são apagadas de vez
   await supabase.rpc("admin_purge_trash");
-  const [{ data, error }, { data: changes }, { data: orgData }, { data: orgMembers }, { data: freeInvites }] = await Promise.all([
+  const [{ data, error }, { data: changes }, { data: orgData }, { data: orgMembers }, { data: freeInvites }, { data: orgPayments }] = await Promise.all([
     supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
     supabase.from("subscription_changes").select("user_id, action, at, before").eq("undone", false).order("at", { ascending: false }),
     supabase.from("organizations").select("*").order("created_at", { ascending: false }),
     supabase.from("organization_members").select("id, org_id, user_id, full_name, email, phone, role, free").order("full_name"),
     supabase.from("free_access_invites").select("email, created_at").order("created_at", { ascending: false }),
+    // pagamentos das escolas (migração 0029); sem a tabela, o painel só não soma as escolas
+    supabase.from("organization_payments").select("at, cents"),
   ]);
   const lastChange = new Map<string, { action: string; at: string }>();
   for (const c of changes ?? []) if (!lastChange.has(c.user_id)) lastChange.set(c.user_id, c);
@@ -126,6 +128,7 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
     (changes ?? []) as PaymentChange[],
     all.map((s) => s.created_at).filter((d): d is string => !!d),
     lastMonths(12),
+    (orgPayments ?? []) as { at: string; cents: number }[],
   );
   const due: DueItem[] = [
     ...rows
