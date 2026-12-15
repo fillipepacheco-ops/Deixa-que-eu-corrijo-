@@ -161,6 +161,7 @@ body.biblio .app{max-width:1100px}
 .pg .gab span.C,.pg .gab span.E{margin-right:5px}
 .pg td math{font-size:1.08em}.pg .gab math{font-size:1.05em}
 .pg mfrac{padding:0 1px}
+.pg figure{margin:8px 0 12px;padding:8px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}.pg figure svg{display:block;width:100%;height:auto}.pg figcaption{font-size:11px;line-height:1.35;color:#555;margin-top:6px;text-align:left;hyphens:manual;-webkit-hyphens:manual}
 .pg .sumh{font:400 34px Anton,sans-serif;margin:0 0 4px}
 .pg .sumb{height:5px;width:120px;background:var(--ac);margin-bottom:14px}
 .pg .suml{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #ddd;font-weight:600;font-size:13.5px;cursor:pointer}
@@ -197,13 +198,13 @@ async function paginar(l,mode){const key=l.k+'|'+mode;if(CACHE[key])return CACHE
  const cabe=()=>cur.scrollHeight<=cur.clientHeight+1;
  const vazio=()=>!cur.firstChild;
  const quebra=()=>{const last=cur.lastElementChild;const hold=last&&(/^H[23]$/.test(last.tagName));if(hold)cur.removeChild(last);novo();if(hold)cur.appendChild(last)};
- const dividir=el=>{if(el.tagName==='TABLE'){const rows=[...el.rows];const head=rows[0]&&rows[0].querySelector('th')?rows.shift():null;if(rows.length<2)return null;const m=Math.ceil(rows.length/2);return [rows.slice(0,m),rows.slice(m)].map(rs=>{const t=el.cloneNode(false);if(head)t.appendChild(head.cloneNode(true));rs.forEach(r=>t.appendChild(r.cloneNode(true)));return t})}
+ const dividir=el=>{if(el.tagName==='FIGURE')return null;if(el.tagName==='TABLE'){const rows=[...el.rows];const head=rows[0]&&rows[0].querySelector('th')?rows.shift():null;if(rows.length<2)return null;const m=Math.ceil(rows.length/2);return [rows.slice(0,m),rows.slice(m)].map(rs=>{const t=el.cloneNode(false);if(head)t.appendChild(head.cloneNode(true));rs.forEach(r=>t.appendChild(r.cloneNode(true)));return t})}
   const kids=[...el.childNodes].filter(n=>n.nodeType===1||(n.nodeType===3&&n.textContent.trim()));if(kids.length<2)return null;
   let lead=null;if(kids[0].nodeType===1&&kids[0].matches('b.t'))lead=kids.shift();if(kids.length<2)return null;const m=Math.ceil(kids.length/2);
   return [kids.slice(0,m),kids.slice(m)].map((ks,i)=>{const c=el.cloneNode(false);if(i===0&&lead)c.appendChild(lead.cloneNode(true));ks.forEach(k=>c.appendChild(k.cloneNode(true)));return c})};
  const por=el=>{cur.appendChild(el);if(cabe())return;cur.removeChild(el);
   if(!vazio()){const big=(()=>{cur.appendChild(el);const h=el.offsetHeight;cur.removeChild(el);return h>PIH*0.35})();
-   if(big&&!el.matches('.bq,.pas,.dica,.pega,.ex,.resumo,.poema,.texto-base')){const pp=dividir(el);if(pp){pp.forEach(por);return}}
+   if(big&&!el.matches('.bq,.pas,.dica,.pega,.ex,.resumo,.poema,.texto-base,figure')){const pp=dividir(el);if(pp){pp.forEach(por);return}}
    quebra();cur.appendChild(el);if(cabe())return;cur.removeChild(el)}
   const pp=dividir(el);if(pp){pp.forEach(por);return}
   cur.appendChild(el);const h=el.offsetHeight;if(h>PIH){el.style.zoom=(PIH/h*0.98).toFixed(3)}};
