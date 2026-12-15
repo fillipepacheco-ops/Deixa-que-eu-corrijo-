@@ -7,6 +7,8 @@ import { loadAccess } from "@/services/access";
 import { adminOrg, adminOrgMemberFree, adminOrgPrice } from "@/services/organizations";
 import { adminChangePlan, adminGrantFree, adminRemoveFreeInvite, adminDeleteUser, adminPurgeUser, adminRestoreUser, adminSetPaidUntil, adminSetPhone, adminSubscription } from "@/services/billing";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
+import { SalesDashboard, type DueItem } from "@/components/gestao/SalesDashboard";
+import { lastMonths, monthlySeries, pctChange, type PaymentChange } from "@/lib/billing/dashboard";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { buttonClass } from "@/components/ui/button";
@@ -53,7 +55,7 @@ const BADGE: Record<AccessState, string> = {
 
 const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export default async function GestaoPage({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
+export default async function GestaoPage({ searchParams }: { searchParams: Promise<{ f?: string; q?: string; p?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -62,12 +64,13 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const access = await loadAccess(supabase, user.id);
   if (!access.isAdmin) notFound(); // só a conta do gestor
 
-  const { f = "todos", q = "" } = await searchParams;
+  const { f = "todos", q = "", p: pParam } = await searchParams;
+  const period: 6 | 12 = pParam === "6" ? 6 : 12;
   // contas na lixeira há mais de 30 dias são apagadas de vez
   await supabase.rpc("admin_purge_trash");
   const [{ data, error }, { data: changes }, { data: orgData }, { data: orgMembers }, { data: freeInvites }] = await Promise.all([
     supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
-    supabase.from("subscription_changes").select("user_id, action, at").eq("undone", false).order("at", { ascending: false }),
+    supabase.from("subscription_changes").select("user_id, action, at, before").eq("undone", false).order("at", { ascending: false }),
     supabase.from("organizations").select("*").order("created_at", { ascending: false }),
     supabase.from("organization_members").select("id, org_id, user_id, full_name, email, phone, role, free").order("full_name"),
     supabase.from("free_access_invites").select("email, created_at").order("created_at", { ascending: false }),
@@ -110,6 +113,43 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
   const paying = rows.filter((r) => !r.free && (r.state === "em_dia" || r.state === "vencendo" || r.state === "atrasado"));
   const mrr = paying.reduce((sum, r) => sum + PLANS[r.plan].cents, 0);
 
+  // ---------- painel de vendas ----------
+  type OrgRow = { id: string; owner_id: string; name: string; seat_cents: number; status: string; paid_until: string | null };
+  type OrgSeat = { org_id: string; free?: boolean };
+  const orgs = (orgData ?? []) as OrgRow[];
+  const seatsOf = (id: string) => ((orgMembers ?? []) as OrgSeat[]).filter((m) => m.org_id === id && !m.free).length;
+  const activeOrgs = orgs.filter((o) => o.status === "active" && (!o.paid_until || daysBetween(today, o.paid_until) >= -14));
+  const schoolsMrr = activeOrgs.reduce((sum, o) => sum + seatsOf(o.id) * o.seat_cents, 0);
+  const schoolSeats = activeOrgs.reduce((sum, o) => sum + seatsOf(o.id), 0);
+  const schoolFree = ((orgMembers ?? []) as OrgSeat[]).filter((m) => m.free && activeOrgs.some((o) => o.id === m.org_id)).length;
+  const series = monthlySeries(
+    (changes ?? []) as PaymentChange[],
+    all.map((s) => s.created_at).filter((d): d is string => !!d),
+    lastMonths(12),
+  );
+  const due: DueItem[] = [
+    ...rows
+      .filter((r) => !r.free && r.status === "active" && r.paid_until && daysBetween(today, r.paid_until) <= 7 && daysBetween(today, r.paid_until) >= -14)
+      .map((r) => ({
+        key: r.user_id,
+        name: r.full_name || r.email || "(sem nome)",
+        detail: `Plano ${PLANS[r.plan].name}`,
+        cents: PLANS[r.plan].cents,
+        days: daysBetween(today, r.paid_until!),
+        href: `/gestao?f=todos&q=${encodeURIComponent(r.email ?? r.full_name ?? "")}`,
+      })),
+    ...orgs
+      .filter((o) => o.status === "active" && o.paid_until && daysBetween(today, o.paid_until) <= 7 && daysBetween(today, o.paid_until) >= -14)
+      .map((o) => ({
+        key: o.id,
+        name: o.name,
+        detail: `Escola · ${seatsOf(o.id)} professores`,
+        cents: seatsOf(o.id) * o.seat_cents,
+        days: daysBetween(today, o.paid_until!),
+        href: "/gestao",
+      })),
+  ].sort((a, b) => a.days - b.days);
+
   return (
     <>
       <PageHeader
@@ -119,21 +159,26 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
       />
       {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Rode a migração 0010_assinaturas.sql no Supabase. ({error.message})</p>}
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-[13px] font-semibold text-muted">Assinantes ativos</p>
-          <p className="text-[28px] font-extrabold text-brand-900">{paying.length}</p>
-          {count("gratis") > 0 && <p className="text-[12px] text-muted">+ {count("gratis")} bonificados</p>}
-        </Card>
-        <Card className="p-4">
-          <p className="text-[13px] font-semibold text-muted">Receita mensal</p>
-          <p className="text-[28px] font-extrabold text-brand-900">{money(mrr)}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[13px] font-semibold text-muted">Precisam de atenção</p>
-          <p className="text-[28px] font-extrabold text-red-700">{count("atrasado") + count("bloqueado") + rows.filter((r) => r.state === "aguardando" && !r.guest).length}</p>
-        </Card>
-      </div>
+      <SalesDashboard
+        series={series}
+        period={period}
+        periodHref={(n) => `/gestao?p=${n}&f=${f}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+        monthCents={series[series.length - 1].cents}
+        monthPct={pctChange(series[series.length - 1].cents, series[series.length - 2].cents)}
+        mrrCents={mrr + schoolsMrr}
+        mrrSchoolsCents={schoolsMrr}
+        payingPeople={paying.length}
+        schoolsActive={activeOrgs.length}
+        attention={count("atrasado") + count("bloqueado") + rows.filter((r) => r.state === "aguardando" && !r.guest).length}
+        onTimeRate={paying.length ? Math.round((paying.filter((r) => r.state !== "atrasado").length / paying.length) * 100) : null}
+        due={due}
+        mix={[
+          { label: "Professor", value: paying.filter((r) => r.plan === "professor").length, color: "#9be03a" },
+          { label: "Direção", value: paying.filter((r) => r.plan === "direcao").length, color: "#2dd4bf" },
+          { label: "Escolas", value: schoolSeats, color: "#e8f5dc" },
+          { label: "Bonificados", value: count("gratis") + schoolFree, color: "#a78bfa" },
+        ]}
+      />
 
       <details className="mb-6 rounded-2xl border border-violet-200 bg-violet-50/50" open={(freeInvites ?? []).length > 0}>
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[15px] font-extrabold text-violet-900">
