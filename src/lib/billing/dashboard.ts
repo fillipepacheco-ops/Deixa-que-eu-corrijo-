@@ -42,13 +42,21 @@ export function paymentCents(c: PaymentChange): number {
   return plan && PLANS[plan] ? PLANS[plan].cents : PLANS.professor.cents;
 }
 
-export function monthlySeries(changes: PaymentChange[], signups: string[], months: string[]): MonthPoint[] {
+/** `extra` = pagamentos com valor já conhecido (ex.: escolas). */
+export function monthlySeries(changes: PaymentChange[], signups: string[], months: string[], extra: { at: string; cents: number }[] = []): MonthPoint[] {
   const map = new Map(months.map((k) => [k, { key: k, label: MESES[Number(k.slice(5)) - 1], cents: 0, payments: 0, signups: 0 }]));
   for (const c of changes) {
     if (c.action !== "pagou" || c.undone) continue;
     const p = map.get(monthKey(c.at));
     if (p) {
       p.cents += paymentCents(c);
+      p.payments += 1;
+    }
+  }
+  for (const e of extra) {
+    const p = map.get(monthKey(e.at));
+    if (p) {
+      p.cents += e.cents;
       p.payments += 1;
     }
   }
