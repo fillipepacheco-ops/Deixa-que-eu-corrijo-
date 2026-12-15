@@ -267,7 +267,7 @@ ${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bot
 ${m==='criar'?`<label class="field"><span>Seu nome</span><input class="pill" id="aNome" required maxlength="80" autocomplete="name"></label>
 <label class="field"><span>Sua etapa</span><select class="pill" id="aEtapa"><option>PAS 1</option><option>PAS 2</option><option>PAS 3</option></select></label>
 <label class="field"><span>Seu CPF</span><input class="pill" id="aCpf" data-cpf required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label>
-<p class="small mut" style="margin:-4px 0 12px;text-align:left">Seu CPF aparece como marca d'água nas vídeo aulas, para proteger o conteúdo. Outros alunos não veem.</p>`:''}
+<p class="small mut" style="margin:-4px 0 12px;text-align:left">Seu CPF aparece como marca d'água nos vídeos, para proteger o conteúdo. Outros alunos não veem.</p>`:''}
 <label class="field"><span>E-mail</span><input class="pill" type="email" id="aEmail" required autocomplete="email"></label>
 <label class="field"><span>Senha${m==='criar'?' (mínimo 6 caracteres)':''}</span><input class="pill" type="password" id="aSenha" required minlength="6" autocomplete="${m==='criar'?'new-password':'current-password'}"></label>
 <button class="pill grn" style="width:100%;margin-top:4px;min-height:54px;font-size:16px">${m==='criar'?'Criar minha conta':'Entrar'}</button>
@@ -281,7 +281,7 @@ V.inicio=()=>{const s=stats(),nome=(S.perfil?.nome||'').split(' ')[0],o=obrasPro
  ${donut(100*s.hoje/META,'var(--y)',104,14,`<b style="font:400 26px Anton,sans-serif;color:var(--n)">${s.hoje}</b><div style="font-size:10px;font-weight:800;color:var(--n)">de ${META}</div>`)}</div>
 <div class="tiles" style="margin-top:16px">
  <a href="#questoes" class="tile nv"><span class="ic">${IC.q}</span><span><b>Questões</b><span class="s">${s.hojeOk}/${s.hoje} acertos hoje</span></span></a>
- <a href="#aulas" class="tile" style="background:#fff"><span class="ic">${IC.v}</span><span><b>Vídeo Aulas</b><span class="s">${o.done}/${o.tot} obras concluídas</span></span></a>
+ <a href="#aulas" class="tile" style="background:#fff"><span class="ic">${IC.v}</span><span><b>Obras</b><span class="s">${o.done}/${o.tot} obras concluídas</span></span></a>
  <a href="#biblioteca" class="tile wide est"><span class="ic">${IC.b}</span><span style="flex:1"><b>Apostilas</b><span class="s">Estante PAS 1, 2 e 3 · livros para folhear, com as questões de cada tema</span></span><span class="bk"><img src="%%MPBASE%%capa-pas1.webp" alt=""><img src="%%MPBASE%%capa-pas1.webp" alt=""></span></a>
  <a href="#plano" class="tile" style="background:#fff"><span class="ic">${IC.p}</span><span><b>Plano</b><span class="s">${S.plano.length} conteúdos na semana</span></span></a>
  <a href="#simulado" class="tile nv"><span class="ic">${IC.s}</span><span><b>Simulado</b><span class="s">${S.simulados.length} feitos</span></span></a>
@@ -304,14 +304,14 @@ V.aulas=()=>{const et=['PAS 1','PAS 2','PAS 3'];const cur=S.aulaEtapa||S.perfil?
   const mods=modsOf(doEt);const m=mods.includes(S.aulaMod)?S.aulaMod:(mods.find(x=>doEt.some(a=>(a.modulo||'Outras')===x&&temVideo(a)))||mods[0]);
   const list=doEt.filter(a=>(a.modulo||'Outras')===m);const open=S.aulas.find(a=>a.id===S.aulaOpen&&temVideo(a));const V2=S.vistas||{},VI=S.vinfo||{};
   const needCpf=open&&!isProf()&&!S.perfil?.cpf;const o=obrasProg();
-  return `<div class="top"><h1 style="font-size:36px">Vídeo Aulas</h1>${donut(pct(o.done,o.tot),'var(--n)',58,9,`<b style="font:400 14px Anton,sans-serif">${o.done}/${o.tot}</b>`)}</div>
+  return `<div class="top"><h1 style="font-size:36px">Obras</h1>${donut(pct(o.done,o.tot),'var(--n)',58,9,`<b style="font:400 14px Anton,sans-serif">${o.done}/${o.tot}</b>`)}</div>
 <div class="chips">${et.map(e=>`<button class="pill ${e===cur?'on':''}" data-aetapa="${e}">${e}</button>`).join('')}</div>
 ${needCpf?`<form class="card yel" id="fCpf" style="margin-top:12px"><h2 style="font-size:24px;margin-bottom:6px">Antes de assistir</h2><p style="margin:0 0 10px;text-align:left">Para proteger as aulas, seu CPF aparece como marca d'água durante o vídeo. Informe uma vez só.</p><label class="field"><span>Seu CPF</span><input class="pill" id="cCpf" data-cpf required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label><button class="pill dark" style="width:100%">Salvar e assistir</button><div class="msg" id="cMsg"></div></form>`:
 open?`<div style="margin-top:12px">${pvHtml()}<div class="row" style="margin:12px 2px 0;gap:8px"><div style="flex:1"><div class="lbl">${esc(open.modulo||'')}</div><h2 style="font-size:24px">${esc(open.titulo)}</h2></div><button class="pill" data-act="pvClose" style="min-height:40px">Fechar</button></div>
 <p class="small" style="text-align:left;margin:8px 2px 0">Seu progresso fica salvo: se sair, o vídeo volta de onde você parou. A obra só conta como concluída quando você assiste o vídeo inteiro, sem pular.</p>
 <p class="small" style="text-align:left;margin:4px 2px 0">Vídeo protegido: seu nome e CPF aparecem na tela durante toda a aula. É proibido gravar, fotografar ou repassar.</p></div>`:''}
 ${doEt.length?`<div class="chips" style="margin-top:12px">${mods.map(x=>{const L=doEt.filter(a=>(a.modulo||'Outras')===x);return `<button class="pill" data-amod="${esc(x)}" style="${x===m?`background:${MODC[x]||'#fff'};`:''}">${esc(x)} <span style="opacity:.75">${L.filter(temVideo).length}/${L.length}</span></button>`}).join('')}</div>`:''}
-<div class="stack" style="margin-top:12px">${list.length?list.map((a,i)=>{const ok=temVideo(a),p=V2[a.id]||0,inf=VI[a.id]||{},col=MODC[a.modulo]||'#FFD21F';return `<button class="card obra press ${ok?'':'off'}" ${ok?`data-aula="${a.id}"`:'disabled'} style="${a.id===S.aulaOpen?'background:#FFF6CC;':''}"><span class="num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><b>${esc(a.titulo)}</b>${ok?`<div class="bar" style="margin-top:6px;height:12px"><i style="width:${inf.ok?100:p}%;background:${col}"></i></div><div class="small mut">${inf.ok?'Concluída ✓':p?`Assistiu ${p}%${inf.pos>5?' · continua de '+tm(inf.pos):''}`:'Vídeo aula'}</div>`:'<div class="small mut">Em breve</div>'}</div>${ok?`<span class="pill" style="min-height:38px;flex:none;background:${col}">▶ ${p&&!inf.ok?'Continuar':'Assistir'}</span>`:''}</button>`}).join(''):`<div class="card empty mut small">Ainda não há vídeo aulas do ${esc(cur)}.</div>`}</div>`};
+<div class="stack" style="margin-top:12px">${list.length?list.map((a,i)=>{const ok=temVideo(a),p=V2[a.id]||0,inf=VI[a.id]||{},col=MODC[a.modulo]||'#FFD21F';return `<button class="card obra press ${ok?'':'off'}" ${ok?`data-aula="${a.id}"`:'disabled'} style="${a.id===S.aulaOpen?'background:#FFF6CC;':''}"><span class="num">${String(i+1).padStart(2,'0')}</span><div style="flex:1"><b>${esc(a.titulo)}</b>${ok?`<div class="bar" style="margin-top:6px;height:12px"><i style="width:${inf.ok?100:p}%;background:${col}"></i></div><div class="small mut">${inf.ok?'Concluída ✓':p?`Assistiu ${p}%${inf.pos>5?' · continua de '+tm(inf.pos):''}`:'Vídeo aula'}</div>`:'<div class="small mut">Em breve</div>'}</div>${ok?`<span class="pill" style="min-height:38px;flex:none;background:${col}">▶ ${p&&!inf.ok?'Continuar':'Assistir'}</span>`:''}</button>`}).join(''):`<div class="card empty mut small">Ainda não há obras do ${esc(cur)}.</div>`}</div>`};
 
 /* ---------- player protegido ---------- */
 const cpfDig=v=>String(v||'').replace(/\D/g,'').slice(0,11);
@@ -410,7 +410,7 @@ async function shareResult(){const s=stats(),vist=Object.values(S.vinfo||{}).fil
 V.plano=()=>`<div class="top"><h1 style="font-size:36px">Plano da semana</h1></div>
 <div class="card dark row" style="gap:14px"><div class="ava" style="width:60px;height:60px;border-color:var(--y)"><img src="${PHOTO}" alt=""></div><div><div class="eyebrow" style="color:var(--y)">Esta semana</div><h2 style="font-size:22px">Conteúdos escolhidos pelo seu professor</h2></div></div>
 <div class="stack" style="margin-top:14px">${S.plano.length?S.plano.map(c=>{const n=S.banco?S.banco.filter(q=>hasTag(q,{d:c.disciplina,t:c.conteudo,u:c.assunto})).length:null;const feitas=S.minhas.filter(x=>x.disciplina===c.disciplina&&x.conteudo===c.conteudo),okp=pct(feitas.filter(x=>x.acertou).length,feitas.length),col=colorOf(c.disciplina);return `<div class="card" style="border-left:14px solid ${col}"><div class="row">${donut(feitas.length?okp:0,feitas.length?scoreColor(okp):'#E6E8EF',62,9,`<b style="font:400 15px Anton,sans-serif">${feitas.length?okp+'%':'—'}</b>`)}<div style="flex:1"><div class="lbl" style="color:var(--mut)">${esc(c.disciplina)}</div><b>${esc(c.conteudo)}${c.assunto?' · '+esc(c.assunto):''}</b><div class="small mut">${n!=null?n+' questões · ':''}você fez ${feitas.length}</div></div></div><a class="pill grn" href="#questoes" data-studyc="${c.id}" style="width:100%;margin-top:10px">Resolver questões</a></div>`}).join(''):'<div class="card empty mut small">Seu professor ainda não montou o plano desta semana.</div>'}</div>
-${S.aulas.length?'<a class="pill" href="#aulas" style="width:100%;margin-top:16px">Ver as vídeo aulas</a>':''}`;
+${S.aulas.length?'<a class="pill" href="#aulas" style="width:100%;margin-top:16px">Ver as obras</a>':''}`;
 
 /* ---------- questões ---------- */
 const QF=Object.assign({mode:'plano',pc:'all',p:'all',d:'',t:'',u:''},store.get('qf3',{}));let QCUR=null,QPICK=null;
@@ -498,9 +498,9 @@ V.professor=()=>{if(!isProf())return `<div class="card empty" style="max-width:4
   if(S.painel==null){loadPainel();}
   const L=Array.isArray(S.painel)?S.painel:[];const tab=S.ptab||'turma';
   const side=`<aside class="card dark pside"><div class="logo" style="color:#fff;padding:0 8px 12px">Mentoria <b style="background:var(--y);color:var(--n)">PAS</b></div>
-<div class="pnav">${[['turma','Desempenho da turma'],['plano','Plano da semana'],['aulas','Vídeo Aulas']].map(([k,l])=>`<button data-ptab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<a href="#questoes" data-mode="livre">Banco de questões</a><a href="#simulado">Simulados</a><a href="#biblioteca">Apostilas</a></div>
+<div class="pnav">${[['turma','Desempenho da turma'],['plano','Plano da semana'],['aulas','Obras']].map(([k,l])=>`<button data-ptab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<a href="#questoes" data-mode="livre">Banco de questões</a><a href="#simulado">Simulados</a><a href="#biblioteca">Apostilas</a></div>
 <div class="pacts"><a href="#inicio" class="pill yel" style="margin-top:12px;width:100%;box-shadow:none">Ver como aluno</a><button class="pill" data-act="sair" style="margin-top:8px;width:100%;background:transparent;color:#fff;border-color:#fff;box-shadow:none">Sair</button></div></aside>`;
-  const head=`<div class="row" style="gap:16px;margin-bottom:16px"><div class="ava" style="width:76px;height:76px;box-shadow:0 5px 0 var(--n)"><img src="${PHOTO}" alt="Professor"></div><div><div class="eyebrow">Painel do mentor</div><h1 style="font-size:clamp(32px,4.5vw,48px)">${tab==='turma'?'Desempenho da turma':tab==='plano'?'Plano da semana':'Vídeo Aulas'}</h1></div></div>`;
+  const head=`<div class="row" style="gap:16px;margin-bottom:16px"><div class="ava" style="width:76px;height:76px;box-shadow:0 5px 0 var(--n)"><img src="${PHOTO}" alt="Professor"></div><div><div class="eyebrow">Painel do mentor</div><h1 style="font-size:clamp(32px,4.5vw,48px)">${tab==='turma'?'Desempenho da turma':tab==='plano'?'Plano da semana':'Obras'}</h1></div></div>`;
   let body='';
   if(tab==='turma'){
     if(S.painel==null)body='<div class="card empty">Carregando os dados dos alunos…</div>';
@@ -549,7 +549,7 @@ window.MPTreinar=({f,y,n,p,volta,ids,nome})=>{S.volta=volta||S.volta;const g=(f&
 
 /* ---------- roteador ---------- */
 const ICON={professor:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',aulas:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',plano:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',questoes:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',simulado:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'};
-const TABS=[['inicio','Início'],['aulas','Aulas'],['plano','Plano'],['questoes','Questões'],['simulado','Simulado']];
+const TABS=[['inicio','Início'],['aulas','Obras'],['plano','Plano'],['questoes','Questões'],['simulado','Simulado']];
 function render(){pvSave();
   if(!S.user||S.recovery){S.route='entrar';app.classList.remove('wide');app.innerHTML=V.entrar();tabs.style.display='none';return}
   const r=(location.hash||'#inicio').slice(1);S.route=V[r]&&r!=='entrar'?r:'inicio';
