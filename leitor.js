@@ -30,18 +30,16 @@ const st={get(k){try{return JSON.parse(localStorage.getItem('mpas_'+k))}catch(e)
 /* ---------- estilos ---------- */
 const CSS=`
 @font-face{font-family:'MP Math';src:url(${BASE}math/mp-math.woff2) format('woff2');font-display:block}
-body.biblio{background:#08090c!important;background-image:none!important}
 body.biblio .app{max-width:1100px}
 .bib{color:#f2f2f2}
-.bib h1{font-size:44px;color:#fff}.bib h1 b{font-weight:400;color:#EFE61F}
-.bib .sub{color:#b9b9c2;margin:6px 0 0;text-align:left}
-.bib .quad{display:grid;grid-template-columns:14px 14px;gap:3px}.bib .quad i{width:14px;height:14px;border-radius:3px;display:block}
-.bib .et-tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.bib .et-tabs button{min-height:48px;padding:4px 16px;border-radius:14px;border:2px solid #2c2c33;background:#141418;color:#fff;font:800 15px Poppins,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.bib .et-tabs button small{font-size:11px;font-weight:600;color:#9a9aa2}.bib .et-tabs button[aria-pressed=true]{background:#EFE61F;color:#000;border-color:#EFE61F}.bib .et-tabs button[aria-pressed=true] small{color:#333}
-.bib .prog{margin-top:14px;background:#141418;border:1px solid #26262c;border-radius:18px;padding:12px 14px}
-.bib .prog .bar{height:9px;border-radius:99px;background:#25252b;overflow:hidden;margin-top:6px}.bib .prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#EFE61F,#1BA65E,#5DC5E2,#E72F77)}
-.bib .pr h2{color:#fff;font-size:24px;margin-top:28px;display:flex;gap:10px;align-items:center}.bib .pr h2 i{width:12px;height:12px;border-radius:3px}
+.bib h1{font-size:36px;color:#fff}.bib h1 b{font-weight:800;color:#F9D23C}
+.bib .sub{font-size:14px;color:#A5ABBD;margin:6px 0 0;text-align:left}
+.bib .et-tabs{display:flex;gap:4px;margin-top:18px;padding:4px;border-radius:30px;background:var(--vidro);border:var(--vidroB)}.bib .et-tabs button{flex:1;min-height:50px;padding:4px 10px;border-radius:26px;border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}.bib .et-tabs button small{font-size:12px;font-weight:600;color:#A5ABBD}.bib .et-tabs button[aria-pressed=true]{background:#F9D23C;color:#070A14;box-shadow:0 0 22px rgba(249,210,60,.45)}.bib .et-tabs button[aria-pressed=true] small{color:#070A14}
+.bib .prog{margin-top:12px;background:var(--vidro);border:var(--vidroB);border-radius:22px;padding:14px 16px}
+.bib .prog .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}.bib .prog .bar i{display:block;height:100%;background:#F9D23C}
+.bib .pr h2{color:#fff;font-size:20px;margin:28px 4px 0}
 .bib .fila{display:flex;gap:26px;overflow-x:auto;padding:30px 14px 0;scroll-snap-type:x mandatory;scrollbar-width:none}
-.bib .tab{height:18px;margin:0 -2px;border-radius:4px;background:linear-gradient(#3a332c,#211d19 55%,#151311);box-shadow:0 16px 26px rgba(0,0,0,.8)}
+.bib .tab{height:18px;margin:0 -2px;border-radius:4px;background:linear-gradient(rgba(249,210,60,.5),#2A3250 12%,#141A2C);box-shadow:0 16px 26px rgba(0,0,0,.6),0 -6px 26px rgba(249,210,60,.12)}
 .lv{--w:118px;--h:167px;--d:24px;flex:none;width:calc(var(--w) + 16px);padding:0 0 4px 16px;background:none;border:0;text-align:left;color:#fff;scroll-snap-align:start;cursor:pointer}
 .lv .b3{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:perspective(900px) rotateY(30deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .lv:hover .b3,.lv:focus-visible .b3{transform:perspective(900px) rotateY(8deg) translateY(-10px)}
@@ -53,10 +51,10 @@ body.biblio .app{max-width:1100px}
 .lv .lb span{writing-mode:vertical-rl;transform:rotate(180deg);font:400 11px Anton,sans-serif;letter-spacing:1px;white-space:nowrap}
 .lv .fo{width:var(--d);height:calc(var(--h) - 8px);top:4px;left:calc((var(--w) - var(--d))/2);background:repeating-linear-gradient(90deg,#f4f1e8 0 1px,#cfcabe 1px 2px);transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 3px))}
 .lv .et{margin-top:12px;display:flex;flex-direction:column;gap:3px;min-height:46px}.lv .et b{font-size:14px}
-.lv .et span{align-self:flex-start;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:#26262b;color:#c9c9cf}
-.lv .et span.ok{background:#1BA65E;color:#000}
+.lv .et span{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:#C3C8D6}
+.lv .et span.ok{background:rgba(249,210,60,.14);color:#F9D23C}
 .lv.off .cp img{filter:grayscale(.85) brightness(.5)}
-.lv.off .cp::before{content:'EM PRODUÇÃO';position:absolute;z-index:2;top:44%;left:-8px;right:-8px;text-align:center;background:#EFE61F;color:#000;font:800 10px Poppins,sans-serif;padding:4px 0;transform:rotate(-8deg)}
+.lv.off .cp::before{content:'EM PRODUÇÃO';position:absolute;z-index:2;top:44%;left:-8px;right:-8px;text-align:center;background:#F9D23C;color:#070A14;font:800 10px 'Plus Jakarta Sans',sans-serif;padding:4px 0;transform:rotate(-8deg)}
 /* capa com título */
 .cv{position:relative;width:100%;height:100%;background:#fff;overflow:hidden}
 .cv img{width:100%;height:100%;object-fit:cover;display:block}
@@ -64,12 +62,12 @@ body.biblio .app{max-width:1100px}
 .cv .ct b{font:400 1em Anton,sans-serif;color:#fff;letter-spacing:.02em;font-size:calc(var(--cw) * .062)}
 .cv .ct span{font:800 calc(var(--cw) * .021) Poppins,sans-serif;color:var(--c);text-transform:uppercase;margin-top:.25em;letter-spacing:.03em}
 /* leitor */
-.ld{position:fixed;inset:0;z-index:9000;background:radial-gradient(1200px 700px at 50% 30%,#141a33,#05060c 70%);color:#fff;display:flex;flex-direction:column;font-family:Poppins,sans-serif;user-select:none;-webkit-user-select:none}
+.ld{position:fixed;inset:0;z-index:9000;background:radial-gradient(70% 36% at 100% 0%,rgba(249,210,60,.26),transparent 70%),radial-gradient(60% 28% at 0% 100%,rgba(249,210,60,.12),transparent 70%),#070A14;color:#fff;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;user-select:none;-webkit-user-select:none}
 .ld-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
-.ld-top .tt{flex:1;min-width:0}.ld-top .tt small{display:block;font-size:11px;font-weight:800;letter-spacing:3px;color:#E8C547;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-top .tt{flex:1;min-width:0}.ld-top .tt small{display:block;font-size:11px;font-weight:700;letter-spacing:0;color:#F9D23C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-top .tt b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ld-bt{text-decoration:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #3a4160;background:rgba(14,26,58,.5);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
-.ld-bt.on{background:#7a1f2b;border-color:#c0394d}
+.ld-bt{text-decoration:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+.ld-bt.on{background:#F9D23C;border-color:#F9D23C;color:#070A14}
 .ld-bt svg{width:18px;height:18px}
 .ld-bt.x{width:44px;padding:0;justify-content:center}
 @media(max-width:700px){.ld-bt .lt{display:none}.ld-bt{padding:0 11px}.ld-top .tt b{font-size:15px}}
@@ -85,25 +83,25 @@ body.biblio .app{max-width:1100px}
 .ld-bk.one .ld-sl .ld-sh{background:none}
 .ld-lf{position:absolute;top:0;width:var(--pw);height:var(--ph);z-index:5;box-shadow:0 0 30px rgba(0,0,0,.35);will-change:transform}
 .ld-lf .ld-dk{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.15));opacity:var(--dk,0);transition:opacity .33s}
-.ld-ar{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:2px solid #C99A06;background:rgba(5,6,12,.55);color:#E8C547;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:8}
+.ld-ar{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid rgba(249,210,60,.5);background:rgba(7,10,20,.6);color:#F9D23C;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:8}
 .ld-ar svg{width:24px;height:24px}.ld-ar.p{left:14px}.ld-ar.n{right:14px}
 .ld-ar[disabled]{opacity:.25;cursor:default}
 @media(max-width:700px){.ld-st .ld-ar{display:none}.ld-top .tt small{letter-spacing:1px}}
 .ld-bot .ld-ar{position:static;transform:none;width:44px;height:44px;flex:none}.ld-bot .ld-ar svg{width:20px;height:20px}@media(min-width:701px){.ld-bot .ld-ar{display:none}}
 .ld-bot{display:flex;align-items:center;gap:14px;padding:8px 18px calc(12px + env(safe-area-inset-bottom))}
-.ld-bot input{flex:1;accent-color:#E8C547;height:30px}
-.ld-bot span{font-size:14px;font-weight:600;white-space:nowrap;color:#d6dbe8}
+.ld-bot input{flex:1;accent-color:#F9D23C;height:30px}
+.ld-bot span{font-size:14px;font-weight:600;white-space:nowrap;color:#C3C8D6}
 @media(max-width:380px){.ld-bot{gap:8px;padding-left:10px;padding-right:10px}.ld-bot span{font-size:12px}.ld-bot input{min-width:40px}}
 .ld-fita{position:absolute;top:-10px;right:46px;width:18px;height:90px;background:linear-gradient(90deg,#6d1520,#a3283a,#6d1520);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);z-index:6;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
-.ld-sum{position:absolute;top:0;right:0;bottom:0;width:min(380px,90vw);background:#0b1024;border-left:1px solid #26305a;z-index:20;transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column}
+.ld-sum{position:absolute;top:0;right:0;bottom:0;width:min(380px,90vw);background:#0D1222;border-left:1px solid rgba(255,255,255,.12);z-index:20;transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column}
 .ld-sum.on{transform:none}
 .ld-sum h3{color:#fff;font-size:22px;padding:16px 18px 8px}
 .ld-sum ol{list-style:none;margin:0;padding:0 8px 20px;overflow:auto}
-.ld-sum li button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;color:#e6e8f0;padding:10px;border-radius:12px;font:600 14px Poppins,sans-serif;cursor:pointer}
-.ld-sum li button:hover,.ld-sum li button.cur{background:#18204a}
-.ld-sum li b{font-family:Anton,sans-serif;font-weight:400;color:#E8C547;min-width:24px}
-.ld-sum li em{margin-left:auto;font-style:normal;color:#8d96b8;font-size:12px}
-.ld-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#d6dbe8;font-weight:700}
+.ld-sum li button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;color:#e6e8f0;padding:10px;border-radius:12px;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.ld-sum li button:hover,.ld-sum li button.cur{background:rgba(249,210,60,.14)}
+.ld-sum li b{font-weight:800;color:#F9D23C;min-width:24px}
+.ld-sum li em{margin-left:auto;font-style:normal;color:#A5ABBD;font-size:12px}
+.ld-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#C3C8D6;font-weight:700}
 /* páginas */
 .pg{position:relative;width:var(--pw);height:var(--ph);background:#fff;color:#141414;overflow:hidden;font:400 14px/1.5 Inter,system-ui,sans-serif;--ac:#E72F77;--am:#EFE61F;--vd:#1BA65E;--az:#5DC5E2;--pt:#0b0b0b}
 .pg.cvp{background:#000}
@@ -176,11 +174,11 @@ const capa=(l,w)=>`<div class="cv" style="--c:${l.c};--cw:${w}px"><img src="${CA
 
 /* ---------- estante ---------- */
 function estante(){css();const LS=LIVROS.filter(l=>l.e===ETAPA),en=ETAPAS.find(x=>x[0]===ETAPA)[1],prontas=LS.filter(l=>l.ok).length;
- return `<div class="bib"><div class="top"><div class="row" style="gap:10px"><div class="quad"><i style="background:#EFE61F"></i><i style="background:#1BA65E"></i><i style="background:#5DC5E2"></i><i style="background:#E72F77"></i></div><span style="font:400 18px Anton,sans-serif;color:#fff">APOSTILAS</span></div><a class="pill yel" href="#inicio" style="min-height:40px;box-shadow:none">Voltar</a></div>
+ return `<div class="bib"><div class="top"><div class="logo">Mentoria <b>PAS</b></div><a class="pill" href="#inicio">Voltar</a></div>
 <h1>Estante <b>${en}</b></h1><p class="sub">Toque num livro para abrir e folhear. Cada capítulo termina com as questões do PAS sobre o tema, direto no banco de questões.</p>
 <div class="et-tabs" role="group" aria-label="Etapa">${ETAPAS.map(([e,n])=>{const k=LIVROS.filter(l=>l.e===e&&l.ok).length;return `<button data-bib-etapa="${e}" aria-pressed="${e===ETAPA}">${n}<small>${k?k+' prontas':'em breve'}</small></button>`}).join('')}</div>
-<div class="prog"><b style="font:400 24px Anton,sans-serif">${prontas}/${LS.length}</b> <span style="color:#b9b9c2;font-size:13px">apostilas prontas do ${en}</span><div class="bar"><i style="width:${100*prontas/LS.length}%"></i></div></div>
-${PRAT.map(p=>{const ls=LS.filter(l=>l.p===p);const c=ls[0].c;return `<section class="pr"><h2><i style="background:${c}"></i>${esc(p)}</h2><div class="fila">${ls.map(l=>`<button class="lv ${l.ok?'':'off'}" data-livro="${l.k}" style="--c:${l.c}" aria-label="${esc(l.t)}${l.ok?'':', em produção'}"><div class="b3"><div class="fd"></div><div class="fo"></div><div class="lb"><span>${esc(l.t.toUpperCase())} · ${l.en}</span></div><div class="cp">${capa(l,118)}</div></div><div class="et"><b>${esc(l.t)}</b><span class="${l.ok?'ok':''}">${l.ok?'Disponível':'Em produção'}</span></div></button>`).join('')}</div><div class="tab"></div></section>`}).join('')}</div>`}
+<div class="prog"><b style="font-size:22px;font-weight:800">${prontas}/${LS.length}</b> <span style="color:#A5ABBD;font-size:13px">apostilas prontas do ${en}</span><div class="bar"><i style="width:${100*prontas/LS.length}%"></i></div></div>
+${PRAT.map(p=>{const ls=LS.filter(l=>l.p===p);return `<section class="pr"><h2>${esc(p)}</h2><div class="fila">${ls.map(l=>`<button class="lv ${l.ok?'':'off'}" data-livro="${l.k}" style="--c:${l.c}" aria-label="${esc(l.t)}${l.ok?'':', em produção'}"><div class="b3"><div class="fd"></div><div class="fo"></div><div class="lb"><span>${esc(l.t.toUpperCase())} · ${l.en}</span></div><div class="cp">${capa(l,118)}</div></div><div class="et"><b>${esc(l.t)}</b><span class="${l.ok?'ok':''}">${l.ok?'Disponível':'Em produção'}</span></div></button>`).join('')}</div><div class="tab"></div></section>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bib-etapa]');if(!b)return;ETAPA=b.dataset.bibEtapa;try{localStorage.setItem('mpas_bib_etapa',ETAPA)}catch(x){}const el=document.querySelector('.bib');if(el)el.outerHTML=estante()});
 
 /* ---------- paginação ---------- */
@@ -277,7 +275,7 @@ function vai(alvo,anim=true){alvo=Math.max(0,Math.min(nSpreads()-1,alvo));if(alv
  p.then(fim,fim)}
 async function abrir(id,pagina){const l=LIVROS.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;css();fechar(true);
  const el=document.createElement('div');el.className='ld';el.setAttribute('role','dialog');el.setAttribute('aria-label','Apostila de '+l.t);
- el.innerHTML=`<div class="ld-top"><div class="tt"><small style="color:${l.c}">${esc(l.t)} · ${l.en}</small><b>Abrindo…</b></div>
+ el.innerHTML=`<div class="ld-top"><div class="tt"><small>${esc(l.t)} · ${l.en}</small><b>Abrindo…</b></div>
 <button class="ld-bt" data-a="fita">${I.fita}<span class="lt">Marcar página</span></button><button class="ld-bt" data-a="zoom">${I.zoom}<span class="lt">Ampliar</span></button><button class="ld-bt" data-a="sum">${I.sum}<span class="lt">Sumário</span></button><button class="ld-bt x" data-a="x" aria-label="Fechar">${I.x}</button></div>
 <div class="ld-st"><div class="ld-load"><div>Preparando a apostila…</div></div><div class="ld-bk"></div><button class="ld-ar p" data-a="p" aria-label="Página anterior">${I.p}</button><button class="ld-ar n" data-a="n" aria-label="Próxima página">${I.n}</button>
 <div class="ld-sum"><h3>SUMÁRIO</h3><ol></ol></div></div>
