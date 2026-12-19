@@ -30,7 +30,6 @@ const st={get(k){try{return JSON.parse(localStorage.getItem('mpas_'+k))}catch(e)
 /* ---------- estilos ---------- */
 const CSS=`
 @font-face{font-family:'MP Math';src:url(${BASE}math/mp-math.woff2) format('woff2');font-display:block}
-body.biblio .app{max-width:1100px}
 .bib{color:#f2f2f2}
 .bib h1{font-size:36px;color:#fff}.bib h1 b{font-weight:800;color:#F9D23C}
 .bib .sub{font-size:14px;color:#A5ABBD;margin:6px 0 0;text-align:left}
