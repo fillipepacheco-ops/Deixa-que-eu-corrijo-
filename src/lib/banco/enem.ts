@@ -69,7 +69,7 @@ export const ENEM_QUESTIONS = (data as unknown as BankQuestion[])
 export const TAXONOMY = tax as unknown as TaxDiscipline[];
 export const ENEM_YEARS = [...new Set(ENEM_QUESTIONS.map((q) => q.y))].sort((a, b) => b - a);
 
-/** PAS/UnB 1.ª etapa (subprogramas 2016–2025): itens com o texto-base ligado a cada um. */
+/** PAS/UnB 1.ª etapa (provas de 2015–2026): itens com o texto-base ligado a cada um. */
 export const PAS_QUESTIONS = (pasData as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
 /** PAS/UnB 2.ª etapa (provas de 2016–2025). */
 export const PAS2_QUESTIONS = (pas2Data as unknown as BankQuestion[]).slice().sort((a, b) => b.y - a.y || a.n - b.n);
