@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { splitInline, inlineImageSources, stripInline, isAllowedInlineSrc } from "@/lib/assessment/inline-images";
 import { tidyText } from "@/lib/assessment/tidy-text";
 import { ENEM_QUESTIONS, bankQuestionRow, filterBank, numberLabel, tagCounts } from "@/lib/banco/enem";
@@ -263,4 +264,19 @@ test("texto-base compartilhado vai uma vez só para a prova", async () => {
   const en = planBankRows([by("enem-2025-006"), by("enem-2025-007")], 1);
   assert.match(en[0].statement, /Texto para as questões 1 a 2\nDe próprio punho/);
   assert.doesNotMatch(en[1].statement, /De próprio punho/);
+});
+
+test("PAS 1 de 2026: 90 itens, gabarito oficial e textos-base", async () => {
+  const { PAS_QUESTIONS, TAXONOMY, contextText } = await import("@/lib/banco/enem");
+  const l = PAS_QUESTIONS.filter((q) => q.y === 2026);
+  assert.deepEqual(l.map((q) => q.n), Array.from({ length: 90 }, (_, i) => i + 11));
+  const by = (n: number) => l.find((q) => q.n === n)!;
+  assert.deepEqual([by(38).type, by(38).ans, by(82).ans, by(24).type], ["numeric", "35", "360", "essay"]);
+  assert.equal([51, 71, 75, 76, 78, 89].map((n) => by(n).ans).join(""), "DAABBD");
+  for (const q of l) {
+    assert.ok(contextText(q).length > 60, q.id);
+    assert.ok(q.tags.every(([d, t, s]) => TAXONOMY.find((x) => x.d === d)?.topics.find((x) => x.t === t)?.subs.includes(s)), q.id);
+    assert.equal(q.op.length, q.type === "multiple_choice" ? 4 : 0);
+    for (const m of (contextText(q) + q.st).matchAll(/\[\[img:([^|\]]+)/g)) assert.ok(existsSync("public" + m[1]), m[1]);
+  }
 });
