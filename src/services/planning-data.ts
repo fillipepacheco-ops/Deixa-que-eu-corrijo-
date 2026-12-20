@@ -1,0 +1,126 @@
+/** Leitura e montagem dos planejamentos (servidor). */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AnnualLesson, PlanContent, TemplateInfo } from "@/lib/planning/types";
+import { fillTemplate, sameOption } from "@/lib/planning/fill";
+import { DEFAULTS, type SetupDefaults } from "@/lib/planning/content";
+import { contentsFor } from "@/lib/planning/schedule";
+import { improveWithAI } from "@/lib/planning/ai";
+import { loadExamFonts } from "./assessment-data";
+
+export interface TemplateRow {
+  id: string;
+  name: string;
+  school_id: string | null;
+  info: TemplateInfo;
+}
+
+export interface RoutineRow {
+  id: string;
+  template_id: string;
+  name: string;
+  annual_name: string | null;
+  defaults: SetupDefaults;
+  lessons: AnnualLesson[];
+  group_mode: "dia" | "periodo";
+  first_send: string;
+  interval_days: number;
+  next_send: string;
+  emails: string;
+  whatsapp: string;
+  auto_send: boolean;
+  use_ai: boolean;
+  active: boolean;
+  last_error: string | null;
+}
+
+export interface DocRow {
+  id: string;
+  template_id: string;
+  routine_id: string | null;
+  title: string;
+  period_from: string | null;
+  period_to: string | null;
+  contents: PlanContent[];
+  status: "rascunho" | "enviado" | "erro";
+  sent_at: string | null;
+  sent_to: string | null;
+  error: string | null;
+  updated_at: string;
+}
+
+export const b64ToBytes = (b64: string) => Uint8Array.from(Buffer.from(b64, "base64"));
+
+/** A tabela ainda não existe (atualização do banco pendente)? */
+export const missingTable = (msg?: string | null) => Boolean(msg && /plan_(templates|routines|docs)|does not exist|schema cache/i.test(msg));
+
+export function withDefaults(d: Partial<SetupDefaults> | null | undefined): SetupDefaults {
+  return { ...DEFAULTS, ...(d ?? {}), aulasPorDia: { ...(d?.aulasPorDia ?? {}) } };
+}
+
+/** Caixinhas e tamanhos do modelo (para a IA só escolher o que existe). */
+export function templateShape(info: TemplateInfo) {
+  const recursos = info.fields.filter((f) => f.type === "check" && f.key === "recursos").map((f) => (f.type === "check" ? f.label : ""));
+  const avaliacao = info.fields.filter((f) => f.type === "check" && f.key === "avaliacao").map((f) => (f.type === "check" ? f.label : ""));
+  const count = (k: string, dflt: number) => {
+    const f = info.fields.find((x) => x.type === "lines" && x.key === k);
+    return f && f.type === "lines" ? Math.max(1, f.lines.length) : dflt;
+  };
+  return {
+    recursos: recursos.length ? recursos : ["Livro didático", "Quadro", "Datashow / Projetor", "Folhas impressas", "Notebook / Computador", "Vídeos"],
+    avaliacao: avaliacao.length ? avaliacao : ["Observação", "Atividade individual", "Atividade em grupo", "Correção coletiva", "Exercícios", "Oralidade"],
+    limits: { objetivos: count("objetivos", 3), criterios: count("criterios", 4), competencias: Math.min(3, count("competencias", 2)) },
+  };
+}
+
+/** Usa exatamente os nomes das caixinhas do modelo ("Datashow" → "Datashow / Projetor"). */
+export function alignOptions(contents: PlanContent[], shape: { recursos: string[]; avaliacao: string[] }): PlanContent[] {
+  const align = (vals: string[], opts: string[]) => {
+    const out: string[] = [];
+    for (const v of vals) {
+      const hit = opts.find((o) => sameOption(o, v));
+      if (hit && !out.includes(hit)) out.push(hit);
+    }
+    return out;
+  };
+  return contents.map((c) => ({ ...c, recursos: align(c.recursos, shape.recursos), avaliacao: align(c.avaliacao, shape.avaliacao) }));
+}
+
+/** Conteúdo de um envio: regras e, se der, a IA melhora as partes pedagógicas. */
+export async function generateContents(
+  lessons: AnnualLesson[],
+  from: string,
+  to: string,
+  defaults: SetupDefaults,
+  mode: "dia" | "periodo",
+  info: TemplateInfo,
+  useAi: boolean,
+): Promise<{ contents: PlanContent[]; ai: boolean }> {
+  const shape = templateShape(info);
+  const drafts = alignOptions(contentsFor(lessons, from, to, defaults, mode), shape);
+  if (!useAi || !drafts.length) return { contents: drafts, ai: false };
+  const inRange = lessons.filter((l) => l.date >= from && l.date <= to).sort((a, b) => a.date.localeCompare(b.date));
+  const items = mode === "periodo" ? [{ lessons: inRange, draft: drafts[0] }] : drafts.map((d, i) => ({ lessons: [inRange[i]], draft: d }));
+  const better = await improveWithAI(items, shape, shape.limits);
+  return better ? { contents: better, ai: true } : { contents: drafts, ai: false };
+}
+
+export async function loadTemplatePdf(supabase: SupabaseClient, id: string) {
+  const { data } = await supabase.from("plan_templates").select("id, name, info, pdf_base64").eq("id", id).maybeSingle();
+  if (!data) return null;
+  return { id: data.id as string, name: data.name as string, info: data.info as TemplateInfo, pdf: b64ToBytes(data.pdf_base64 as string) };
+}
+
+export async function renderPlanPdf(pdf: Uint8Array, info: TemplateInfo, contents: PlanContent[]) {
+  const fonts = await loadExamFonts();
+  return fillTemplate(pdf, info, contents, fonts?.regular ?? null);
+}
+
+export async function buildDocPdf(supabase: SupabaseClient, docId: string) {
+  const { data: doc } = await supabase.from("plan_docs").select("id, title, template_id, contents").eq("id", docId).maybeSingle();
+  if (!doc) return null;
+  const tpl = await loadTemplatePdf(supabase, doc.template_id as string);
+  if (!tpl) return null;
+  const contents = (doc.contents ?? []) as PlanContent[];
+  const bytes = await renderPlanPdf(tpl.pdf, tpl.info, contents.length ? contents : []);
+  return { bytes, title: doc.title as string };
+}

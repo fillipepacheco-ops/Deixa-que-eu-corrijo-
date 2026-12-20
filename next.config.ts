@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/api/**/*": ["./public/fonts/**/*"] },
   // Lint roda à parte; o deploy não deve falhar por estilo de código.
   eslint: { ignoreDuringBuilds: true },
+  // modelo de planejamento (PDF) sobe pela ação do servidor
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

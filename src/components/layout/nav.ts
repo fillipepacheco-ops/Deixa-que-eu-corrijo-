@@ -41,6 +41,6 @@ export const NAV: NavItem[] = [
   { href: "/atividades", label: "Controle de atividades", icon: ClipboardCheck, ready: true },
   { href: "/conselho", label: "Conselho de Classe", icon: ClipboardList, ready: true },
   { href: "/organizacao", label: "Organização", icon: Building2, ready: true },
-  { href: "/planejamento", label: "Planejamento", icon: CalendarRange, ready: false },
+  { href: "/planejamento", label: "Planejamento", icon: CalendarRange, ready: true },
   { href: "/configuracoes", label: "Configurações", icon: Settings, ready: false },
 ];
