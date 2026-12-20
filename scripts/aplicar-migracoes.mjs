@@ -42,7 +42,11 @@ async function findRef() {
         body: JSON.stringify({ query: "select to_regclass('public.assessments') is not null as ok" }),
       });
       if (r?.[0]?.ok) return p.id;
-      errs.push(`${p.name} [${p.status}]: sem a tabela assessments`);
+      const t = await api(`/projects/${p.id}/database/query`, {
+        method: "POST",
+        body: JSON.stringify({ query: "select string_agg(table_name, ',' order by table_name) as t from information_schema.tables where table_schema = 'public'" }),
+      });
+      errs.push(`${p.name} (${p.id}, org ${p.organization_id}): tabelas = ${String(t?.[0]?.t ?? "nenhuma").slice(0, 300)}`);
     } catch (e) {
       errs.push(`${p.name} [${p.status}]: ${String(e.message).slice(0, 200)}`);
     }
