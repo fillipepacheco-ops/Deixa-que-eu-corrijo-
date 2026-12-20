@@ -34,6 +34,7 @@ async function findRef() {
   const projects = await api("/projects");
   const ok = projects.filter((p) => p.status === "ACTIVE_HEALTHY");
   // o projeto deste app tem a tabela de avaliações; testa cada um
+  const errs = [];
   for (const p of ok.length ? ok : projects) {
     try {
       const r = await api(`/projects/${p.id}/database/query`, {
@@ -41,11 +42,12 @@ async function findRef() {
         body: JSON.stringify({ query: "select to_regclass('public.assessments') is not null as ok" }),
       });
       if (r?.[0]?.ok) return p.id;
-    } catch {
-      /* próximo */
+      errs.push(`${p.name} [${p.status}]: sem a tabela assessments`);
+    } catch (e) {
+      errs.push(`${p.name} [${p.status}]: ${String(e.message).slice(0, 200)}`);
     }
   }
-  throw new Error(`Não achei o projeto do app entre: ${projects.map((p) => p.name).join(", ")}`);
+  throw new Error(`Não achei o projeto do app. ${errs.join(" | ")}`);
 }
 
 try {
