@@ -20,6 +20,13 @@ Stack: Next.js (App Router) · TypeScript · Tailwind · Supabase (Auth, Postgre
 
 Para rodar no Codespaces: copie `.env.example` para `.env.local`, preencha, e rode `npm install` e `npm run dev`.
 
+## Banco de dados: atualização automática
+
+Toda vez que o código entra na `main`, o GitHub aplica no Supabase as atualizações novas de
+`supabase/migrations` (workflow **Atualizar banco**). Precisa só do secret `SUPABASE_ACCESS_TOKEN`
+(Supabase → Account → Access Tokens, na conta do projeto) em *Settings → Secrets and variables → Actions*.
+O que já foi aplicado fica registrado em `public._app_migrations`.
+
 ## Comandos
 
 | Comando | O que faz |
