@@ -1,0 +1,224 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { ChevronDown, Download, Eye, Save, Share2, Sparkles } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
+import { PLAN_LABELS, type PlanContent, type PlanKey } from "@/lib/planning/types";
+import { fileNameFor } from "@/lib/planning/schedule";
+import { improveDoc, saveDoc } from "@/services/planning";
+import { DeleteButton } from "./DeleteButton";
+
+const LISTS: PlanKey[] = ["competencias", "habilidades", "objetivos", "criterios"];
+const LONG: PlanKey[] = ["objeto", "fixacao", "tarefa", "mensagem", "tema"];
+const ORDER: PlanKey[] = [
+  "data", "professor", "serie", "turma", "disciplina", "bimestre", "tempo", "livro", "paginas", "tema", "objeto",
+  "competencias", "habilidades", "objetivos", "recursos", "recursosOutros", "fixacao", "avaliacao", "criterios", "tarefa", "mensagem", "escola",
+];
+
+export function DocEditor({
+  doc,
+  keys,
+  options,
+}: {
+  doc: { id: string; title: string; contents: PlanContent[] };
+  keys: PlanKey[];
+  options: { recursos: string[]; avaliacao: string[] };
+}) {
+  const [contents, setContents] = useState<PlanContent[]>(doc.contents);
+  const [open, setOpen] = useState(0);
+  const [dirty, setDirty] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const [busy, setBusy] = useState("");
+  const shown = ORDER.filter((k) => keys.includes(k) || k === "tema" || k === "objeto");
+
+  const update = (i: number, k: PlanKey, v: string | string[]) => {
+    setContents((cs) => cs.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
+    setDirty(true);
+  };
+
+  async function ensureSaved() {
+    if (!dirty) return true;
+    const r = await saveDoc(doc.id, contents);
+    if ("error" in r && r.error) {
+      setMsg({ ok: false, text: r.error });
+      return false;
+    }
+    setDirty(false);
+    return true;
+  }
+
+  const act = (key: string, fn: () => Promise<void>) => {
+    setBusy(key);
+    setMsg(null);
+    start(async () => {
+      try {
+        await fn();
+      } finally {
+        setBusy("");
+      }
+    });
+  };
+
+  const pdfUrl = `/api/planejamento/${doc.id}/pdf`;
+  const shareText = `${doc.title}${contents[0]?.professor ? ` – ${contents[0].professor}` : ""}`;
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare("share" in navigator), []);
+
+  async function getFile() {
+    if (!(await ensureSaved())) return null;
+    const res = await fetch(pdfUrl, { cache: "no-store" });
+    if (!res.ok) {
+      setMsg({ ok: false, text: "Não consegui gerar o PDF. Tente de novo." });
+      return null;
+    }
+    return new File([await res.blob()], fileNameFor(doc.title), { type: "application/pdf" });
+  }
+
+  function download(file: File) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  /** Celular: abre o "Compartilhar" (WhatsApp, e-mail, Drive…) com o PDF já anexado. */
+  async function share() {
+    const file = await getFile();
+    if (!file) return;
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    if (nav.canShare?.({ files: [file] })) {
+      try {
+        await nav.share({ files: [file], title: doc.title, text: shareText });
+      } catch {
+        /* cancelou */
+      }
+      return;
+    }
+    download(file);
+    setMsg({ ok: true, text: "Neste aparelho não dá para compartilhar direto, então o PDF foi baixado. É só anexar no WhatsApp ou no e-mail." });
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="sticky top-0 z-10 -mx-1 flex flex-wrap gap-2 bg-brand-50/90 px-1 py-2 backdrop-blur">
+        <button type="button" className={buttonClass("secondary")} disabled={pending || !dirty} onClick={() => act("save", async () => void ((await ensureSaved()) && setMsg({ ok: true, text: "Salvo." })))}>
+          <Save className="h-4 w-4" /> {busy === "save" ? "Salvando…" : dirty ? "Salvar" : "Salvo"}
+        </button>
+        <button
+          type="button"
+          className={buttonClass("secondary")}
+          disabled={pending}
+          onClick={() =>
+            act("preview", async () => {
+              if (await ensureSaved()) window.open(pdfUrl, "_blank");
+            })
+          }
+        >
+          <Eye className="h-4 w-4" /> Ver PDF
+        </button>
+        <button
+          type="button"
+          className={buttonClass("secondary")}
+          disabled={pending}
+          onClick={() =>
+            act("ai", async () => {
+              if (!(await ensureSaved())) return;
+              const r = await improveDoc(doc.id);
+              if ("error" in r && r.error) setMsg({ ok: false, text: r.error });
+              else {
+                setContents((r as { contents: PlanContent[] }).contents);
+                setMsg({ ok: true, text: "Textos reescritos pela IA. Confira e ajuste o que quiser." });
+              }
+            })
+          }
+        >
+          <Sparkles className="h-4 w-4" /> {busy === "ai" ? "Escrevendo…" : "Melhorar com IA"}
+        </button>
+        <DeleteButton kind="doc" id={doc.id} goTo="/planejamento" />
+      </div>
+
+      {msg && <p className={`text-[14px] font-semibold ${msg.ok ? "text-brand-700" : "text-red-700"}`}>{msg.text}</p>}
+
+      <div className="rounded-xl border border-line bg-white p-5">
+        <h2 className="mb-1 font-extrabold text-brand-900">Exportar</h2>
+        <p className="mb-3 text-[13px] text-muted">O PDF sai no modelo da escola, com todos os planejamentos deste arquivo.</p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="button" className={`${buttonClass()} py-3 text-[15px]`} disabled={pending} onClick={() => act("dl", async () => { const f = await getFile(); if (f) download(f); })}>
+            <Download className="h-5 w-5" /> {busy === "dl" ? "Gerando…" : "Baixar PDF"}
+          </button>
+          <button type="button" className={`${buttonClass("secondary")} py-3 text-[15px]`} disabled={pending} onClick={() => act("share", share)}>
+            <Share2 className="h-5 w-5" /> {busy === "share" ? "Preparando…" : canShare ? "Compartilhar (WhatsApp, e-mail…)" : "Compartilhar"}
+          </button>
+        </div>
+      </div>
+
+      {contents.map((c, i) => (
+        <div key={i} className="overflow-hidden rounded-xl border border-line bg-white">
+          <button type="button" className="flex w-full items-center gap-3 px-5 py-3 text-left" onClick={() => setOpen(open === i ? -1 : i)}>
+            <span className="rounded-lg bg-brand-100 px-2 py-1 text-[13px] font-extrabold text-brand-900">{c.data || `#${i + 1}`}</span>
+            <span className="min-w-0 flex-1 truncate font-semibold text-brand-900">{c.tema || "Sem tema"}</span>
+            <ChevronDown className={`h-4 w-4 text-muted transition ${open === i ? "rotate-180" : ""}`} />
+          </button>
+          {open === i && (
+            <div className="grid gap-3 border-t border-line p-5 sm:grid-cols-2">
+              {shown.map((k) => {
+                const label = PLAN_LABELS[k];
+                if (k === "recursos" || k === "avaliacao") {
+                  const opts = options[k];
+                  if (!opts.length) return null;
+                  const val = c[k];
+                  return (
+                    <div key={k} className="sm:col-span-2">
+                      <p className="label">{label}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {opts.map((o) => {
+                          const on = val.includes(o);
+                          return (
+                            <button
+                              key={o}
+                              type="button"
+                              onClick={() => update(i, k, on ? val.filter((x) => x !== o) : [...val, o])}
+                              className={`rounded-full px-3 py-1.5 text-[13px] font-bold ${on ? "bg-brand-900 text-white" : "bg-white text-brand-900 ring-1 ring-line"}`}
+                            >
+                              {o}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                }
+                if (LISTS.includes(k)) {
+                  return (
+                    <div key={k} className="sm:col-span-2">
+                      <label className="label">{label} <span className="font-normal text-muted">(um por linha)</span></label>
+                      <textarea className="field min-h-[90px]" value={(c[k] as string[]).join("\n")} onChange={(e) => update(i, k, e.target.value.split("\n"))} onBlur={(e) => update(i, k, e.target.value.split("\n").map((x) => x.trim()).filter(Boolean))} />
+                    </div>
+                  );
+                }
+                if (LONG.includes(k)) {
+                  return (
+                    <div key={k} className="sm:col-span-2">
+                      <label className="label">{label}</label>
+                      <textarea className="field min-h-[64px]" value={c[k] as string} onChange={(e) => update(i, k, e.target.value)} />
+                    </div>
+                  );
+                }
+                return (
+                  <div key={k}>
+                    <label className="label">{label}</label>
+                    <input className="field" value={c[k] as string} onChange={(e) => update(i, k, e.target.value)} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
