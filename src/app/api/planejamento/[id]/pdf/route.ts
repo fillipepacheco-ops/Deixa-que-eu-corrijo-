@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { toArrayBuffer } from "@/lib/bytes";
 import { createClient } from "@/lib/supabase/server";
 import { buildDocPdf } from "@/services/planning-data";
-import { fileNameFor } from "@/lib/planning/email";
+import { fileNameFor } from "@/lib/planning/schedule";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

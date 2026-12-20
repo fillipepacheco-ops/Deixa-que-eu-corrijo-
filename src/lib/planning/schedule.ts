@@ -41,3 +41,13 @@ export function contentsFor(
   }
   return ls.map((l) => buildContent([l], defaults));
 }
+
+/** Nome de arquivo seguro: "Planejamento_26-07_a_09-08-2027.pdf". */
+export const fileNameFor = (title: string) =>
+  title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\//g, "-")
+    .replace(/[^\w\s-]/g, " ")
+    .trim()
+    .replace(/\s+/g, "_") + ".pdf";

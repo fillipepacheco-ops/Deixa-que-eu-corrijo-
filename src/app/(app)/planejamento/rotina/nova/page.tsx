@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/button";
 import { RoutineForm } from "@/components/planning/RoutineForm";
 
-export const metadata: Metadata = { title: "Envio automático do planejamento" };
+export const metadata: Metadata = { title: "Planejamento anual" };
 
 export default async function NovaRotinaPage() {
   const supabase = await createClient();
@@ -19,8 +19,8 @@ export default async function NovaRotinaPage() {
     <>
       <PageHeader
         eyebrow="Planejamento"
-        title="Envio automático"
-        description="Suba o planejamento anual uma vez. Na data de cada envio, o app monta os planejamentos das aulas do período no modelo da escola e manda por e-mail."
+        title="Planejamento anual"
+        description="Suba o planejamento anual uma vez. O app divide em períodos (ex.: de 15 em 15 dias) e, quando você precisar, monta os planejamentos das aulas no modelo da escola."
       />
       {templates.length === 0 ? (
         <Link href="/planejamento/modelo/novo" className={buttonClass()}>

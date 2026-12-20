@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { ChevronDown, Download, Eye, Mail, MessageCircle, Save, Sparkles } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
+import { ChevronDown, Download, Eye, Save, Share2, Sparkles } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { PLAN_LABELS, type PlanContent, type PlanKey } from "@/lib/planning/types";
-import { fileNameFor } from "@/lib/planning/email";
-import { improveDoc, markDocSent, saveDoc, sendDocEmail } from "@/services/planning";
+import { fileNameFor } from "@/lib/planning/schedule";
+import { improveDoc, saveDoc } from "@/services/planning";
 import { DeleteButton } from "./DeleteButton";
 
 const LISTS: PlanKey[] = ["competencias", "habilidades", "objetivos", "criterios"];
@@ -20,23 +19,15 @@ export function DocEditor({
   doc,
   keys,
   options,
-  defaultEmails,
-  whatsapp,
-  emailReady,
 }: {
-  doc: { id: string; title: string; status: string; sentTo: string | null; contents: PlanContent[] };
+  doc: { id: string; title: string; contents: PlanContent[] };
   keys: PlanKey[];
   options: { recursos: string[]; avaliacao: string[] };
-  defaultEmails: string;
-  whatsapp: string;
-  emailReady: boolean;
 }) {
-  const router = useRouter();
   const [contents, setContents] = useState<PlanContent[]>(doc.contents);
   const [open, setOpen] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [emails, setEmails] = useState(defaultEmails);
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState("");
   const shown = ORDER.filter((k) => keys.includes(k) || k === "tema" || k === "objeto");
@@ -71,37 +62,44 @@ export function DocEditor({
 
   const pdfUrl = `/api/planejamento/${doc.id}/pdf`;
   const shareText = `${doc.title}${contents[0]?.professor ? ` – ${contents[0].professor}` : ""}`;
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare("share" in navigator), []);
 
-  async function shareWhatsApp() {
-    if (!(await ensureSaved())) return;
+  async function getFile() {
+    if (!(await ensureSaved())) return null;
     const res = await fetch(pdfUrl, { cache: "no-store" });
     if (!res.ok) {
-      setMsg({ ok: false, text: "Não consegui gerar o PDF." });
-      return;
+      setMsg({ ok: false, text: "Não consegui gerar o PDF. Tente de novo." });
+      return null;
     }
-    const blob = await res.blob();
-    const file = new File([blob], fileNameFor(doc.title), { type: "application/pdf" });
+    return new File([await res.blob()], fileNameFor(doc.title), { type: "application/pdf" });
+  }
+
+  function download(file: File) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  /** Celular: abre o "Compartilhar" (WhatsApp, e-mail, Drive…) com o PDF já anexado. */
+  async function share() {
+    const file = await getFile();
+    if (!file) return;
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     if (nav.canShare?.({ files: [file] })) {
       try {
         await nav.share({ files: [file], title: doc.title, text: shareText });
-        await markDocSent(doc.id, "WhatsApp");
-        setMsg({ ok: true, text: "Pronto! Escolha a coordenação no WhatsApp." });
-        router.refresh();
       } catch {
         /* cancelou */
       }
       return;
     }
-    // computador: baixa o PDF e abre o WhatsApp para anexar
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = file.name;
-    a.click();
-    const phone = whatsapp.replace(/\D/g, "");
-    window.open(`https://wa.me/${phone ? (phone.length <= 11 ? "55" + phone : phone) : ""}?text=${encodeURIComponent(shareText + " (PDF em anexo)")}`, "_blank");
-    setMsg({ ok: true, text: "O PDF foi baixado. No WhatsApp, anexe o arquivo na conversa (clipe → Documento)." });
-    await markDocSent(doc.id, "WhatsApp");
+    download(file);
+    setMsg({ ok: true, text: "Neste aparelho não dá para compartilhar direto, então o PDF foi baixado. É só anexar no WhatsApp ou no e-mail." });
   }
 
   return (
@@ -140,55 +138,22 @@ export function DocEditor({
         >
           <Sparkles className="h-4 w-4" /> {busy === "ai" ? "Escrevendo…" : "Melhorar com IA"}
         </button>
-        <a href={`${pdfUrl}?baixar=1`} className={buttonClass("ghost")} onClick={async (e) => {
-          if (dirty) {
-            e.preventDefault();
-            if (await ensureSaved()) window.location.href = `${pdfUrl}?baixar=1`;
-          }
-        }}>
-          <Download className="h-4 w-4" /> Baixar
-        </a>
         <DeleteButton kind="doc" id={doc.id} goTo="/planejamento" />
       </div>
 
       {msg && <p className={`text-[14px] font-semibold ${msg.ok ? "text-brand-700" : "text-red-700"}`}>{msg.text}</p>}
 
       <div className="rounded-xl border border-line bg-white p-5">
-        <h2 className="mb-3 font-extrabold text-brand-900">Enviar</h2>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-          <button type="button" className={`${buttonClass()} bg-[#1f8f4e] hover:bg-[#187a41]`} disabled={pending} onClick={() => act("wa", shareWhatsApp)}>
-            <MessageCircle className="h-4 w-4" /> {busy === "wa" ? "Preparando…" : "Enviar no WhatsApp"}
+        <h2 className="mb-1 font-extrabold text-brand-900">Exportar</h2>
+        <p className="mb-3 text-[13px] text-muted">O PDF sai no modelo da escola, com todos os planejamentos deste arquivo.</p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="button" className={`${buttonClass()} py-3 text-[15px]`} disabled={pending} onClick={() => act("dl", async () => { const f = await getFile(); if (f) download(f); })}>
+            <Download className="h-5 w-5" /> {busy === "dl" ? "Gerando…" : "Baixar PDF"}
           </button>
-          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex-1">
-              <label className="label" htmlFor="to">E-mail</label>
-              <input id="to" className="field" value={emails} onChange={(e) => setEmails(e.target.value)} placeholder="coordenacao@escola.com.br" />
-            </div>
-            <button
-              type="button"
-              className={buttonClass("secondary")}
-              disabled={pending || !emails.trim()}
-              onClick={() =>
-                act("mail", async () => {
-                  if (!emailReady) {
-                    setMsg({ ok: false, text: "O envio por e-mail está sendo ativado no app. Por enquanto, use Baixar ou WhatsApp." });
-                    return;
-                  }
-                  if (!(await ensureSaved())) return;
-                  const r = await sendDocEmail(doc.id, emails, "");
-                  if ("error" in r && r.error) setMsg({ ok: false, text: r.error });
-                  else {
-                    setMsg({ ok: true, text: `Enviado para ${emails}.` });
-                    router.refresh();
-                  }
-                })
-              }
-            >
-              <Mail className="h-4 w-4" /> {busy === "mail" ? "Enviando…" : "Enviar por e-mail"}
-            </button>
-          </div>
+          <button type="button" className={`${buttonClass("secondary")} py-3 text-[15px]`} disabled={pending} onClick={() => act("share", share)}>
+            <Share2 className="h-5 w-5" /> {busy === "share" ? "Preparando…" : canShare ? "Compartilhar (WhatsApp, e-mail…)" : "Compartilhar"}
+          </button>
         </div>
-        {doc.status === "enviado" && doc.sentTo && <p className="mt-3 text-[13px] text-muted">Já enviado: {doc.sentTo}</p>}
       </div>
 
       {contents.map((c, i) => (

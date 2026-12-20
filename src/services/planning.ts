@@ -4,10 +4,9 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { AnnualLesson, PlanContent, TemplateInfo } from "@/lib/planning/types";
 import { buildContent, type SetupDefaults } from "@/lib/planning/content";
-import { addDays, docTitle, periodOf, todayBR } from "@/lib/planning/schedule";
+import { docTitle, periodOf } from "@/lib/planning/schedule";
 import { annualWithAI, improveWithAI } from "@/lib/planning/ai";
-import { fileNameFor, sendPlanEmail, splitEmails } from "@/lib/planning/email";
-import { alignOptions, buildDocPdf, generateContents, missingTable, templateShape, withDefaults, type RoutineRow } from "./planning-data";
+import { alignOptions, generateContents, missingTable, templateShape, withDefaults, type RoutineRow } from "./planning-data";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const done = () => revalidatePath("/planejamento", "layout");
@@ -48,7 +47,7 @@ export async function readAnnualWithAI(text: string, year: number) {
   return { ok: true, lessons };
 }
 
-// ---------- Rotinas (anual + envio automático) ----------------------------
+// ---------- Planejamento anual (dividido em períodos) ----------------------
 
 export interface RoutineInput {
   templateId: string;
@@ -59,16 +58,12 @@ export interface RoutineInput {
   groupMode: "dia" | "periodo";
   firstSend: string;
   intervalDays: number;
-  emails: string;
-  whatsapp: string;
-  autoSend: boolean;
   useAi: boolean;
 }
 
 function validRoutine(r: Partial<RoutineInput>): string | null {
-  if (r.firstSend !== undefined && !ISO.test(r.firstSend)) return "Escolha a data do primeiro envio.";
-  if (r.intervalDays !== undefined && !(r.intervalDays >= 1 && r.intervalDays <= 120)) return "O intervalo deve ser entre 1 e 120 dias.";
-  if (r.autoSend && r.emails !== undefined && !splitEmails(r.emails).length) return "Para o envio automático, informe o e-mail de quem recebe (coordenação).";
+  if (r.firstSend !== undefined && !ISO.test(r.firstSend)) return "Escolha a data de início do primeiro período.";
+  if (r.intervalDays !== undefined && !(r.intervalDays >= 1 && r.intervalDays <= 120)) return "Cada período deve ter entre 1 e 120 dias.";
   return null;
 }
 
@@ -88,10 +83,6 @@ export async function createRoutine(input: RoutineInput) {
       group_mode: input.groupMode,
       first_send: input.firstSend,
       interval_days: input.intervalDays,
-      next_send: input.firstSend,
-      emails: splitEmails(input.emails).join(", "),
-      whatsapp: input.whatsapp.replace(/\D/g, ""),
-      auto_send: input.autoSend,
       use_ai: input.useAi,
     })
     .select("id")
@@ -101,7 +92,7 @@ export async function createRoutine(input: RoutineInput) {
   return { ok: true, id: data.id as string };
 }
 
-export async function updateRoutine(id: string, patch: Partial<RoutineInput> & { active?: boolean; nextSend?: string }) {
+export async function updateRoutine(id: string, patch: Partial<RoutineInput>) {
   const err = validRoutine(patch);
   if (err) return { error: err };
   const row: Record<string, unknown> = {};
@@ -111,15 +102,8 @@ export async function updateRoutine(id: string, patch: Partial<RoutineInput> & {
   if (patch.annualName !== undefined) row.annual_name = patch.annualName;
   if (patch.groupMode) row.group_mode = patch.groupMode;
   if (patch.intervalDays !== undefined) row.interval_days = patch.intervalDays;
-  if (patch.nextSend !== undefined) {
-    if (!ISO.test(patch.nextSend)) return { error: "Data inválida." };
-    row.next_send = patch.nextSend;
-  }
-  if (patch.emails !== undefined) row.emails = splitEmails(patch.emails).join(", ");
-  if (patch.whatsapp !== undefined) row.whatsapp = patch.whatsapp.replace(/\D/g, "");
-  if (patch.autoSend !== undefined) row.auto_send = patch.autoSend;
+  if (patch.firstSend !== undefined) row.first_send = patch.firstSend;
   if (patch.useAi !== undefined) row.use_ai = patch.useAi;
-  if (patch.active !== undefined) row.active = patch.active;
   if (patch.templateId) row.template_id = patch.templateId;
   const supabase = await createClient();
   const { error } = await supabase.from("plan_routines").update(row).eq("id", id);
@@ -136,7 +120,7 @@ export async function deleteRoutine(id: string) {
   return { ok: true };
 }
 
-/** Abre (ou cria) o planejamento de um envio da rotina, para ver/editar antes. */
+/** Abre (ou monta) o planejamento de um período do anual. */
 export async function openPeriod(routineId: string, from: string) {
   if (!ISO.test(from)) return { error: "Data inválida." };
   const supabase = await createClient();
@@ -230,55 +214,10 @@ export async function improveDoc(id: string) {
   return { ok: true, contents: better };
 }
 
-export async function sendDocEmail(id: string, to: string, note: string) {
-  const emails = splitEmails(to);
-  if (!emails.length) return { error: "Informe pelo menos um e-mail válido." };
-  const supabase = await createClient();
-  const built = await buildDocPdf(supabase, id);
-  if (!built) return { error: "Planejamento não encontrado." };
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: doc } = await supabase.from("plan_docs").select("contents").eq("id", id).maybeSingle();
-  const teacher = ((doc?.contents ?? []) as PlanContent[])[0]?.professor ?? "";
-  const r = await sendPlanEmail({ to: emails, replyTo: user?.email, teacher, title: built.title, filename: fileNameFor(built.title), pdf: built.bytes, note });
-  if (!r.ok) return { error: r.error };
-  await supabase.from("plan_docs").update({ status: "enviado", sent_at: new Date().toISOString(), sent_to: emails.join(", "), error: null }).eq("id", id);
-  done();
-  return { ok: true };
-}
-
-export async function markDocSent(id: string, channel: string) {
-  const supabase = await createClient();
-  await supabase.from("plan_docs").update({ status: "enviado", sent_at: new Date().toISOString(), sent_to: channel.slice(0, 120) }).eq("id", id);
-  done();
-  return { ok: true };
-}
-
 export async function deleteDoc(id: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("plan_docs").delete().eq("id", id);
   if (error) return { error: dbError(error.message) };
-  done();
-  return { ok: true };
-}
-
-/** Envia agora o próximo envio da rotina (sem esperar o dia). */
-export async function sendRoutineNow(routineId: string) {
-  const supabase = await createClient();
-  const { data: r } = await supabase.from("plan_routines").select("id, next_send, emails, interval_days").eq("id", routineId).maybeSingle();
-  if (!r) return { error: "Rotina não encontrada." };
-  const opened = await openPeriod(routineId, r.next_send as string);
-  if ("error" in opened && opened.error) return opened;
-  const res = await sendDocEmail((opened as { id: string }).id, r.emails as string, "");
-  if ("error" in res && res.error) return res;
-  // avança para o próximo envio
-  const today = todayBR();
-  let next = r.next_send as string;
-  const step = r.interval_days as number;
-  do next = addDays(next, step);
-  while (next <= today);
-  await supabase.from("plan_routines").update({ next_send: next, last_error: null }).eq("id", routineId);
   done();
   return { ok: true };
 }

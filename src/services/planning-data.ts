@@ -24,13 +24,7 @@ export interface RoutineRow {
   group_mode: "dia" | "periodo";
   first_send: string;
   interval_days: number;
-  next_send: string;
-  emails: string;
-  whatsapp: string;
-  auto_send: boolean;
   use_ai: boolean;
-  active: boolean;
-  last_error: string | null;
 }
 
 export interface DocRow {
@@ -41,10 +35,6 @@ export interface DocRow {
   period_from: string | null;
   period_to: string | null;
   contents: PlanContent[];
-  status: "rascunho" | "enviado" | "erro";
-  sent_at: string | null;
-  sent_to: string | null;
-  error: string | null;
   updated_at: string;
 }
 
