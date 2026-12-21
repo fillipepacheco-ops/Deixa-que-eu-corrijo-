@@ -64,14 +64,23 @@ export function DocEditor({
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare("share" in navigator), []);
 
-  async function getFile() {
+  const nameOf = (i: number) => fileNameFor(`Planejamento ${contents[i]?.data || i + 1}`);
+
+  /** PDF de um dia (item) — um arquivo por aula. */
+  async function getFiles(items: number[]) {
     if (!(await ensureSaved())) return null;
-    const res = await fetch(pdfUrl, { cache: "no-store" });
-    if (!res.ok) {
+    try {
+      return await Promise.all(
+        items.map(async (i) => {
+          const res = await fetch(`${pdfUrl}?item=${i}`, { cache: "no-store" });
+          if (!res.ok) throw new Error();
+          return new File([await res.blob()], nameOf(i), { type: "application/pdf" });
+        }),
+      );
+    } catch {
       setMsg({ ok: false, text: "Não consegui gerar o PDF. Tente de novo." });
       return null;
     }
-    return new File([await res.blob()], fileNameFor(doc.title), { type: "application/pdf" });
   }
 
   function download(file: File) {
@@ -84,23 +93,34 @@ export function DocEditor({
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
-  /** Celular: abre o "Compartilhar" (WhatsApp, e-mail, Drive…) com o PDF já anexado. */
-  async function share() {
-    const file = await getFile();
-    if (!file) return;
+  async function downloadAll(items: number[]) {
+    const files = await getFiles(items);
+    if (!files) return;
+    for (const f of files) {
+      download(f);
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+
+  /** Celular: abre o "Compartilhar" (WhatsApp, e-mail, Arquivos…) com os PDFs anexados, um por aula. */
+  async function share(items: number[]) {
+    const files = await getFiles(items);
+    if (!files) return;
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-    if (nav.canShare?.({ files: [file] })) {
+    if (nav.canShare?.({ files })) {
       try {
-        // só o PDF: com texto junto, o iPhone/iPad salva um arquivo "texto" a mais
-        await nav.share({ files: [file] });
+        // só os PDFs: com texto junto, o iPhone/iPad salva um arquivo "texto" a mais
+        await nav.share({ files });
       } catch {
         /* cancelou */
       }
       return;
     }
-    download(file);
-    setMsg({ ok: true, text: "Neste aparelho não dá para compartilhar direto, então o PDF foi baixado. É só anexar no WhatsApp ou no e-mail." });
+    for (const f of files) download(f);
+    setMsg({ ok: true, text: "Neste aparelho não dá para compartilhar direto, então os PDFs foram baixados." });
   }
+
+  const all = contents.map((_, i) => i);
 
   return (
     <div className="space-y-5">
@@ -118,7 +138,7 @@ export function DocEditor({
             })
           }
         >
-          <Eye className="h-4 w-4" /> Ver PDF
+          <Eye className="h-4 w-4" /> Ver todos
         </button>
         <button
           type="button"
@@ -145,13 +165,15 @@ export function DocEditor({
 
       <div className="rounded-xl border border-line bg-white p-5">
         <h2 className="mb-1 font-extrabold text-brand-900">Exportar</h2>
-        <p className="mb-3 text-[13px] text-muted">O PDF sai no modelo da escola, com todos os planejamentos deste arquivo.</p>
+        <p className="mb-3 text-[13px] text-muted">
+          Um arquivo por aula, no modelo da escola{contents.length > 1 ? ` (${contents.length} arquivos)` : ""}. Para mandar só um dia, use os botões de cada aula abaixo.
+        </p>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <button type="button" className={`${buttonClass()} py-3 text-[15px]`} disabled={pending} onClick={() => act("dl", async () => { const f = await getFile(); if (f) download(f); })}>
-            <Download className="h-5 w-5" /> {busy === "dl" ? "Gerando…" : "Baixar PDF"}
+          <button type="button" className={`${buttonClass()} py-3 text-[15px]`} disabled={pending} onClick={() => act("share", () => share(all))}>
+            <Share2 className="h-5 w-5" /> {busy === "share" ? "Preparando…" : canShare ? `Compartilhar ${contents.length > 1 ? "todos" : ""} (WhatsApp, Arquivos…)` : "Compartilhar"}
           </button>
-          <button type="button" className={`${buttonClass("secondary")} py-3 text-[15px]`} disabled={pending} onClick={() => act("share", share)}>
-            <Share2 className="h-5 w-5" /> {busy === "share" ? "Preparando…" : canShare ? "Compartilhar (WhatsApp, e-mail…)" : "Compartilhar"}
+          <button type="button" className={`${buttonClass("secondary")} py-3 text-[15px]`} disabled={pending} onClick={() => act("dl", () => downloadAll(all))}>
+            <Download className="h-5 w-5" /> {busy === "dl" ? "Gerando…" : contents.length > 1 ? "Baixar todos" : "Baixar PDF"}
           </button>
         </div>
       </div>
@@ -163,6 +185,26 @@ export function DocEditor({
             <span className="min-w-0 flex-1 truncate font-semibold text-brand-900">{c.tema || "Sem tema"}</span>
             <ChevronDown className={`h-4 w-4 text-muted transition ${open === i ? "rotate-180" : ""}`} />
           </button>
+          <div className="flex flex-wrap gap-2 border-t border-line px-5 py-2.5">
+            <button type="button" className={buttonClass("ghost")} disabled={pending} onClick={() => act(`s${i}`, () => share([i]))}>
+              <Share2 className="h-4 w-4" /> {busy === `s${i}` ? "Preparando…" : "Compartilhar"}
+            </button>
+            <button type="button" className={buttonClass("ghost")} disabled={pending} onClick={() => act(`d${i}`, () => downloadAll([i]))}>
+              <Download className="h-4 w-4" /> {busy === `d${i}` ? "Gerando…" : "Baixar"}
+            </button>
+            <button
+              type="button"
+              className={buttonClass("ghost")}
+              disabled={pending}
+              onClick={() =>
+                act(`v${i}`, async () => {
+                  if (await ensureSaved()) window.open(`${pdfUrl}?item=${i}`, "_blank");
+                })
+              }
+            >
+              <Eye className="h-4 w-4" /> Ver
+            </button>
+          </div>
           {open === i && (
             <div className="grid gap-3 border-t border-line p-5 sm:grid-cols-2">
               {shown.map((k) => {

@@ -52,6 +52,36 @@ function wrap(font: PDFFont, text: string, size: number, width: number): string[
   return rows;
 }
 
+/** Linha justificada: espalha as palavras até a margem (a última linha do parágrafo fica normal). */
+function drawRow(page: PDFPage, font: PDFFont, row: { text: string; last: boolean }, x: number, y: number, size: number, width: number) {
+  const words = row.text.split(" ").filter(Boolean);
+  const natural = font.widthOfTextAtSize(row.text, size);
+  if (row.last || words.length < 2 || natural < width * 0.6) {
+    page.drawText(row.text, { x, y, size, font, color: INK });
+    return;
+  }
+  const wordsW = words.reduce((s, w) => s + font.widthOfTextAtSize(w, size), 0);
+  const gap = (width - wordsW) / (words.length - 1);
+  // espaços largos demais ficam feios: nesse caso, alinha à esquerda
+  if (gap > font.widthOfTextAtSize(" ", size) * 2.2) {
+    page.drawText(row.text, { x, y, size, font, color: INK });
+    return;
+  }
+  let cx = x;
+  for (const w of words) {
+    page.drawText(w, { x: cx, y, size, font, color: INK });
+    cx += font.widthOfTextAtSize(w, size) + gap;
+  }
+}
+
+/** Quebra os itens em linhas, marcando a última linha de cada item (não justifica). */
+function layout(font: PDFFont, items: string[], size: number, width: number) {
+  return items.flatMap((t) => {
+    const rows = wrap(font, t, size, width);
+    return rows.map((text, i) => ({ text, last: i === rows.length - 1 }));
+  });
+}
+
 function ellipsize(font: PDFFont, s: string, size: number, width: number): string {
   if (font.widthOfTextAtSize(s, size) <= width) return s;
   let t = s;
@@ -88,7 +118,7 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
     if (f.cover || f.date) {
       const cx = f.cover?.x ?? f.x - 2;
       const cw = f.cover?.w ?? f.w + 2;
-      page.drawRectangle({ x: cx - 0.5, y: f.y - f.size * 0.32, width: cw + 1, height: f.size * 1.25, color: WHITE });
+      page.drawRectangle({ x: cx - 0.5, y: f.y - f.size * 0.35, width: cw + 1.5, height: f.size * 1.55, color: WHITE });
     }
     let size = f.size;
     const room = Math.max(f.w, 40);
@@ -114,26 +144,33 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
     return;
   }
 
-  const minW = Math.min(...lines.map((l) => l.w));
-  // 1) uma linha de texto por linha do modelo, diminuindo a letra se preciso
-  for (let size = f.size; size >= 7; size -= 0.5) {
-    const rows = items.flatMap((t) => wrap(font, t, size, minW - 2));
+  const minW = Math.min(...lines.map((l) => l.w)) - 3;
+  const x0 = Math.min(...lines.map((l) => l.x)) + 1.5;
+  // 1) uma linha de texto em cada linha do modelo (mesmo tamanho de letra do modelo)
+  for (const size of [f.size, f.size - 0.5, f.size - 1]) {
+    const rows = layout(font, items, size, minW);
     if (rows.length <= lines.length) {
-      rows.forEach((r, i) => page.drawText(r, { x: lines[i].x + 1, y: lines[i].y + 1.3, size, font, color: INK }));
+      rows.forEach((r, i) => drawRow(page, font, r, lines[i].x + 1.5, lines[i].y + 1.3, size, minW));
       return;
     }
   }
-  // 2) duas linhas de texto por linha do modelo (letra pequena)
-  const size = Math.max(5.6, Math.min(7, pitch * 0.42));
-  const slots = lines.flatMap((l) => [
-    { x: l.x, y: l.y + pitch * 0.5 + 0.8 },
-    { x: l.x, y: l.y + 1 },
-  ]);
-  const rows = items.flatMap((t) => wrap(font, t, size, minW - 2));
-  rows.slice(0, slots.length).forEach((r, i) => {
-    const text = i === slots.length - 1 && rows.length > slots.length ? ellipsize(font, r + " …", size, minW - 2) : r;
-    page.drawText(text, { x: slots[i].x + 1, y: slots[i].y, size, font, color: INK });
-  });
+  // 2) não coube: apaga as linhas pontilhadas desse campo e escreve um parágrafo
+  //    justificado no espaço todo, sem passar por cima de nada
+  for (const l of lines) page.drawRectangle({ x: l.x - 1, y: l.y - 3, width: l.w + 2, height: 4.2, color: WHITE });
+  const top = lines[0].y + pitch * 0.42;
+  const bottom = lines[lines.length - 1].y - 1;
+  for (let size = f.size - 1; size >= 6; size -= 0.25) {
+    const lead = size * 1.18;
+    const capacity = Math.floor((top - bottom) / lead) + 1;
+    const rows = layout(font, items, size, minW);
+    if (rows.length <= capacity || size <= 6) {
+      rows.slice(0, capacity).forEach((r, i) => {
+        const last = i === capacity - 1 && rows.length > capacity;
+        drawRow(page, font, last ? { text: ellipsize(font, r.text + " …", size, minW), last: true } : r, x0, top - i * lead, size, minW);
+      });
+      return;
+    }
+  }
 }
 
 export async function fillTemplate(

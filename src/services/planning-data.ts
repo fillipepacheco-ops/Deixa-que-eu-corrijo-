@@ -105,12 +105,18 @@ export async function renderPlanPdf(pdf: Uint8Array, info: TemplateInfo, content
   return fillTemplate(pdf, info, contents, fonts?.regular ?? null);
 }
 
-export async function buildDocPdf(supabase: SupabaseClient, docId: string) {
+export async function buildDocPdf(supabase: SupabaseClient, docId: string, item?: number) {
   const { data: doc } = await supabase.from("plan_docs").select("id, title, template_id, contents").eq("id", docId).maybeSingle();
   if (!doc) return null;
   const tpl = await loadTemplatePdf(supabase, doc.template_id as string);
   if (!tpl) return null;
-  const contents = (doc.contents ?? []) as PlanContent[];
-  const bytes = await renderPlanPdf(tpl.pdf, tpl.info, contents.length ? contents : []);
-  return { bytes, title: doc.title as string };
+  let contents = (doc.contents ?? []) as PlanContent[];
+  let title = doc.title as string;
+  // um planejamento só (um arquivo por aula)
+  if (item !== undefined && contents[item]) {
+    contents = [contents[item]];
+    title = `Planejamento ${contents[0].data || title}`;
+  }
+  const bytes = await renderPlanPdf(tpl.pdf, tpl.info, contents);
+  return { bytes, title };
 }

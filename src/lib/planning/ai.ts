@@ -84,12 +84,12 @@ export async function improveWithAI(
   }));
   const user = `Para cada aula abaixo, escreva o planejamento.
 Regras:
-- "competencias": até ${limits.competencias} competências específicas da BNCC da área (curtas, ex.: "CE2 – Raciocínio lógico, investigação e argumentação.").
+- "competencias": até ${limits.competencias} competências específicas da BNCC da área (curtas, até 45 caracteres, ex.: "CE2 – Raciocínio lógico e argumentação.").
 - "objetivos": exatamente ${limits.objetivos} objetivos curtos (até 90 caracteres), começando com verbo no infinitivo.
 - "recursos": escolha só entre ${JSON.stringify(options.recursos)}.
 - "avaliacao": escolha só entre ${JSON.stringify(options.avaliacao)}.
 - "fixacao": 1 frase (até 160 caracteres) dizendo como o conteúdo será consolidado.
-- "criterios": ${limits.criterios} critérios curtos (até 55 caracteres).
+- "criterios": ${limits.criterios} critérios curtos (até 45 caracteres).
 - "tarefa": 1 frase (até 160 caracteres), citando as páginas/capítulo se houver.
 - "mensagem": recado curto aos pais/alunos (até 180 caracteres) sobre o que foi trabalhado e a tarefa.
 ${fillGaps ? `- Se "tema" ou "objeto_de_conhecimento" estiverem vazios ou muito curtos, escreva também "tema" e "objeto" (até 220 caracteres). Se não houver habilidades, sugira "habilidades" no formato "(CÓDIGO) texto oficial".` : ""}

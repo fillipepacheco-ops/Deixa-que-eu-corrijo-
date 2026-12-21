@@ -16,7 +16,7 @@ export function sampleContent(): PlanContent {
     paginas: "Cap. 3",
     tema: "Razão, proporção e grandezas",
     objeto: "Razão e proporção; propriedades das proporções; grandezas direta e inversamente proporcionais.",
-    competencias: ["CE2 – Raciocínio lógico, investigação e argumentação.", "CE3 – Relações entre conceitos e procedimentos matemáticos."],
+    competencias: ["CE2 – Raciocínio lógico e argumentação.", "CE3 – Conceitos e procedimentos matemáticos."],
     habilidades: ["(EF09MA08) Resolver e elaborar problemas que envolvam relações de proporcionalidade direta e inversa entre duas ou mais grandezas."],
     objetivos: ["Compreender razão e proporção.", "Diferenciar grandezas direta e inversamente proporcionais.", "Resolver problemas com regra de três."],
     recursos: ["Livro didático", "Quadro", "Datashow / Projetor"],

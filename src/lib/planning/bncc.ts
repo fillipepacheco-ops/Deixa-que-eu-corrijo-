@@ -13,14 +13,14 @@ export const COMPETENCIAS_MAT_EF: string[] = [
 
 /** Versão curta (cabe nas linhas do modelo). */
 export const COMPETENCIAS_CURTAS: string[] = [
-  "CE1 – Matemática como ciência humana e cultural.",
-  "CE2 – Raciocínio lógico, investigação e argumentação.",
-  "CE3 – Relações entre conceitos e procedimentos matemáticos.",
-  "CE4 – Análise quantitativa e qualitativa de práticas sociais.",
-  "CE5 – Ferramentas e tecnologias para resolver problemas.",
-  "CE6 – Resolução de situações-problema em vários contextos.",
-  "CE7 – Projetos sobre questões de urgência social.",
-  "CE8 – Trabalho cooperativo na resolução de problemas.",
+  "CE1 – Matemática como construção humana.",
+  "CE2 – Raciocínio lógico e argumentação.",
+  "CE3 – Conceitos e procedimentos matemáticos.",
+  "CE4 – Análise de práticas sociais e culturais.",
+  "CE5 – Ferramentas e tecnologias digitais.",
+  "CE6 – Resolução de situações-problema.",
+  "CE7 – Projetos de relevância social.",
+  "CE8 – Trabalho cooperativo.",
 ];
 
 export const HABILIDADES: Record<string, string> = {
