@@ -16,6 +16,9 @@ export interface FinalStatusPdfInput {
   students: { name: string; roll: number | null; inactive: boolean; inactiveReason: string | null; scores: (number | null)[]; average: number | null; situacao: FinalSituacao }[];
   fonts?: { regular: Uint8Array; bold: Uint8Array } | null;
   logo?: Uint8Array | null;
+  /** Logo da escola da turma (PNG ou JPEG) e o nome dela. */
+  schoolLogo?: Uint8Array | null;
+  schoolName?: string | null;
 }
 
 const C = {
@@ -53,6 +56,15 @@ export async function generateFinalStatusPdf(input: FinalStatusPdfInput): Promis
     if (input.logo?.length) logo = await doc.embedPng(input.logo);
   } catch {
     logo = null;
+  }
+
+  let schoolLogo: PDFImage | null = null;
+  if (input.schoolLogo?.length) {
+    try {
+      schoolLogo = input.schoolLogo[0] === 0x89 ? await doc.embedPng(input.schoolLogo) : await doc.embedJpg(input.schoolLogo);
+    } catch {
+      schoolLogo = null;
+    }
   }
 
   const landscape = input.assessments.length > 4;
@@ -128,25 +140,38 @@ export async function generateFinalStatusPdf(input: FinalStatusPdfInput): Promis
     page = doc.addPage([W, H]);
     pageNo++;
     y = H - M;
-    // topo: logo do app + título
-    const headH = 44;
-    if (logo) {
-      const sc = Math.min(headH / logo.height, mm(48) / logo.width);
-      page.drawImage(logo, { x: M, y: y - logo.height * sc, width: logo.width * sc, height: logo.height * sc });
+    // topo: logo da escola (ou a do app, se a escola não tiver) à esquerda; título, escola e turma à direita
+    const headH = 50;
+    const mainLogo = schoolLogo ?? logo;
+    let logoW = 0;
+    if (mainLogo) {
+      const sc = Math.min(headH / mainLogo.height, mm(55) / mainLogo.width);
+      logoW = mainLogo.width * sc;
+      const h = mainLogo.height * sc;
+      page.drawImage(mainLogo, { x: M, y: y - (headH + h) / 2, width: logoW, height: h });
     }
-    const title = "Conselho final · Situação dos alunos";
-    const tx = M + TW - bold.widthOfTextAtSize(title, 15);
-    txt(page, title, tx, y - 16, bold, 15, BRAND.dark);
-    const sub = `${input.className} · ${input.termLabel}`;
-    txt(page, sub, M + TW - regular.widthOfTextAtSize(sanitize(regular, sub), 10.5), y - 31, regular, 10.5, BRAND.gray);
+    const right = (t: string, yy: number, font: PDFFont, size: number, color: RGB) => {
+      const s = fit(font, size, t, TW - logoW - 20);
+      page.drawText(s, { x: M + TW - font.widthOfTextAtSize(s, size), y: yy, size, font, color });
+    };
+    right("Conselho final · Situação dos alunos", y - 15, bold, 15, BRAND.dark);
+    if (input.schoolName) right(input.schoolName, y - 30, bold, 10.5, BRAND.mid);
+    right(`${input.className} · ${input.termLabel}`, y - (input.schoolName ? 43 : 31), regular, 10.5, BRAND.gray);
     y -= headH + 8;
     page.drawLine({ start: { x: M, y }, end: { x: M + TW, y }, thickness: 1.2, color: BRAND.vivid });
     y -= 14;
   };
 
   const footer = () => {
-    const left = `Emitido em ${emitted} · Deixa que eu Corrijo`;
-    txt(page, left, M, M - 16, regular, 8, BRAND.gray);
+    let fx = M;
+    if (schoolLogo && logo) {
+      const h = 14;
+      const w = (logo.width / logo.height) * h;
+      page.drawImage(logo, { x: M, y: M - 20, width: w, height: h });
+      fx += w + 8;
+    }
+    const left = `Emitido em ${emitted}${schoolLogo && logo ? "" : " · Deixa que eu Corrijo"}`;
+    txt(page, left, fx, M - 16, regular, 8, BRAND.gray);
     const right = `Página ${pageNo}`;
     txt(page, right, M + TW - regular.widthOfTextAtSize(right, 8), M - 16, regular, 8, BRAND.gray);
   };

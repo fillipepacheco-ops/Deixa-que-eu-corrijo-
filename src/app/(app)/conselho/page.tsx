@@ -6,6 +6,7 @@ import { loadClassResults } from "@/services/results-data";
 import { Card, EmptyState, PageHeader } from "@/components/ui/PageHeader";
 import { CouncilBoard, type CouncilStudent } from "@/components/council/CouncilBoard";
 import { periodKey, type FlagPeriods } from "@/lib/council/flags";
+import { schoolLogoUrl } from "@/services/assessment-data";
 import { finalGrade } from "@/lib/activities/score";
 import { controlScore, loadControls } from "@/services/activities-data";
 import { termFromDate } from "@/lib/assessment/term";
@@ -84,6 +85,31 @@ export default async function ConselhoPage({ searchParams }: { searchParams: Pro
     };
   });
 
+  // escola da turma (nome e logo para o PDF do conselho final); sem escola cadastrada, usa a da última avaliação da turma
+  const school = await (async () => {
+    const { data: cls } = await supabase.from("classes").select("school_id").eq("id", classId).maybeSingle();
+    let name: string | null = null;
+    let logoPath: string | null = null;
+    if (cls?.school_id) {
+      const { data: sc } = await supabase.from("schools").select("name, logo_path").eq("id", cls.school_id).maybeSingle();
+      name = (sc?.name as string | null) ?? null;
+      logoPath = (sc?.logo_path as string | null) ?? null;
+    }
+    if (!logoPath || !name) {
+      const { data: a } = await supabase
+        .from("assessments")
+        .select("school_name, school_logo_path")
+        .eq("class_id", classId)
+        .not("school_logo_path", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      name ??= (a?.school_name as string | null) ?? null;
+      logoPath ??= (a?.school_logo_path as string | null) ?? null;
+    }
+    return { name, logoUrl: await schoolLogoUrl(supabase, logoPath).catch(() => null) };
+  })();
+
   const link = (q: Record<string, string | number>) => {
     const p = new URLSearchParams({ turma: classId, b: String(term), ano: String(year), ...Object.fromEntries(Object.entries(q).map(([k, v]) => [k, String(v)])) });
     return `/conselho?${p.toString()}`;
@@ -134,6 +160,8 @@ export default async function ConselhoPage({ searchParams }: { searchParams: Pro
           ...activeControls.map((c) => ({ id: c.id, title: c.title, max: c.points, kind: "atividade" as const })),
         ]}
         students={students}
+        schoolName={school.name}
+        schoolLogoUrl={school.logoUrl}
       />
     </>
   );

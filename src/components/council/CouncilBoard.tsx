@@ -52,12 +52,17 @@ export function CouncilBoard({
   termLabel,
   assessments,
   students: initial,
+  schoolName = null,
+  schoolLogoUrl = null,
 }: {
   period: string;
   className: string;
   termLabel: string;
   assessments: Assessment[];
   students: CouncilStudent[];
+  /** Escola da turma: nome e link temporário da logo (vão no PDF do conselho final). */
+  schoolName?: string | null;
+  schoolLogoUrl?: string | null;
 }) {
   const [students, setStudents] = useState(initial);
   const [filter, setFilter] = useState<"todos" | "neuro" | "registros" | "abaixo" | "aprovados" | "pendentes">("todos");
@@ -164,6 +169,8 @@ export function CouncilBoard({
           className={className}
           termLabel={termLabel}
           assessments={assessments}
+          schoolName={schoolName}
+          schoolLogoUrl={schoolLogoUrl}
           onSaved={(ids, situacao) => setStudents((list) => list.map((s) => (ids.includes(s.id) ? { ...s, situacao } : s)))}
         />
       ) : mode === "registros" ? (
@@ -526,6 +533,8 @@ function FinalStatus({
   className,
   termLabel,
   assessments,
+  schoolName,
+  schoolLogoUrl,
   onSaved,
 }: {
   students: CouncilStudent[];
@@ -534,6 +543,8 @@ function FinalStatus({
   className: string;
   termLabel: string;
   assessments: Assessment[];
+  schoolName: string | null;
+  schoolLogoUrl: string | null;
   onSaved: (ids: string[], situacao: Situacao) => void;
 }) {
   const [busy, setBusy] = useState<Record<string, boolean>>({});
@@ -546,13 +557,13 @@ function FinalStatus({
     try {
       const [{ generateFinalStatusPdf }, ...files] = await Promise.all([
         import("@/lib/pdf/final-status-pdf"),
-        ...["/fonts/Carlito-Regular.ttf", "/fonts/Carlito-Bold.ttf", "/brand/logo.png"].map((u) =>
-          fetch(u)
+        ...["/fonts/Carlito-Regular.ttf", "/fonts/Carlito-Bold.ttf", "/brand/logo.png", schoolLogoUrl].map((u) =>
+          (u ? fetch(u) : Promise.reject(new Error("sem logo")))
             .then((r) => (r.ok ? r.arrayBuffer() : null))
             .catch(() => null),
         ),
       ]);
-      const [reg, bld, logo] = files as (ArrayBuffer | null)[];
+      const [reg, bld, logo, schoolLogo] = files as (ArrayBuffer | null)[];
       const bytes = await generateFinalStatusPdf({
         className,
         termLabel,
@@ -560,6 +571,8 @@ function FinalStatus({
         students: students.map((s) => ({ ...s, situacao: s.situacao ?? null })),
         fonts: reg && bld ? { regular: new Uint8Array(reg), bold: new Uint8Array(bld) } : null,
         logo: logo ? new Uint8Array(logo) : null,
+        schoolLogo: schoolLogo ? new Uint8Array(schoolLogo) : null,
+        schoolName,
       });
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
       const a = document.createElement("a");
