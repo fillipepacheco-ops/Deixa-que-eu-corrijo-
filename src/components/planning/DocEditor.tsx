@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { ArrowLeft, ChevronDown, Download, Eye, Save, Share2, Sparkles } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Eye, Save, Share2 } from "lucide-react";
 import { PdfViewer } from "@/components/viewer/PdfViewer";
 import { buttonClass } from "@/components/ui/button";
 import { PLAN_LABELS, type PlanContent, type PlanKey } from "@/lib/planning/types";
 import { fileNameFor } from "@/lib/planning/schedule";
-import { improveDoc, openPeriod, saveDoc } from "@/services/planning";
+import { openPeriod, saveDoc } from "@/services/planning";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { DeleteButton } from "./DeleteButton";
@@ -164,24 +164,6 @@ export function DocEditor({
           }
         >
           <Eye className="h-4 w-4" /> Ver PDF
-        </button>
-        <button
-          type="button"
-          className={buttonClass("secondary")}
-          disabled={pending}
-          onClick={() =>
-            act("ai", async () => {
-              if (!(await ensureSaved())) return;
-              const r = await improveDoc(doc.id);
-              if ("error" in r && r.error) setMsg({ ok: false, text: r.error });
-              else {
-                setContents((r as { contents: PlanContent[] }).contents);
-                setMsg({ ok: true, text: "Textos reescritos pela IA. Confira e ajuste o que quiser." });
-              }
-            })
-          }
-        >
-          <Sparkles className="h-4 w-4" /> {busy === "ai" ? "Escrevendo…" : "Melhorar com IA"}
         </button>
         {doc.routineId && doc.periodFrom && (
           <button

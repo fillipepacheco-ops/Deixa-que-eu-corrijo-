@@ -62,3 +62,16 @@ test("planejamento: conserta ligaduras quebradas e calcula os envios", () => {
   const u = upcoming("2027-01-22", 15, 2);
   assert.deepEqual(u[1], { from: "2027-02-06", to: "2027-02-20" });
 });
+
+import { suggestHabilidades } from "../src/lib/planning/bncc-match";
+const codes = (tema: string, disciplina: string, serie: string, extra = "") =>
+  suggestHabilidades({ text: `${tema}. ${extra}`, tema, disciplina, serie }).map((s) => s.match(/\((\w+)\)/)![1]);
+
+test("BNCC: liga o conteúdo às habilidades certas (e não inventa)", () => {
+  assert.ok(codes("Função afim: definição e gráfico; zero da função afim", "Matemática", "9º Ano").includes("EF09MA06"));
+  assert.ok(codes("Introdução a funções: plano e produto cartesiano; definição de função", "Matemática", "1º Ano").some((c) => c.startsWith("EM13MAT40")));
+  assert.ok(codes("Gênero notícia", "Língua Portuguesa", "7º ano", "estrutura, manchete, lide").includes("EF67LP10"));
+  assert.deepEqual(codes("Máquinas simples", "Ciências", "7º ano", "alavancas, roldanas e planos inclinados"), ["EF07CI01"]);
+  assert.ok(!codes("Números e operações; linguagem dos conjuntos", "Matemática", "1º Ano").includes("EM13MAT405"));
+  assert.deepEqual(codes("Leis de Newton", "Física", "1ª série", "força, massa e aceleração"), []);
+});

@@ -98,7 +98,7 @@ export function enrichBncc(contents: PlanContent[], lessons: AnnualLesson[] = []
         return /…$/.test(h) && h.length < t.length ? h : `(${code}) ${t}`;
       })
       .filter(Boolean);
-    if (!habilidades.length) habilidades = suggestHabilidades({ text, disciplina: c.disciplina, serie: c.serie });
+    if (!habilidades.length) habilidades = suggestHabilidades({ text, tema: c.tema, disciplina: c.disciplina, serie: c.serie });
     let competencias = c.competencias;
     if (!/matem/i.test(c.disciplina)) {
       const sug = suggestCompetencias({ text, disciplina: c.disciplina, serie: c.serie, em: isEM(lessons, c.serie) });

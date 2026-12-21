@@ -47,7 +47,7 @@ export function RoutineForm({
   const [groupMode, setGroupMode] = useState<"dia" | "periodo">(initial?.groupMode ?? "periodo");
   const [firstSend, setFirstSend] = useState(initial?.firstSend ?? "");
   const [intervalDays, setIntervalDays] = useState(initial?.intervalDays ?? 15);
-  const [useAi, setUseAi] = useState(initial?.useAi ?? true);
+  const useAi = initial?.useAi ?? true;
   const [reading, setReading] = useState("");
   const [error, setError] = useState("");
   const [saving, start] = useTransition();
@@ -222,12 +222,6 @@ export function RoutineForm({
               <input id="int" type="number" min={1} max={120} className="field" value={intervalDays} onChange={(e) => setIntervalDays(Number(e.target.value) || 15)} />
             </div>
           </div>
-          <label className="flex items-start gap-2 text-[14px] text-brand-900">
-            <input type="checkbox" className="mt-1" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-            <span>
-              <b>Escrever objetivos, critérios, tarefa e recado com IA</b> (sem isso, o app usa textos padrão).
-            </span>
-          </label>
           <div>
             <label className="label" htmlFor="rname">Nome</label>
             <input id="rname" className="field" value={name} onChange={(e) => setName(e.target.value)} />

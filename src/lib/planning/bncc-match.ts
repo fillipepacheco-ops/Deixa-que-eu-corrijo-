@@ -18,6 +18,9 @@ const STOP = new Set(
   ),
 );
 
+// palavras com sentidos diferentes entre disciplinas/assuntos: não bastam sozinhas para ligar uma habilidade
+const WEAK = new Set(["lingua", "dado", "lei", "leis", "modelo", "proces", "forma", "estrut", "elemen", "conjun", "relaca", "sistem", "regist", "texto", "tecnol", "concei"]);
+
 const norm = (s: string) =>
   s
     .normalize("NFD")
@@ -28,6 +31,7 @@ const stems = (s: string): string[] =>
     .split(/[^a-z0-9]+/)
     .filter((w) => w.length >= 4 && !STOP.has(w))
     // singular/plural e variações: "funções" = "função", "conjuntos" = "conjunto"
+    .map((w) => (w === "leis" ? "lei" : w))
     .map((w) => w.replace(/(oes|aes)$/, "ao").replace(/ais$/, "al").replace(/eis$/, "el").replace(/is$/, "il").replace(/s$/, ""))
     .map((w) => w.slice(0, 6));
 
@@ -76,8 +80,14 @@ function candidates(key: string, filter: (r: Row) => boolean): Cand[] {
   return c;
 }
 
-function rank(cands: Cand[], text: string) {
+function rank(cands: Cand[], text: string, tema = "") {
   const q = [...new Set(stems(text))];
+  // cada assunto do tema ("A; B; C"): a habilidade precisa ter as palavras principais de pelo menos um
+  const segs = tema
+    .split(/\s*(?:;|\s\/\s|\be outros\b)\s*/)
+    .map((t) => [...new Set(stems(t))])
+    .filter((x) => x.length);
+  const core = new Set(segs.flat());
   if (!q.length || !cands.length) return [];
   const df = new Map<string, number>();
   for (const c of cands) for (const s of new Set([...c.stems, ...c.oc])) df.set(s, (df.get(s) ?? 0) + 1);
@@ -88,10 +98,18 @@ function rank(cands: Cand[], text: string) {
       let inText = 0;
       let inOc = 0;
       for (const s of q) {
-        if (c.stems.has(s)) inText += idf(s);
-        else if (c.oc.has(s)) inOc += idf(s);
+        const w = core.has(s) ? 1.5 : 1;
+        if (c.stems.has(s)) inText += idf(s) * w;
+        else if (c.oc.has(s)) inOc += idf(s) * w;
       }
-      const score = inText > 0 ? inText + inOc * 0.5 : 0;
+      const anchored =
+        segs.length === 0 ||
+        segs.some((seg) => {
+          const hits = seg.filter((x) => c.stems.has(x));
+          // duas palavras do assunto, ou uma palavra rara (que quase só essa habilidade tem)
+          return hits.length >= Math.min(2, seg.length) || hits.some((x) => idf(x) >= 2.5 && !WEAK.has(x));
+        });
+      const score = inText > 0 && anchored ? inText + inOc * 0.5 : 0;
       return { code: c.row[0], text: c.row[1], score };
     })
     .filter((x) => x.score > 0)
@@ -107,7 +125,7 @@ export function bnccText(code: string): string | null {
  * Habilidades mais próximas do conteúdo, para a disciplina e o ano da turma.
  * Devolve no formato "(CÓDIGO) texto oficial".
  */
-export function suggestHabilidades(opts: { text: string; disciplina: string; serie: string; max?: number }): string[] {
+export function suggestHabilidades(opts: { text: string; tema?: string; disciplina: string; serie: string; max?: number }): string[] {
   const subj = subjectOf(opts.disciplina);
   if (!subj) return [];
   const st = stageOf(opts.serie);
@@ -124,13 +142,13 @@ export function suggestHabilidades(opts: { text: string; disciplina: string; ser
   // escolhe o grupo (Fundamental x Médio) em que o conteúdo combina melhor
   let best: ReturnType<typeof rank> = [];
   for (const [i, p] of pools.entries()) {
-    const r = rank(p, opts.text);
+    const r = rank(p, opts.text, opts.tema);
     // 1º a 3º ano sem indicação: o Médio leva vantagem (quem usa ficha quinzenal costuma ser dos anos finais/Médio)
     const bonus = st.ef && st.ef <= 3 && st.em && i === pools.length - 1 ? 1.5 : 1;
     if ((r[0]?.score ?? 0) * bonus > (best[0]?.score ?? 0)) best = r;
   }
   if (finals && (best[0]?.score ?? 0) < 5) {
-    const r = rank(finals, opts.text);
+    const r = rank(finals, opts.text, opts.tema);
     if ((r[0]?.score ?? 0) >= 6 && (r[0]?.score ?? 0) > (best[0]?.score ?? 0)) best = r;
   }
   if (process.env.BNCC_DEBUG) console.log(best.slice(0, 4).map((x) => x.code + ":" + x.score.toFixed(1)).join(" "));
@@ -139,7 +157,7 @@ export function suggestHabilidades(opts: { text: string; disciplina: string; ser
   if (!best.length || best[0].score < thr) return [];
   const top = best[0].score;
   return best
-    .filter((x) => x.score >= top * 0.55)
+    .filter((x) => x.score >= top * 0.7)
     .slice(0, opts.max ?? 3)
     .map((x) => `(${x.code}) ${x.text}`);
 }

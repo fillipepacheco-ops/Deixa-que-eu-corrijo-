@@ -3,19 +3,13 @@
  * e para ler planejamentos anuais em formatos que o leitor automático não entende.
  * Se a IA não estiver disponível, o app segue com as regras de content.ts.
  */
-import { headers } from "next/headers";
 import type { AnnualLesson, PlanContent } from "./types";
 
 const MODEL = "anthropic/claude-haiku-5.5";
 
+/** A IA só é usada se houver uma chave configurada (hoje o app funciona sem IA). */
 async function token(): Promise<string | null> {
-  if (process.env.AI_GATEWAY_API_KEY) return process.env.AI_GATEWAY_API_KEY;
-  if (process.env.VERCEL_OIDC_TOKEN) return process.env.VERCEL_OIDC_TOKEN;
-  try {
-    return (await headers()).get("x-vercel-oidc-token");
-  } catch {
-    return null;
-  }
+  return process.env.AI_GATEWAY_API_KEY || null;
 }
 
 async function askJson<T>(system: string, user: string, maxTokens = 2000): Promise<T | null> {
