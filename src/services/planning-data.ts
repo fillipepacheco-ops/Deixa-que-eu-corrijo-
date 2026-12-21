@@ -2,6 +2,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AnnualLesson, PlanContent, TemplateInfo } from "@/lib/planning/types";
 import { fillTemplate, sameOption } from "@/lib/planning/fill";
+import { readPdfItems } from "@/lib/planning/pdf-items";
+import { detectTemplate } from "@/lib/planning/template";
 import { DEFAULTS, type SetupDefaults } from "@/lib/planning/content";
 import { contentsFor } from "@/lib/planning/schedule";
 import { improveWithAI } from "@/lib/planning/ai";
@@ -100,9 +102,31 @@ export async function loadTemplatePdf(supabase: SupabaseClient, id: string) {
   return { id: data.id as string, name: data.name as string, info: data.info as TemplateInfo, pdf: b64ToBytes(data.pdf_base64 as string) };
 }
 
+/**
+ * Relê o modelo com a versão atual do leitor (melhorias valem também para modelos
+ * já enviados), mantendo a cor de fundo medida no envio. Se falhar, usa o que foi salvo.
+ */
+async function freshInfo(pdf: Uint8Array, saved: TemplateInfo): Promise<TemplateInfo> {
+  try {
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const { items, pages } = await readPdfItems(pdfjs, pdf);
+    const info = detectTemplate(items, pages);
+    if (info.fields.length < Math.max(3, saved.fields.length * 0.6)) return saved;
+    for (const f of info.fields) {
+      if (f.type !== "lines") continue;
+      const old = saved.fields.find((o) => o.type === "lines" && o.key === f.key && o.page === f.page);
+      if (old && old.type === "lines" && old.bg) f.bg = old.bg;
+    }
+    return info;
+  } catch (e) {
+    console.error("planejamento: releitura do modelo falhou", e);
+    return saved;
+  }
+}
+
 export async function renderPlanPdf(pdf: Uint8Array, info: TemplateInfo, contents: PlanContent[]) {
-  const fonts = await loadExamFonts();
-  return fillTemplate(pdf, info, contents, fonts?.regular ?? null);
+  const [fonts, current] = await Promise.all([loadExamFonts(), freshInfo(pdf, info)]);
+  return fillTemplate(pdf, current, contents, fonts?.regular ?? null);
 }
 
 export async function buildDocPdf(supabase: SupabaseClient, docId: string, item?: number) {

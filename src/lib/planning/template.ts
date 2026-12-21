@@ -118,7 +118,8 @@ export function detectTemplate(raw: PdfItem[], pages: PdfPageSize[]): TemplateIn
   for (const it of items) {
     if (used.has(it)) continue;
     const s = it.str.trim();
-    const size = Math.min(10, Math.max(7, it.h * 0.92));
+    // mesmo tamanho dos rótulos do modelo
+    const size = Math.min(11.5, Math.max(8, it.h * 1.1)); // Calibri parece menor que Arial no mesmo tamanho
 
     // títulos de seção
     if (HEADING.test(s) && !s.includes("_")) {
@@ -250,6 +251,30 @@ export function detectTemplate(raw: PdfItem[], pages: PdfPageSize[]): TemplateIn
     ) as Extract<TemplateField, { type: "lines" }> | undefined;
     if (group) group.lines.push({ x: h.x, y: h.y, w: h.w, bx: h.bx });
     else fields.push({ type: "lines", key: h.key, page: h.page, lines: [{ x: h.x, y: h.y, w: h.w, bx: h.bx }], size: h.size, bullets: h.bullet || undefined });
+  }
+
+  // campos de uma linha podem usar o espaço livre à direita (ex.: "Data: __/__/__" com o período)
+  for (const f of fields) {
+    if (f.type !== "text") continue;
+    const start = f.cover?.x ?? f.x;
+    const next = items
+      .filter((o) => o.page === f.page && Math.abs(o.y - f.y) < Math.max(2, o.h * 0.4) && o.x > start + 4)
+      .filter((o) => !(o.x <= f.x + f.w - 1 && /^[_\s\/.]+$/.test(o.str.trim())))
+      .sort((a, b) => a.x - b.x)[0];
+    const limit = (next ? next.x : (pages[f.page - 1]?.width ?? 600) - 45) - 10;
+    if (limit - f.x > f.w) f.w = limit - f.x;
+  }
+
+  // espaço livre abaixo de cada grupo de linhas (até o próximo texto da mesma coluna)
+  for (const f of fields) {
+    if (f.type !== "lines" || f.bullets) continue;
+    const last = f.lines[f.lines.length - 1];
+    const pitch = f.lines.length > 1 ? f.lines[0].y - f.lines[1].y : f.size * 1.5;
+    const below = items
+      .filter((o) => o.page === f.page && o.y < last.y - 2 && o.x < last.x + last.w && o.x + o.w > last.x)
+      .sort((a, b) => b.y - a.y)[0];
+    const floor = below ? below.y + below.h + f.size * 1.6 : last.y - pitch * 1.6;
+    f.bottom = Math.min(last.y - 1, Math.max(last.y - pitch * 1.6, floor));
   }
 
   return { pages: pages.map((p) => ({ width: p.width, height: p.height })), fields, ignored: [...ignored] };

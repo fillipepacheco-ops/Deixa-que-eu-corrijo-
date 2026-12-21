@@ -120,10 +120,22 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
       const cw = f.cover?.w ?? f.w + 2;
       page.drawRectangle({ x: cx - 0.5, y: f.y - f.size * 0.35, width: cw + 1.5, height: f.size * 1.55, color: WHITE });
     }
-    let size = f.size;
+    // mantém a letra do modelo (no máximo 1 ponto menor); se não couber, resume
     const room = Math.max(f.w, 40);
-    while (size > 7.5 && font.widthOfTextAtSize(value, size) > room) size -= 0.5;
-    page.drawText(ellipsize(font, value, size, room), { x: f.cover ? f.cover.x + 2.5 : f.x, y: f.cover || f.date ? f.y : f.y + 1.3, size, font, color: INK });
+    let size = f.size;
+    let text = value;
+    while (size > f.size - 1 && font.widthOfTextAtSize(text, size) > room) size -= 0.25;
+    if (font.widthOfTextAtSize(text, size) > room) {
+      const parts = value.split(/\s*(?:;|\s\/\s)\s*/).filter(Boolean);
+      for (let n = parts.length - 1; n >= 1; n--) {
+        const t = `${parts.slice(0, n).join("; ")} e outros`;
+        if (font.widthOfTextAtSize(t, size) <= room) {
+          text = t;
+          break;
+        }
+      }
+    }
+    page.drawText(ellipsize(font, text, size, room), { x: f.cover ? f.cover.x + 2.5 : f.x, y: f.cover || f.date ? f.y : f.y + 1.3, size, font, color: INK });
     return;
   }
 
@@ -147,26 +159,30 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
   const minW = Math.min(...lines.map((l) => l.w)) - 3;
   const x0 = Math.min(...lines.map((l) => l.x)) + 1.5;
   // 1) uma linha de texto em cada linha do modelo (mesmo tamanho de letra do modelo)
-  for (const size of [f.size, f.size - 0.5, f.size - 1]) {
+  for (const size of [f.size, f.size - 0.5, f.size - 1, f.size - 1.5]) {
     const rows = layout(font, items, size, minW);
     if (rows.length <= lines.length) {
       rows.forEach((r, i) => drawRow(page, font, r, lines[i].x + 1.5, lines[i].y + 1.3, size, minW));
       return;
     }
   }
-  // 2) não coube: apaga as linhas pontilhadas desse campo e escreve um parágrafo
-  //    justificado no espaço todo, sem passar por cima de nada
-  for (const l of lines) page.drawRectangle({ x: l.x - 1, y: l.y - 3, width: l.w + 2, height: 4.2, color: WHITE });
-  const top = lines[0].y + pitch * 0.42;
-  const bottom = lines[lines.length - 1].y - 1;
-  for (let size = f.size - 1; ; size = Math.max(6, size - 0.25)) {
-    const lead = size * 1.18;
+  // 2) não coube: apaga as linhas desse campo (na cor do fundo) e escreve um parágrafo
+  //    justificado ocupando o espaço livre do quadro, com a maior letra que couber
+  const bg = f.bg ? rgb(f.bg[0], f.bg[1], f.bg[2]) : WHITE;
+  for (const l of lines) page.drawRectangle({ x: l.x - 1, y: l.y - 3, width: l.w + 2, height: 4.2, color: bg });
+  const roomAbove = pitch - f.size * 1.15;
+  const top = lines[0].y + (roomAbove > f.size * 0.5 ? Math.min(pitch * 0.42, roomAbove) : 1.3);
+  const bottom = Math.min(lines[lines.length - 1].y - 1, f.bottom ?? lines[lines.length - 1].y - 1);
+  for (let size = f.size - 0.5; ; size = Math.max(5.5, size - 0.25)) {
+    const lead = size * 1.32;
     const capacity = Math.floor((top - bottom) / lead) + 1;
     const rows = layout(font, items, size, minW);
-    if (rows.length <= capacity || size <= 6) {
+    if (rows.length <= capacity || size <= 5.5) {
+      // sobra espaço: distribui as linhas pela altura (fica mais harmônico), sem passar de 1,8×
+      const spread = rows.length > 1 ? Math.min(size * 1.8, Math.max(lead, (top - bottom) / (rows.length - 1))) : lead;
       rows.slice(0, capacity).forEach((r, i) => {
         const last = i === capacity - 1 && rows.length > capacity;
-        drawRow(page, font, last ? { text: ellipsize(font, r.text + " …", size, minW), last: true } : r, x0, top - i * lead, size, minW);
+        drawRow(page, font, last ? { text: ellipsize(font, r.text + " …", size, minW), last: true } : r, x0, top - i * spread, size, minW);
       });
       return;
     }

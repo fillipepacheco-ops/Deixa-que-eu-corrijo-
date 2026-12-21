@@ -12,6 +12,42 @@ import { PLAN_LABELS, type TemplateInfo } from "@/lib/planning/types";
 import { createTemplate } from "@/services/planning";
 import { sampleContent } from "./sample";
 
+/**
+ * Mede a cor do fundo atrás das linhas de cada campo (ex.: quadro cinza da BNCC),
+ * para o app apagar as linhas na mesma cor quando o texto precisar de mais espaço.
+ */
+async function sampleBackgrounds(pdfjs: Awaited<ReturnType<typeof loadPdfJs>>, bytes: Uint8Array, info: TemplateInfo) {
+  const task = pdfjs.getDocument({ data: bytes.slice() });
+  try {
+    const doc = await task.promise;
+    const scale = 1.5;
+    for (let p = 1; p <= doc.numPages; p++) {
+      const fields = info.fields.filter((f) => f.type === "lines" && f.page === p);
+      if (!fields.length) continue;
+      const page = await doc.getPage(p);
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(vp.width);
+      canvas.height = Math.ceil(vp.height);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+      await page.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
+      for (const f of fields) {
+        if (f.type !== "lines") continue;
+        const l = f.lines[0];
+        const x = Math.round((l.x + Math.min(20, l.w / 3)) * scale);
+        const y = Math.round((vp.height / scale - (l.y + 5)) * scale);
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        f.bg = [d[0] / 255, d[1] / 255, d[2] / 255];
+      }
+      page.cleanup();
+    }
+  } catch {
+    /* sem a cor, o app usa branco */
+  } finally {
+    await task.destroy();
+  }
+}
+
 function toBase64(bytes: Uint8Array) {
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -52,6 +88,7 @@ export function TemplateUpload({ schools, defaultSchool }: { schools: { id: stri
       if (!items.length) throw new Error("Este PDF não tem texto (parece uma imagem escaneada). Envie o arquivo original do modelo.");
       const found = detectTemplate(items, pages);
       if (found.fields.length < 3) throw new Error("Não encontrei campos para preencher neste arquivo. Ele tem linhas “____” ou rótulos como “Professor(a):”?");
+      await sampleBackgrounds(pdfjs, bytes, found);
       setFile({ name: f.name, bytes });
       setInfo(found);
       setName((n) => n || f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim());
