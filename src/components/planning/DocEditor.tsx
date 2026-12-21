@@ -61,7 +61,6 @@ export function DocEditor({
   };
 
   const pdfUrl = `/api/planejamento/${doc.id}/pdf`;
-  const shareText = `${doc.title}${contents[0]?.professor ? ` – ${contents[0].professor}` : ""}`;
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare("share" in navigator), []);
 
@@ -92,7 +91,8 @@ export function DocEditor({
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     if (nav.canShare?.({ files: [file] })) {
       try {
-        await nav.share({ files: [file], title: doc.title, text: shareText });
+        // só o PDF: com texto junto, o iPhone/iPad salva um arquivo "texto" a mais
+        await nav.share({ files: [file] });
       } catch {
         /* cancelou */
       }
