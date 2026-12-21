@@ -5,9 +5,9 @@ import { Loader2 } from "lucide-react";
 import { loadPdfJs, renderPdfPages } from "./render-pdf";
 
 /** Mostra o PDF gerado dentro do app, página por página. */
-export function PdfViewer({ src }: { src: string }) {
+export function PdfViewer({ src, what = "a prova" }: { src: string; what?: string }) {
   const box = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<string>("Montando a prova…");
+  const [status, setStatus] = useState<string>(`Montando ${what}…`);
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export function PdfViewer({ src }: { src: string }) {
     (async () => {
       try {
         setError("");
-        setStatus("Montando a prova…");
+        setStatus(`Montando ${what}…`);
         const [pdfjs, res] = await Promise.all([
           loadPdfJs(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString()),
           fetch(src, { cache: "no-store" }),
@@ -32,7 +32,7 @@ export function PdfViewer({ src }: { src: string }) {
           onPage: (n, total) => !cancelled && setStatus(n < total ? `Página ${n} de ${total}…` : ""),
         });
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Não foi possível mostrar a prova.");
+        if (!cancelled) setError(e instanceof Error ? e.message : `Não foi possível mostrar ${what}.`);
       }
     })();
     return () => {

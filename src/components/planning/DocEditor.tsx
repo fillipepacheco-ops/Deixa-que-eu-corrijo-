@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { ChevronDown, Download, Eye, Save, Share2, Sparkles } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Eye, Save, Share2, Sparkles } from "lucide-react";
+import { PdfViewer } from "@/components/viewer/PdfViewer";
 import { buttonClass } from "@/components/ui/button";
 import { PLAN_LABELS, type PlanContent, type PlanKey } from "@/lib/planning/types";
 import { fileNameFor } from "@/lib/planning/schedule";
@@ -30,6 +31,7 @@ export function DocEditor({
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState("");
+  const [preview, setPreview] = useState<string | null>(null);
   const shown = ORDER.filter((k) => keys.includes(k) || k === "tema" || k === "objeto");
 
   const update = (i: number, k: PlanKey, v: string | string[]) => {
@@ -122,6 +124,26 @@ export function DocEditor({
 
   const all = contents.map((_, i) => i);
 
+  if (preview) {
+    // PDF dentro do app, com botão para voltar (no app instalado não há barra do navegador)
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col bg-brand-50">
+        <div className="flex items-center gap-2 border-b border-line bg-white px-3 py-2" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
+          <button type="button" className={buttonClass()} onClick={() => setPreview(null)}>
+            <ArrowLeft className="h-4 w-4" /> Voltar
+          </button>
+          <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-brand-900">{doc.title}</span>
+          <button type="button" className={buttonClass("secondary")} disabled={pending} onClick={() => act("share", () => share(preview.includes("item=") ? [Number(new URL(preview, location.href).searchParams.get("item"))] : all))}>
+            <Share2 className="h-4 w-4" /> Compartilhar
+          </button>
+        </div>
+        <div className="flex-1 overflow-auto p-2">
+          <PdfViewer key={preview} src={preview} what="o planejamento" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="sticky top-0 z-10 -mx-1 flex flex-wrap gap-2 bg-brand-50/90 px-1 py-2 backdrop-blur">
@@ -134,11 +156,11 @@ export function DocEditor({
           disabled={pending}
           onClick={() =>
             act("preview", async () => {
-              if (await ensureSaved()) window.open(pdfUrl, "_blank");
+              if (await ensureSaved()) setPreview(`${pdfUrl}?t=${Date.now()}`);
             })
           }
         >
-          <Eye className="h-4 w-4" /> Ver todos
+          <Eye className="h-4 w-4" /> Ver PDF
         </button>
         <button
           type="button"
@@ -199,7 +221,7 @@ export function DocEditor({
               disabled={pending}
               onClick={() =>
                 act(`v${i}`, async () => {
-                  if (await ensureSaved()) window.open(`${pdfUrl}?item=${i}`, "_blank");
+                  if (await ensureSaved()) setPreview(`${pdfUrl}?item=${i}&t=${Date.now()}`);
                 })
               }
             >

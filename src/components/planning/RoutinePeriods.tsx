@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
@@ -38,30 +37,27 @@ export function RoutinePeriods({ routineId, periods }: { routineId: string; peri
               <p className="text-[13px] text-muted">{p.days.length ? `Aulas: ${p.days.join(", ")}` : "Sem aulas"}</p>
               {p.topics.length > 0 && <p className="truncate text-[13px] text-muted">{p.topics.join(" · ")}</p>}
             </div>
-            {p.days.length > 0 &&
-              (p.docId ? (
-                <Link href={`/planejamento/${p.docId}`} className={buttonClass("secondary")}>
-                  <FileText className="h-4 w-4" /> Abrir
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className={buttonClass(p.current ? "primary" : "secondary")}
-                  disabled={pending}
-                  onClick={() => {
-                    setBusy(p.from);
-                    setMsg("");
-                    start(async () => {
-                      const r = await openPeriod(routineId, p.from);
-                      setBusy("");
-                      if ("error" in r && r.error) setMsg(r.error);
-                      else router.push(`/planejamento/${(r as unknown as { id: string }).id}`);
-                    });
-                  }}
-                >
-                  {busy === p.from ? "Montando…" : "Montar planejamento"}
-                </button>
-              ))}
+            {p.days.length > 0 && (
+              <button
+                type="button"
+                className={buttonClass(p.current || !p.docId ? "primary" : "secondary")}
+                disabled={pending}
+                onClick={() => {
+                  setBusy(p.from);
+                  setMsg("");
+                  start(async () => {
+                    // sempre passa por aqui: remonta a ficha se o formato mudou
+                    const r = await openPeriod(routineId, p.from);
+                    setBusy("");
+                    if ("error" in r && r.error) setMsg(r.error);
+                    else router.push(`/planejamento/${(r as unknown as { id: string }).id}`);
+                  });
+                }}
+              >
+                <FileText className="h-4 w-4" />
+                {busy === p.from ? "Montando…" : p.docId ? "Abrir" : "Montar planejamento"}
+              </button>
+            )}
           </div>
         ))}
       </div>
