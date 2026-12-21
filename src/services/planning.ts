@@ -6,7 +6,7 @@ import type { AnnualLesson, PlanContent, TemplateInfo } from "@/lib/planning/typ
 import { buildContent, type SetupDefaults } from "@/lib/planning/content";
 import { docTitle, periodOf } from "@/lib/planning/schedule";
 import { annualWithAI, improveWithAI } from "@/lib/planning/ai";
-import { alignOptions, generateContents, missingTable, templateShape, withDefaults, type RoutineRow } from "./planning-data";
+import { alignOptions, enrichBncc, generateContents, missingTable, templateShape, withDefaults, type RoutineRow } from "./planning-data";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const done = () => revalidatePath("/planejamento", "layout");
@@ -183,7 +183,7 @@ export async function createSingleDoc(input: {
   };
   const d = withDefaults(input.defaults);
   const shape = templateShape(tpl.info as TemplateInfo);
-  let content = alignOptions([buildContent([lesson], d)], shape)[0];
+  let content = enrichBncc(alignOptions([buildContent([lesson], d)], shape), [lesson])[0];
   if (!codes.length && input.habilidades.trim()) content.habilidades = [input.habilidades.trim()];
   const better = await improveWithAI([{ lessons: [lesson], draft: content }], shape, shape.limits, true);
   if (better) content = better[0];
@@ -218,8 +218,7 @@ export async function improveDoc(id: string) {
   const shape = templateShape(tpl.info as TemplateInfo);
   const contents = doc.contents as PlanContent[];
   const fake = (c: PlanContent): AnnualLesson => ({ date: "", bimestre: null, kind: "Conteúdo", aulas: [{ titulo: c.tema, descricao: c.objeto }], bncc: [], ref: c.paginas });
-  const better = await improveWithAI(contents.map((c) => ({ lessons: [fake(c)], draft: c })), shape, shape.limits, true);
-  if (!better) return { error: "A IA não respondeu agora. Tente de novo em instantes." };
+  const better = (await improveWithAI(contents.map((c) => ({ lessons: [fake(c)], draft: c })), shape, shape.limits, true)) ?? enrichBncc(contents);
   const { error } = await supabase.from("plan_docs").update({ contents: better }).eq("id", id);
   if (error) return { error: dbError(error.message) };
   done();

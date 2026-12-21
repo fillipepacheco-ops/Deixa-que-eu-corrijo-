@@ -7,6 +7,8 @@ import { detectTemplate } from "@/lib/planning/template";
 import { DEFAULTS, type SetupDefaults } from "@/lib/planning/content";
 import { contentsFor } from "@/lib/planning/schedule";
 import { improveWithAI } from "@/lib/planning/ai";
+import { bnccText, suggestCompetencias, suggestHabilidades } from "@/lib/planning/bncc-match";
+import { isEM } from "@/lib/planning/content";
 import { loadExamFonts } from "./assessment-data";
 import { classIdsOfCurrent } from "./school-context";
 
@@ -79,6 +81,33 @@ export function alignOptions(contents: PlanContent[], shape: { recursos: string[
   return contents.map((c) => ({ ...c, recursos: align(c.recursos, shape.recursos), avaliacao: align(c.avaliacao, shape.avaliacao) }));
 }
 
+/**
+ * Completa com a BNCC oficial (todas as disciplinas, sem IA):
+ * - código sem texto → texto oficial; sem habilidades → as mais ligadas ao conteúdo;
+ * - competências específicas da disciplina da turma (as de Matemática já vêm prontas).
+ */
+export function enrichBncc(contents: PlanContent[], lessons: AnnualLesson[] = []): PlanContent[] {
+  return contents.map((c) => {
+    const text = `${c.tema}. ${c.objeto}`;
+    let habilidades = c.habilidades
+      .map((h) => {
+        // código (com ou sem texto) → texto oficial do MEC
+        const code = h.trim().match(/^\(?([A-Z]{2}\d{2}[A-Z]{2,3}\d{2,3}[A-Z]?)\)?/)?.[1];
+        const t = code ? bnccText(code) : null;
+        if (!t) return h;
+        return /…$/.test(h) && h.length < t.length ? h : `(${code}) ${t}`;
+      })
+      .filter(Boolean);
+    if (!habilidades.length) habilidades = suggestHabilidades({ text, disciplina: c.disciplina, serie: c.serie });
+    let competencias = c.competencias;
+    if (!/matem/i.test(c.disciplina)) {
+      const sug = suggestCompetencias({ text, disciplina: c.disciplina, serie: c.serie, em: isEM(lessons, c.serie) });
+      if (sug.length) competencias = sug;
+    }
+    return { ...c, habilidades, competencias };
+  });
+}
+
 /** Conteúdo de um envio: regras e, se der, a IA melhora as partes pedagógicas. */
 export async function generateContents(
   lessons: AnnualLesson[],
@@ -90,7 +119,8 @@ export async function generateContents(
   useAi: boolean,
 ): Promise<{ contents: PlanContent[]; ai: boolean }> {
   const shape = templateShape(info);
-  const drafts = alignOptions(contentsFor(lessons, from, to, defaults, mode), shape);
+  const inPeriod = lessons.filter((l) => l.date >= from && l.date <= to);
+  const drafts = enrichBncc(alignOptions(contentsFor(lessons, from, to, defaults, mode), shape), inPeriod);
   if (!useAi || !drafts.length) return { contents: drafts, ai: false };
   const inRange = lessons.filter((l) => l.date >= from && l.date <= to).sort((a, b) => a.date.localeCompare(b.date));
   const items = mode === "periodo" ? [{ lessons: inRange, draft: drafts[0] }] : drafts.map((d, i) => ({ lessons: [inRange[i]], draft: d }));
