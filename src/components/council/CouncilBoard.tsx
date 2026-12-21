@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowLeft, Brain, Check, CheckCircle2, ChevronRight, Copy, Hourglass, ListChecks, Loader2, MessageCircle, NotebookPen, Table2, UserMinus, X, XCircle } from "lucide-react";
+import { ArrowLeft, Brain, Check, CheckCircle2, ChevronRight, Copy, FileDown, Hourglass, ListChecks, Loader2, MessageCircle, NotebookPen, Table2, UserMinus, X, XCircle } from "lucide-react";
 import { COUNCIL_FLAGS, NEURO_SUGGESTIONS, cleanPeriods, periodActive, periodLabel, type FlagPeriods } from "@/lib/council/flags";
 import { saveFinalStatus as saveSituacao, saveNeuroFast as saveNeuro, saveRecord as saveCouncilRecord } from "@/lib/council/save";
 
@@ -161,6 +161,9 @@ export function CouncilBoard({
           students={students}
           period={period}
           title={`${className} · ${termLabel}`}
+          className={className}
+          termLabel={termLabel}
+          assessments={assessments}
           onSaved={(ids, situacao) => setStudents((list) => list.map((s) => (ids.includes(s.id) ? { ...s, situacao } : s)))}
         />
       ) : mode === "registros" ? (
@@ -520,16 +523,58 @@ function FinalStatus({
   students,
   period,
   title,
+  className,
+  termLabel,
+  assessments,
   onSaved,
 }: {
   students: CouncilStudent[];
   period: string;
   title: string;
+  className: string;
+  termLabel: string;
+  assessments: Assessment[];
   onSaved: (ids: string[], situacao: Situacao) => void;
 }) {
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [making, setMaking] = useState(false);
+  const downloadPdf = async () => {
+    setMaking(true);
+    setError("");
+    try {
+      const [{ generateFinalStatusPdf }, ...files] = await Promise.all([
+        import("@/lib/pdf/final-status-pdf"),
+        ...["/fonts/Carlito-Regular.ttf", "/fonts/Carlito-Bold.ttf", "/brand/logo.png"].map((u) =>
+          fetch(u)
+            .then((r) => (r.ok ? r.arrayBuffer() : null))
+            .catch(() => null),
+        ),
+      ]);
+      const [reg, bld, logo] = files as (ArrayBuffer | null)[];
+      const bytes = await generateFinalStatusPdf({
+        className,
+        termLabel,
+        assessments,
+        students: students.map((s) => ({ ...s, situacao: s.situacao ?? null })),
+        fonts: reg && bld ? { regular: new Uint8Array(reg), bold: new Uint8Array(bld) } : null,
+        logo: logo ? new Uint8Array(logo) : null,
+      });
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Conselho final - ${className} - ${termLabel}.pdf`.replace(/[|/\\:*?"<>]/g, "-").replace(/\s+/g, " ");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch {
+      setError("Não deu para gerar o PDF. Tente de novo.");
+    } finally {
+      setMaking(false);
+    }
+  };
   const list = students.filter((s) => !s.inactive);
   const groups = {
     aprovado: list.filter((s) => s.situacao === "aprovado"),
@@ -594,6 +639,14 @@ function FinalStatus({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="mr-auto text-[13px] font-semibold text-muted">Enviar para a gestão:</span>
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={making}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-900 px-3 py-2 text-[13px] font-bold text-white disabled:opacity-70"
+          >
+            {making ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} {making ? "Gerando…" : "Baixar PDF"}
+          </button>
           <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[13px] font-bold text-brand-900 ring-1 ring-line">
             {copied ? <Check size={15} className="text-brand-700" /> : <Copy size={15} />} {copied ? "Copiado" : "Copiar lista"}
           </button>
