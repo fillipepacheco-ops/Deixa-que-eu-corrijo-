@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Brain, Check, ClipboardList, ListChecks, Loader2, Moon, NotebookPen, Table2, X } from "lucide-react";
+import { ArrowLeft, Brain, Check, ChevronRight, ListChecks, Loader2, NotebookPen, Table2, UserMinus, X } from "lucide-react";
 import { COUNCIL_FLAGS, NEURO_SUGGESTIONS, cleanPeriods, periodActive, periodLabel, type FlagPeriods } from "@/lib/council/flags";
 import { saveCouncilRecord, saveNeuro } from "@/services/council";
 
@@ -77,6 +77,25 @@ export function CouncilBoard({
     </button>
   );
 
+  const action = (id: Exclude<typeof mode, "lista">, label: string, Icon: typeof Table2, iconTone: string) => {
+    const on = mode === id;
+    return (
+      <button
+        type="button"
+        onClick={() => setMode(on ? "lista" : id)}
+        aria-pressed={on}
+        className={`inline-flex items-center gap-2 rounded-xl py-1.5 pr-3.5 pl-1.5 text-[14px] font-bold transition ${
+          on ? "bg-brand-900 text-white shadow-sm" : "bg-white text-brand-900 ring-1 ring-line hover:ring-brand-200"
+        }`}
+      >
+        <span className={`grid h-7 w-7 place-items-center rounded-lg ${on ? "bg-white/15 text-white" : iconTone}`}>
+          <Icon size={16} />
+        </span>
+        {label}
+      </button>
+    );
+  };
+
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
@@ -98,37 +117,17 @@ export function CouncilBoard({
         </div>
         <div className="flex flex-wrap gap-2">
           {mode !== "lista" && (
-            <button type="button" onClick={() => setMode("lista")} className="rounded-xl bg-brand-900 px-3.5 py-2 text-[14px] font-bold text-white">
-              Voltar à lista
+            <button
+              type="button"
+              onClick={() => setMode("lista")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-900 px-3.5 py-2 text-[14px] font-bold text-white"
+            >
+              <ArrowLeft size={16} /> Voltar à lista
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setMode(mode === "notas" ? "lista" : "notas")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
-              mode === "notas" ? "bg-brand-700 text-white" : "bg-brand-50 text-brand-800 ring-1 ring-brand-200"
-            }`}
-          >
-            <Table2 size={16} /> Tabela de notas
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode(mode === "registros" ? "lista" : "registros")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
-              mode === "registros" ? "bg-sky-700 text-white" : "bg-sky-50 text-sky-800 ring-1 ring-sky-200"
-            }`}
-          >
-            <ListChecks size={16} /> Marcar registros da turma
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode(mode === "neuro" ? "lista" : "neuro")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold ${
-              mode === "neuro" ? "bg-violet-700 text-white" : "bg-violet-50 text-violet-800 ring-1 ring-violet-200"
-            }`}
-          >
-            <Brain size={16} /> Classificar neurodivergência
-          </button>
+          {action("notas", "Tabela de notas", Table2, "text-brand-700 bg-brand-50")}
+          {action("registros", "Marcar registros", ListChecks, "text-sky-700 bg-sky-50")}
+          {action("neuro", "Neurodivergência", Brain, "text-violet-700 bg-violet-50")}
         </div>
       </div>
 
@@ -149,28 +148,46 @@ export function CouncilBoard({
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
             {shown.length === 0 && <li className="p-6 text-center text-[14px] text-muted">Ninguém neste filtro.</li>}
             {shown.map((s) => (
-              <li key={s.id} className={s.neuro ? "bg-violet-50/70 shadow-[inset_4px_0_0_0_rgb(139_92_246)]" : s.inactive ? "bg-gray-50" : ""}>
-                <button type="button" onClick={() => setOpenId(s.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-brand-50/40">
-                  <span className="w-6 shrink-0 text-right text-[13px] font-bold tabular-nums text-muted">{s.roll ?? "–"}</span>
+              <li key={s.id} className={s.neuro ? "bg-violet-50/60 shadow-[inset_3px_0_0_0_rgb(139_92_246)]" : s.inactive ? "bg-gray-50/80" : ""}>
+                <button
+                  type="button"
+                  onClick={() => setOpenId(s.id)}
+                  className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-brand-50/40"
+                >
+                  <Avatar s={s} />
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[15px] font-semibold ${s.inactive ? "text-gray-400" : "text-brand-900"}`}>{s.name}</span>
+                    <span className={`block truncate text-[15px] font-bold ${s.inactive ? "text-gray-400" : "text-brand-900"}`}>{s.name}</span>
                     {assessments.length > 0 && (
-                      <span className="mt-0.5 block truncate text-[12px] text-muted">
-                        {assessments
-                          .map((a, i) => `${short(a.title)} ${s.scores[i] === null || s.scores[i] === undefined ? "—" : num(s.scores[i] as number)}/${num(a.max)}`)
-                          .join(" · ")}
+                      <span className="mt-1 flex flex-wrap gap-1.5">
+                        {assessments.map((a, i) => {
+                          const v = s.scores[i];
+                          const has = v !== null && v !== undefined;
+                          return (
+                            <span
+                              key={a.id}
+                              title={a.title}
+                              className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-gray-50 px-1.5 py-0.5 text-[11.5px] text-muted ring-1 ring-gray-200/70"
+                            >
+                              <span className="truncate">{short(a.title)}</span>
+                              <span className={`shrink-0 font-bold tabular-nums ${has ? "text-ink" : "text-gray-300"}`}>
+                                {has ? num(v as number) : "–"}
+                                <span className="font-medium text-gray-400">/{num(a.max)}</span>
+                              </span>
+                            </span>
+                          );
+                        })}
                       </span>
                     )}
                     {(s.neuro || s.inactive || s.flags.length > 0 || s.note) && (
-                      <span className="mt-0.5 flex flex-wrap items-center gap-1">
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1">
                         {s.neuro && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">
                             <Brain size={11} /> {s.neuro}
                           </span>
                         )}
                         {s.inactive && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-bold text-gray-700">
-                            <Moon size={11} /> {s.inactiveReason || "Não frequenta"}
+                          <span className="inline-flex items-center gap-1 rounded-full bg-gray-200/80 px-2 py-0.5 text-[11px] font-bold text-gray-600">
+                            <UserMinus size={11} /> {s.inactiveReason || "Não frequenta"}
                           </span>
                         )}
                         {s.flags.map((f) =>
@@ -186,20 +203,16 @@ export function CouncilBoard({
                             </span>
                           ) : null,
                         )}
-                        {s.note && <NotebookPen size={13} className="text-muted" aria-label="tem observação" />}
+                        {s.note && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold text-gray-600">
+                            <NotebookPen size={11} /> Observação
+                          </span>
+                        )}
                       </span>
                     )}
                   </span>
-                  <span
-                    className={`w-11 shrink-0 text-right text-[18px] font-extrabold tabular-nums ${
-                      s.average === null ? "text-gray-300" : s.average < 6 ? "text-red-600" : "text-brand-700"
-                    }`}
-                  >
-                    {s.average === null ? "—" : num(s.average)}
-                  </span>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700" aria-label="Abrir registros">
-                    <ClipboardList size={18} />
-                  </span>
+                  <GradeBadge value={s.average} />
+                  <ChevronRight size={18} className="shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden />
                 </button>
               </li>
             ))}
@@ -211,6 +224,40 @@ export function CouncilBoard({
         <RecordSheet key={open.id} s={open} period={period} assessments={assessments} onClose={() => setOpenId(null)} onSaved={(patch) => update(open.id, patch)} />
       )}
     </section>
+  );
+}
+
+const initials = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter((w) => w.length > 2 || /^[A-ZÀ-Ú]/.test(w));
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+  return (first + last).toUpperCase();
+};
+
+/** Bolinha com as iniciais (ou o nº de chamada, se houver). */
+function Avatar({ s }: { s: CouncilStudent }) {
+  const tone = s.inactive ? "bg-gray-100 text-gray-400" : s.neuro ? "bg-violet-100 text-violet-700" : "bg-brand-50 text-brand-700 ring-1 ring-brand-100";
+  return (
+    <span className="relative shrink-0">
+      <span className={`grid h-10 w-10 place-items-center rounded-full text-[13px] font-extrabold tracking-wide ${tone}`}>{initials(s.name)}</span>
+      {s.roll !== null && (
+        <span className="absolute -right-1 -bottom-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 text-[10px] font-bold tabular-nums text-muted ring-1 ring-line">
+          {s.roll}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Nota final em selo: verde se 6 ou mais, vermelho abaixo de 6, cinza sem nota. */
+function GradeBadge({ value }: { value: number | null }) {
+  const tone =
+    value === null ? "bg-gray-50 text-gray-300 ring-gray-200" : value < 6 ? "bg-red-50 text-red-600 ring-red-200" : "bg-brand-50 text-brand-700 ring-brand-200";
+  return (
+    <span className={`flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-xl ring-1 ${tone}`} aria-label="Nota final">
+      <span className="text-[17px] leading-none font-extrabold tabular-nums">{value === null ? "–" : num(value)}</span>
+      <span className="mt-0.5 text-[9px] leading-none font-bold tracking-wide uppercase opacity-70">nota</span>
+    </span>
   );
 }
 
