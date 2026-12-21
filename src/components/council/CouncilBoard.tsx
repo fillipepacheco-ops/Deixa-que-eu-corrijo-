@@ -26,7 +26,7 @@ type Situacao = "aprovado" | "retido" | null;
 const SITUACAO = {
   aprovado: { label: "Aprovado", icon: CheckCircle2, pill: "bg-brand-700 text-white", on: "bg-brand-700 text-white" },
   retido: { label: "Retido", icon: XCircle, pill: "bg-red-600 text-white", on: "bg-red-600 text-white" },
-  pendente: { label: "Em recuperação", icon: Hourglass, pill: "bg-amber-100 text-amber-900", on: "bg-amber-500 text-white" },
+  pendente: { label: "Em recuperação", icon: Hourglass, pill: "bg-orange-500 text-white", on: "bg-orange-500 text-white" },
 } as const;
 
 type Assessment = { id: string; title: string; max: number; kind?: "prova" | "atividade" };
@@ -72,6 +72,8 @@ export function CouncilBoard({
   const approved = active.filter((s) => s.situacao === "aprovado").length;
   const pendingCount = active.filter((s) => !s.situacao).length;
   const anyStatus = students.some((s) => s.situacao);
+  // conselho final (4º bimestre) ou turma com alguém já marcado: todo aluno mostra a situação
+  const showStatus = anyStatus || period.endsWith("-4");
   const graded = active.filter((s) => s.average !== null);
   const classAvg = graded.length ? graded.reduce((a, s) => a + (s.average as number), 0) / graded.length : null;
   const shown = students.filter((s) =>
@@ -170,8 +172,8 @@ export function CouncilBoard({
             {tab("neuro", "Neurodivergentes", neuroCount)}
             {tab("registros", "Com registros", withFlags)}
             {tab("abaixo", "Nota abaixo de 6", below)}
-            {anyStatus && tab("aprovados", "Aprovados", approved)}
-            {anyStatus && tab("pendentes", "Ainda em recuperação", pendingCount)}
+            {showStatus && tab("aprovados", "Aprovados", approved)}
+            {showStatus && tab("pendentes", "Ainda em recuperação", pendingCount)}
           </div>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
             {shown.length === 0 && <li className="p-6 text-center text-[14px] text-muted">Ninguém neste filtro.</li>}
@@ -206,9 +208,9 @@ export function CouncilBoard({
                         })}
                       </span>
                     )}
-                    {(s.neuro || s.inactive || s.flags.length > 0 || s.note || s.situacao) && (
+                    {(s.neuro || s.inactive || s.flags.length > 0 || s.note || (showStatus && !s.inactive)) && (
                       <span className="mt-1.5 flex flex-wrap items-center gap-1">
-                        {s.situacao && <StatusPill situacao={s.situacao} />}
+                        {showStatus && !s.inactive && <StatusPill situacao={s.situacao ?? null} />}
                         {s.neuro && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">
                             <Brain size={11} /> {s.neuro}
@@ -471,8 +473,8 @@ function RecordSheet({
   );
 }
 
-function StatusPill({ situacao }: { situacao: "aprovado" | "retido" }) {
-  const t = SITUACAO[situacao];
+function StatusPill({ situacao }: { situacao: Situacao }) {
+  const t = SITUACAO[situacao ?? "pendente"];
   const Icon = t.icon;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${t.pill}`}>
@@ -587,7 +589,7 @@ function FinalStatus({
       <div className="rounded-2xl border border-line bg-white p-4">
         <div className="grid grid-cols-3 gap-2">
           {stat("aprovado", groups.aprovado.length, "Liberados", "bg-brand-50 text-brand-800 ring-brand-200")}
-          {stat("pendente", groups.pendente.length, "Em recuperação", "bg-amber-50 text-amber-900 ring-amber-200")}
+          {stat("pendente", groups.pendente.length, "Em recuperação", "bg-orange-50 text-orange-800 ring-orange-200")}
           {stat("retido", groups.retido.length, "Retidos", "bg-red-50 text-red-800 ring-red-200")}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
