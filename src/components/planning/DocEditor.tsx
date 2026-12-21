@@ -25,7 +25,7 @@ export function DocEditor({
   options: { recursos: string[]; avaliacao: string[] };
 }) {
   const [contents, setContents] = useState<PlanContent[]>(doc.contents);
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(doc.contents.length === 1 ? 0 : -1);
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -166,7 +166,7 @@ export function DocEditor({
       <div className="rounded-xl border border-line bg-white p-5">
         <h2 className="mb-1 font-extrabold text-brand-900">Exportar</h2>
         <p className="mb-3 text-[13px] text-muted">
-          Um arquivo por aula, no modelo da escola{contents.length > 1 ? ` (${contents.length} arquivos)` : ""}. Para mandar só um dia, use os botões de cada aula abaixo.
+          PDF no modelo da escola{contents.length > 1 ? `, um arquivo por ficha (${contents.length} arquivos). Para mandar só uma, use os botões de cada ficha abaixo` : ""}.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <button type="button" className={`${buttonClass()} py-3 text-[15px]`} disabled={pending} onClick={() => act("share", () => share(all))}>
@@ -185,6 +185,7 @@ export function DocEditor({
             <span className="min-w-0 flex-1 truncate font-semibold text-brand-900">{c.tema || "Sem tema"}</span>
             <ChevronDown className={`h-4 w-4 text-muted transition ${open === i ? "rotate-180" : ""}`} />
           </button>
+          {contents.length > 1 && (
           <div className="flex flex-wrap gap-2 border-t border-line px-5 py-2.5">
             <button type="button" className={buttonClass("ghost")} disabled={pending} onClick={() => act(`s${i}`, () => share([i]))}>
               <Share2 className="h-4 w-4" /> {busy === `s${i}` ? "Preparando…" : "Compartilhar"}
@@ -205,6 +206,7 @@ export function DocEditor({
               <Eye className="h-4 w-4" /> Ver
             </button>
           </div>
+          )}
           {open === i && (
             <div className="grid gap-3 border-t border-line p-5 sm:grid-cols-2">
               {shown.map((k) => {

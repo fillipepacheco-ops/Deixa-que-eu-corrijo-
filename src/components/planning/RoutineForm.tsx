@@ -40,7 +40,7 @@ export function RoutineForm({
   const [annualName, setAnnualName] = useState(initial?.annualName ?? "");
   const [lessons, setLessons] = useState<AnnualLesson[]>(initial?.lessons ?? []);
   const [d, setD] = useState<SetupDefaults>(initial?.defaults ?? { ...DEFAULTS, escola: templates[0]?.school ?? "" });
-  const [groupMode, setGroupMode] = useState<"dia" | "periodo">(initial?.groupMode ?? "dia");
+  const [groupMode, setGroupMode] = useState<"dia" | "periodo">(initial?.groupMode ?? "periodo");
   const [firstSend, setFirstSend] = useState(initial?.firstSend ?? "");
   const [intervalDays, setIntervalDays] = useState(initial?.intervalDays ?? 15);
   const [useAi, setUseAi] = useState(initial?.useAi ?? true);
@@ -168,10 +168,10 @@ export function RoutineForm({
               <input id="d-min" type="number" min={20} max={120} className="field" value={d.minutosAula} onChange={(e) => set("minutosAula", Number(e.target.value) || 50)} />
             </div>
             <div>
-              <label className="label" htmlFor="mode">Um planejamento por</label>
+              <label className="label" htmlFor="mode">Uma ficha por</label>
               <select id="mode" className="field" value={groupMode} onChange={(e) => setGroupMode(e.target.value as "dia" | "periodo")}>
-                <option value="dia">Dia de aula (vários no mesmo arquivo)</option>
-                <option value="periodo">Período inteiro (um só)</option>
+                <option value="periodo">Período (uma ficha com todas as aulas)</option>
+                <option value="dia">Aula (uma ficha para cada dia)</option>
               </select>
             </div>
           </div>

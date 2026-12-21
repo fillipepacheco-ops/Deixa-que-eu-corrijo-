@@ -49,7 +49,13 @@ export const HABILIDADES: Record<string, string> = {
   EF09MA23: "Planejar e executar pesquisa amostral envolvendo tema da realidade social e comunicar os resultados por meio de relatório contendo avaliação de medidas de tendência central e da amplitude, tabelas e gráficos adequados.",
 };
 
-export function habilidadeText(code: string): string {
-  const t = HABILIDADES[code];
-  return t ? `(${code}) ${t}` : code;
+export function habilidadeText(code: string, max?: number): string {
+  let t = HABILIDADES[code];
+  if (!t) return code;
+  if (max && t.length > max) {
+    const cut = t.slice(0, max);
+    const at = Math.max(cut.lastIndexOf(","), cut.lastIndexOf(" "));
+    t = cut.slice(0, at > 40 ? at : max).replace(/[,;\s]+$/, "") + "…";
+  }
+  return `(${code}) ${t}`;
 }

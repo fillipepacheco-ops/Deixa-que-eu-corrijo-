@@ -122,7 +122,7 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
     }
     let size = f.size;
     const room = Math.max(f.w, 40);
-    while (size > 6.5 && font.widthOfTextAtSize(value, size) > room) size -= 0.5;
+    while (size > 7.5 && font.widthOfTextAtSize(value, size) > room) size -= 0.5;
     page.drawText(ellipsize(font, value, size, room), { x: f.cover ? f.cover.x + 2.5 : f.x, y: f.cover || f.date ? f.y : f.y + 1.3, size, font, color: INK });
     return;
   }
@@ -159,7 +159,7 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
   for (const l of lines) page.drawRectangle({ x: l.x - 1, y: l.y - 3, width: l.w + 2, height: 4.2, color: WHITE });
   const top = lines[0].y + pitch * 0.42;
   const bottom = lines[lines.length - 1].y - 1;
-  for (let size = f.size - 1; size >= 6; size -= 0.25) {
+  for (let size = f.size - 1; ; size = Math.max(6, size - 0.25)) {
     const lead = size * 1.18;
     const capacity = Math.floor((top - bottom) / lead) + 1;
     const rows = layout(font, items, size, minW);

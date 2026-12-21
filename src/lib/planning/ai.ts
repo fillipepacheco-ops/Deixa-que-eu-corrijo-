@@ -81,7 +81,9 @@ export async function improveWithAI(
     habilidades_bncc: it.draft.habilidades,
     paginas: it.draft.paginas,
     tipo_de_aula: it.lessons.map((l) => l.kind).join(", ") || "Conteúdo",
+    varias_aulas: it.lessons.length > 1 ? `ficha única para ${it.lessons.length} dias de aula` : undefined,
   }));
+  const periodo = items.some((it) => it.lessons.length > 1);
   const user = `Para cada aula abaixo, escreva o planejamento.
 Regras:
 - "competencias": até ${limits.competencias} competências específicas da BNCC da área (curtas, até 45 caracteres, ex.: "CE2 – Raciocínio lógico e argumentação.").
@@ -92,8 +94,9 @@ Regras:
 - "criterios": ${limits.criterios} critérios curtos (até 45 caracteres).
 - "tarefa": 1 frase (até 160 caracteres), citando as páginas/capítulo se houver.
 - "mensagem": recado curto aos pais/alunos (até 180 caracteres) sobre o que foi trabalhado e a tarefa.
+${periodo ? `- Quando "varias_aulas" existir, a ficha cobre o período todo: escreva também "tema" (resumo do período, até 110 caracteres) e "objeto" (o que será trabalhado no período, até 380 caracteres), e os objetivos devem cobrir o período.` : ""}
 ${fillGaps ? `- Se "tema" ou "objeto_de_conhecimento" estiverem vazios ou muito curtos, escreva também "tema" e "objeto" (até 220 caracteres). Se não houver habilidades, sugira "habilidades" no formato "(CÓDIGO) texto oficial".` : ""}
-Responda: {"aulas":[{"n":1,"competencias":[],"objetivos":[],"recursos":[],"avaliacao":[],"fixacao":"","criterios":[],"tarefa":"","mensagem":""${fillGaps ? ',"tema":"","objeto":"","habilidades":[]' : ""}}]}
+Responda: {"aulas":[{"n":1,"competencias":[],"objetivos":[],"recursos":[],"avaliacao":[],"fixacao":"","criterios":[],"tarefa":"","mensagem":""${fillGaps || periodo ? ',"tema":"","objeto":""' : ""}${fillGaps ? ',"habilidades":[]' : ""}}]}
 
 Aulas:
 ${JSON.stringify(payload, null, 1)}`;
@@ -118,8 +121,8 @@ ${JSON.stringify(payload, null, 1)}`;
       criterios: okList(a.criterios, limits.criterios) ?? d.criterios,
       tarefa: okText(a.tarefa) ?? d.tarefa,
       mensagem: okText(a.mensagem) ?? d.mensagem,
-      tema: fillGaps && !d.tema.trim() ? (okText(a.tema) ?? d.tema) : d.tema,
-      objeto: fillGaps && d.objeto.trim().length < 15 ? (okText(a.objeto) ?? d.objeto) : d.objeto,
+      tema: (it.lessons.length > 1 || (fillGaps && !d.tema.trim())) ? (okText(a.tema) ?? d.tema) : d.tema,
+      objeto: (it.lessons.length > 1 || (fillGaps && d.objeto.trim().length < 15)) ? (okText(a.objeto) ?? d.objeto) : d.objeto,
       habilidades: fillGaps && !d.habilidades.length ? (okList(a.habilidades, 4) ?? d.habilidades) : d.habilidades,
     };
   });

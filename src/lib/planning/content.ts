@@ -68,6 +68,7 @@ function competencias(text: string, kind: Kind): string[] {
 export function buildContent(lessons: AnnualLesson[], d: SetupDefaults, opts: { periodLabel?: string } = {}): PlanContent {
   const c = emptyContent();
   if (!lessons.length) return c;
+  if (lessons.length > 1) return buildPeriod(lessons, d, opts.periodLabel);
   const first = lessons[0];
   const aulas = lessons.flatMap((l) => l.aulas);
   const kind = kindOf(lessons);
@@ -143,6 +144,77 @@ export function buildContent(lessons: AnnualLesson[], d: SetupDefaults, opts: { 
     c.tarefa = "Estudar para a avaliação revisando o caderno e as listas do bimestre.";
   }
   c.mensagem = `Olá, famílias! Hoje, em ${d.disciplina || "aula"}, trabalhamos ${topic}. Tarefa de casa: ${lowerFirst(c.tarefa)}`;
+  return c;
+}
+
+/**
+ * UMA ficha para o período todo (ex.: quinzena): junta os conteúdos das aulas,
+ * cita os dias de exercícios/revisão e soma o tempo.
+ */
+function buildPeriod(lessons: AnnualLesson[], d: SetupDefaults, label?: string): PlanContent {
+  const c = emptyContent();
+  const first = lessons[0];
+  const last = lessons[lessons.length - 1];
+  const isContent = (l: AnnualLesson) => /conte[úu]do/i.test(l.kind);
+  const contentAulas = lessons.filter(isContent).flatMap((l) => l.aulas);
+  const otherAulas = lessons.filter((l) => !isContent(l)).flatMap((l) => l.aulas);
+  const allAulas = lessons.flatMap((l) => l.aulas);
+  const topics = unique((contentAulas.length ? contentAulas : allAulas).map((a) => a.titulo).filter(Boolean)).map((t) => topicOf(t));
+  const practiceTopics = unique(otherAulas.map((a) => topicOf(a.titulo)).filter(Boolean));
+  const refs = unique(lessons.map((l) => l.ref).filter(Boolean));
+  const allText = allAulas.map((a) => `${a.titulo} ${a.descricao}`).join(" ");
+  const hasExerc = lessons.some((l) => /exerc|corre/i.test(l.kind));
+  const hasRev = lessons.some((l) => /revis/i.test(l.kind));
+
+  c.escola = d.escola;
+  c.professor = d.professor;
+  c.serie = d.serie;
+  c.turma = d.turma;
+  c.disciplina = d.disciplina;
+  c.livro = d.livro;
+  const bims = unique(lessons.map((l) => l.bimestre).filter((b): b is number => Boolean(b)));
+  c.bimestre = bims.map((b) => `${b}º`).join(" e ") + (bims.length ? " Bimestre" : "");
+  c.data = label ?? `${fmtDate(first.date).slice(0, 5)} a ${fmtDate(last.date)}`;
+  const nAulas = lessons.reduce((s, l) => {
+    const wd = String(new Date(l.date + "T12:00:00").getDay());
+    return s + (d.aulasPorDia[wd] || l.aulas.length || 1);
+  }, 0);
+  c.tempo = `${nAulas} aulas (${nAulas * (d.minutosAula || 50)} min) em ${lessons.length} dias`;
+  c.paginas = refs.join("; ");
+
+  const cap = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+  const joined = topics.map(cap).join("; ");
+  c.tema = joined.length <= 115 || topics.length < 3 ? joined : `${cap(topics[0])}; ${topics[1]} e outros`;
+  // objeto: os conteúdos do período (títulos), sem as descrições longas
+  const parts = topics.map(cap);
+  if (hasExerc) parts.push(`Exercícios com correção comentada e plantão de dúvidas${practiceTopics.length ? ` (${practiceTopics.join("; ")})` : ""}`);
+  if (hasRev) parts.push("Revisão para a avaliação");
+  c.objeto = parts.join("; ") + ".";
+  const codes = unique(lessons.flatMap((l) => l.bncc));
+  // muitas habilidades: versão curta de cada uma, para caber no quadro
+  c.habilidades = codes.map((k) => (codes.length > 2 ? habilidadeText(k, 95) : habilidadeText(k)));
+  c.competencias = competencias(allText, hasExerc ? "exercicios" : "conteudo").slice(0, 3);
+  if (contentAulas.length && hasExerc && !c.competencias.some((x) => x.startsWith("CE2"))) c.competencias.unshift(COMPETENCIAS_CURTAS[1]);
+  c.competencias = c.competencias.slice(0, 3);
+
+  const main = topics.slice(0, 2);
+  c.objetivos = [
+    ...main.map((t) => `Compreender ${lowerFirst(t)}.`),
+    hasExerc ? "Aplicar os conteúdos em exercícios e situações-problema." : "Aplicar os conceitos na resolução de problemas.",
+  ].slice(0, 3);
+  const rec = new Set(["Livro didático", "Quadro", "Datashow / Projetor"]);
+  if (hasExerc || hasRev) rec.add("Folhas impressas");
+  if (contentAulas.length) rec.add("Slides / Apresentações");
+  if (/planilha|calculadora|computador/i.test(allText)) rec.add("Notebook / Computador");
+  c.recursos = [...rec];
+  const av = new Set(["Observação", "Exercícios", "Registro no caderno"]);
+  if (hasExerc) ["Atividade individual", "Correção coletiva"].forEach((x) => av.add(x));
+  if (contentAulas.length) av.add("Oralidade");
+  c.avaliacao = [...av];
+  c.fixacao = `Exercícios do livro${refs.length ? ` (${refs.join("; ")})` : ""} e listas em sala, com correção comentada no quadro e plantão de dúvidas.`;
+  c.criterios = ["Participação nas aulas", "Compreensão dos conteúdos", "Resolução correta dos exercícios", "Registro organizado no caderno"];
+  c.tarefa = `Exercícios do livro${refs.length ? ` (${refs.join("; ")})` : ""} sobre os conteúdos do período.`;
+  c.mensagem = `Olá, famílias! Neste período, em ${d.disciplina || "aula"}, trabalhamos: ${topics.map(lowerFirst).join("; ")}. As tarefas são exercícios do livro${refs.length ? ` (${refs.join("; ")})` : ""}.`;
   return c;
 }
 

@@ -124,16 +124,24 @@ export async function deleteRoutine(id: string) {
 export async function openPeriod(routineId: string, from: string) {
   if (!ISO.test(from)) return { error: "Data inválida." };
   const supabase = await createClient();
-  const { data: existing } = await supabase.from("plan_docs").select("id").eq("routine_id", routineId).eq("period_from", from).maybeSingle();
-  if (existing) return { ok: true, id: existing.id as string };
+  const { data: existing } = await supabase.from("plan_docs").select("id, contents").eq("routine_id", routineId).eq("period_from", from).maybeSingle();
   const { data: r } = await supabase.from("plan_routines").select("*").eq("id", routineId).maybeSingle();
   if (!r) return { error: "Rotina não encontrada." };
   const routine = r as RoutineRow;
+  // já montado no formato atual (uma ficha por período, ou uma por aula)? abre como está
+  const n = ((existing?.contents ?? []) as unknown[]).length;
+  if (existing && (routine.group_mode === "dia" || n === 1)) return { ok: true, id: existing.id as string };
   const { data: tpl } = await supabase.from("plan_templates").select("info").eq("id", routine.template_id).maybeSingle();
   if (!tpl) return { error: "Modelo não encontrado." };
   const p = periodOf(from, routine.interval_days);
   const { contents } = await generateContents(routine.lessons, p.from, p.to, withDefaults(routine.defaults), routine.group_mode, tpl.info as TemplateInfo, routine.use_ai);
   if (!contents.length) return { error: "Não há aulas no planejamento anual para este período." };
+  if (existing) {
+    const { error } = await supabase.from("plan_docs").update({ contents, title: docTitle(p.from, p.to) }).eq("id", existing.id);
+    if (error) return { error: dbError(error.message) };
+    done();
+    return { ok: true, id: existing.id as string };
+  }
   const { data, error } = await supabase
     .from("plan_docs")
     .insert({ template_id: routine.template_id, routine_id: routine.id, title: docTitle(p.from, p.to), period_from: p.from, period_to: p.to, contents })
