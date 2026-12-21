@@ -77,7 +77,12 @@ export function RoutineForm({
         disciplina: x.disciplina || plan.disciplina,
         turma: x.turma || (/_{3,}/.test(plan.turma) ? "" : plan.turma),
       }));
-      if (!firstSend) setFirstSend(ls[0].date);
+      // períodos começam na segunda-feira da semana da primeira aula (duas semanas certinhas)
+      if (!firstSend) {
+        const dt = new Date(ls[0].date + "T12:00:00Z");
+        dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+        setFirstSend(dt.toISOString().slice(0, 10));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não consegui ler o arquivo.");
     } finally {
@@ -181,7 +186,7 @@ export function RoutineForm({
           <h2 className="font-extrabold text-brand-900">3. Períodos</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="label" htmlFor="first">Início do primeiro período</label>
+              <label className="label" htmlFor="first">Início do primeiro período (de preferência uma segunda-feira)</label>
               <input id="first" type="date" className="field" value={firstSend} onChange={(e) => setFirstSend(e.target.value)} />
             </div>
             <div>
