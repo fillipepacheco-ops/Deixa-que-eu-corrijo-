@@ -9,7 +9,8 @@ import { cleanText, hasBrokenLigatures } from "./fix-text";
 
 const DAY = /^(?:•\s*)?(\d{2})\/(\d{2})(?:\/(\d{2,4}))?\s*\(([^)]+)\)\s*[–-]\s*(.+)$/;
 const AULA = /^Aula\s*(\d+)\s*:\s*/i;
-const BNCC = /\b[A-Z]{2}\d{2}[A-Z]{2}\d{2}[A-Z]?\b/g;
+// Fundamental (EF09MA01) e Ensino Médio (EM13MAT302, EM13LGG101…)
+export const BNCC = /\b(?:E[FI]\d{2}[A-Z]{2}\d{2}[A-Z]?|EM\d{2}[A-Z]{3}\d{3})\b/g;
 const SKIP_KIND = /feriado|recesso|f[ée]rias|antecipa|conselho|entrega de resultados|semana de avalia|prova final/i;
 
 interface Line {

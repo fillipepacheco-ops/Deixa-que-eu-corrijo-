@@ -172,7 +172,7 @@ export async function createSingleDoc(input: {
   const supabase = await createClient();
   const { data: tpl } = await supabase.from("plan_templates").select("info").eq("id", input.templateId).maybeSingle();
   if (!tpl) return { error: "Escolha o modelo da escola." };
-  const codes = input.habilidades.match(/\b[A-Z]{2}\d{2}[A-Z]{2}\d{2}\b/g) ?? [];
+  const codes = input.habilidades.match(/\b(?:E[FI]\d{2}[A-Z]{2}\d{2}[A-Z]?|EM\d{2}[A-Z]{3}\d{3})\b/g) ?? [];
   const lesson: AnnualLesson = {
     date: input.date,
     bimestre: Number(input.bimestre) || null,

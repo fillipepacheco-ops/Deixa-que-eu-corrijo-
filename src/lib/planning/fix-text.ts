@@ -42,5 +42,43 @@ export function fixLigatures(text: string): string {
 }
 
 export function cleanText(text: string, broken: boolean): string {
-  return broken ? fixLigatures(text) : text;
+  return repairWords(broken ? fixLigatures(text) : text);
+}
+
+/**
+ * Outros PDFs trocam a ligadura por letras comuns ("p" no lugar de "fi", ">" no lugar de "ti":
+ * "depnição", "Grápco", "Matemá>ca"). Como "p" é uma letra normal, só corrige quando a troca
+ * forma uma palavra conhecida do vocabulário escolar.
+ */
+const FI = ["defini", "gráfic", "grafic", "classific", "simplific", "verific", "identific", "científic", "cientific", "financ", "infinit", "finit", "afim", "afins", "coeficient", "fixa", "fixe", "fixo", "desafi", "figur", "específic", "especific", "signific", "modific", "unific", "justific", "configur", "final", "finaliz", "filtr", "físic", "fisic", "magnific", "planific", "quantific", "retific", "suficient", "eficient", "deficient", "fichamento", "ficha", "filosof", "ofici", "benefíci", "benefici", "superfíci", "superfici", "artifíci", "dificuldad", "difícil", "dificil", "firm", "fiscal", "perfil", "reflexi"];
+const TI = ["matemátic", "matematic", "estatístic", "estatistic", "prátic", "pratic", "didátic", "didatic", "crític", "critic", "particip", "diagnóstic", "diagnostic", "aritmétic", "aritmetic", "atividad", "objetiv", "relativ", "positiv", "negativ", "partir", "utiliz", "multipl", "múltipl", "ótim", "otim", "contínu", "continu", "quantitativ", "qualitativ", "sistemátic", "sistematic", "temátic", "tematic", "cotidian", "ti", "tic", "notaç", "potênci", "potenci", "propriedad", "inteir", "retângul", "retangul", "triângul", "triangul", "ângul", "angul", "prático", "artig", "construtiv", "investig", "competiç", "tipo", "tipos", "tir", "estimativ", "estim", "otimizaç"];
+const STRONG_TI = TI.filter((t) => t.length >= 5);
+
+function fixWord(w: string): string {
+  if (!/[p>]/.test(w)) return w;
+  const low = w.toLowerCase();
+  // ">" entre letras = "ti"
+  if (/[a-zà-ÿ]>[a-zà-ÿ]/i.test(w)) {
+    const c = w.replace(/(?<=[a-zà-ÿ])>(?=[a-zà-ÿ])/gi, "ti");
+    if (STRONG_TI.some((t) => c.toLowerCase().includes(t))) return fixWord(c);
+  }
+  // "p" no lugar de "fi"
+  for (let i = 0; i < low.length; i++) {
+    if (low[i] !== "p") continue;
+    const cand = low.slice(0, i) + "fi" + low.slice(i + 1);
+    const hit = FI.find((stem) => {
+      const at = cand.indexOf(stem);
+      return at >= 0 && at <= i && at + stem.length >= i + 2;
+    });
+    if (hit) {
+      const fixed = w.slice(0, i) + (w[i] === "P" ? "Fi" : "fi") + w.slice(i + 1);
+      return fixWord(fixed);
+    }
+  }
+  return w;
+}
+
+/** Conserta palavras com ligadura trocada usando o vocabulário escolar. Seguro para qualquer texto. */
+export function repairWords(text: string): string {
+  return text.replace(/[A-Za-zÀ-ÿ>]+/g, (w) => fixWord(w));
 }

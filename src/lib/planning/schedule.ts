@@ -1,6 +1,7 @@
 /** Datas de envio (de N em N dias) e o período que cada envio cobre. */
 import type { AnnualLesson, PlanContent } from "./types";
 import { buildContent, fmtDate, lessonsBetween, type SetupDefaults } from "./content";
+import { repairWords } from "./fix-text";
 
 export function addDays(iso: string, n: number): string {
   const d = new Date(iso + "T12:00:00Z");
@@ -33,7 +34,12 @@ export function contentsFor(
   defaults: SetupDefaults,
   mode: "dia" | "periodo",
 ): PlanContent[] {
-  const ls = lessonsBetween(lessons, from, to);
+  // conserta palavras com ligadura quebrada (anuais já enviados também)
+  const ls = lessonsBetween(lessons, from, to).map((l) => ({
+    ...l,
+    aulas: l.aulas.map((a) => ({ titulo: repairWords(a.titulo), descricao: repairWords(a.descricao) })),
+  }));
+  defaults = Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, typeof v === "string" ? repairWords(v) : v])) as SetupDefaults;
   if (!ls.length) return [];
   if (mode === "periodo") {
     const label = ls.length > 1 ? `${fmtDate(ls[0].date).slice(0, 5)} a ${fmtDate(ls[ls.length - 1].date)}` : fmtDate(ls[0].date);

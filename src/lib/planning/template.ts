@@ -255,7 +255,7 @@ export function detectTemplate(raw: PdfItem[], pages: PdfPageSize[]): TemplateIn
 
   // campos de uma linha podem usar o espaço livre à direita (ex.: "Data: __/__/__" com o período)
   for (const f of fields) {
-    if (f.type !== "text") continue;
+    if (f.type !== "text" || (!f.cover && !f.date)) continue; // linha em branco: fica na linha
     const start = f.cover?.x ?? f.x;
     const next = items
       .filter((o) => o.page === f.page && Math.abs(o.y - f.y) < Math.max(2, o.h * 0.4) && o.x > start + 4)

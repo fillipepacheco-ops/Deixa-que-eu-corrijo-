@@ -59,3 +59,12 @@ export function habilidadeText(code: string, max?: number): string {
   }
   return `(${code}) ${t}`;
 }
+
+/** Ensino Médio – Matemática e suas Tecnologias: competências específicas (versão curta). */
+export const COMPETENCIAS_EM_CURTAS: string[] = [
+  "CE1 – Interpretar situações em diversos contextos.",
+  "CE2 – Investigar desafios do mundo contemporâneo.",
+  "CE3 – Construir modelos e resolver problemas.",
+  "CE4 – Usar diferentes registros de representação.",
+  "CE5 – Investigar e validar conjecturas.",
+];

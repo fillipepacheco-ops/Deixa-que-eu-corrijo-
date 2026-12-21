@@ -5,7 +5,7 @@
  */
 import type { AnnualLesson, PlanContent } from "./types";
 import { emptyContent } from "./types";
-import { COMPETENCIAS_CURTAS, habilidadeText } from "./bncc";
+import { COMPETENCIAS_CURTAS, COMPETENCIAS_EM_CURTAS, habilidadeText } from "./bncc";
 
 export interface SetupDefaults {
   escola: string;
@@ -53,7 +53,26 @@ function unique<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }
 
-function competencias(text: string, kind: Kind): string[] {
+/** Turma do Ensino Médio? (códigos EM13…, "série", "médio" ou 1º–3º ano sem códigos do Fundamental) */
+export function isEM(lessons: AnnualLesson[], serie: string): boolean {
+  const codes = lessons.flatMap((l) => l.bncc);
+  if (codes.some((c) => /^EM\d/.test(c))) return true;
+  if (codes.some((c) => /^E[FI]\d/.test(c))) return false;
+  return /m[ée]dio|\bEM\b|s[ée]rie/i.test(serie) || /^\s*[123]\s*[º°o]?\s*ano/i.test(serie);
+}
+
+function competenciasEM(text: string, kind: Kind): string[] {
+  const t = text.toLowerCase();
+  const picks = new Set<number>([2]); // CE3
+  if (/gr[áa]fico|tabela|representa|plano cartesiano|diagrama/.test(t)) picks.add(3);
+  if (kind === "conteudo") picks.add(4);
+  else picks.add(0);
+  if (/financ|juros|pesquisa|social|ambient/.test(t)) picks.add(1);
+  return [...picks].sort((a, b) => a - b).slice(0, 3).map((i) => COMPETENCIAS_EM_CURTAS[i]);
+}
+
+function competencias(text: string, kind: Kind, em = false): string[] {
+  if (em) return competenciasEM(text, kind);
   const t = text.toLowerCase();
   const picks = new Set<number>([2]); // CE3
   if (kind === "conteudo") picks.add(1); // CE2
@@ -97,7 +116,7 @@ export function buildContent(lessons: AnnualLesson[], d: SetupDefaults, opts: { 
   c.tema = titulos.join(" / ");
   c.objeto = aulas.map((a) => a.descricao).filter(Boolean).join(" ");
   c.habilidades = unique(lessons.flatMap((l) => l.bncc)).map(habilidadeText);
-  c.competencias = competencias(allText, kind);
+  c.competencias = competencias(allText, kind, isEM(lessons, d.serie));
 
   if (kind === "conteudo") {
     c.objetivos = [
@@ -193,8 +212,9 @@ function buildPeriod(lessons: AnnualLesson[], d: SetupDefaults, label?: string):
   const codes = unique(lessons.flatMap((l) => l.bncc));
   // muitas habilidades: versão curta de cada uma, para caber no quadro
   c.habilidades = codes.map((k) => (codes.length > 2 ? habilidadeText(k, 95) : habilidadeText(k)));
-  c.competencias = competencias(allText, hasExerc ? "exercicios" : "conteudo").slice(0, 3);
-  if (contentAulas.length && hasExerc && !c.competencias.some((x) => x.startsWith("CE2"))) c.competencias.unshift(COMPETENCIAS_CURTAS[1]);
+  const em = isEM(lessons, d.serie);
+  c.competencias = competencias(allText, hasExerc ? "exercicios" : "conteudo", em).slice(0, 3);
+  if (!em && contentAulas.length && hasExerc && !c.competencias.some((x) => x.startsWith("CE2"))) c.competencias.unshift(COMPETENCIAS_CURTAS[1]);
   c.competencias = c.competencias.slice(0, 3);
 
   const main = topics.slice(0, 2);
