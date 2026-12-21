@@ -110,6 +110,9 @@ export async function loadTemplatePdf(supabase: SupabaseClient, id: string) {
  */
 async function freshInfo(pdf: Uint8Array, saved: TemplateInfo): Promise<TemplateInfo> {
   try {
+    // no servidor o pdf.js usa um "worker" na mesma thread: carrega junto (senão o empacotador não o inclui)
+    const g = globalThis as { pdfjsWorker?: unknown };
+    if (!g.pdfjsWorker) g.pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const { items, pages } = await readPdfItems(pdfjs, pdf);
     const info = detectTemplate(items, pages);
