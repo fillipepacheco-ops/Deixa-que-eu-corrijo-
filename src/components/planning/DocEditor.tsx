@@ -6,7 +6,9 @@ import { PdfViewer } from "@/components/viewer/PdfViewer";
 import { buttonClass } from "@/components/ui/button";
 import { PLAN_LABELS, type PlanContent, type PlanKey } from "@/lib/planning/types";
 import { fileNameFor } from "@/lib/planning/schedule";
-import { improveDoc, saveDoc } from "@/services/planning";
+import { improveDoc, openPeriod, saveDoc } from "@/services/planning";
+import { useRouter } from "next/navigation";
+import { RefreshCw } from "lucide-react";
 import { DeleteButton } from "./DeleteButton";
 
 const LISTS: PlanKey[] = ["competencias", "habilidades", "objetivos", "criterios"];
@@ -21,7 +23,7 @@ export function DocEditor({
   keys,
   options,
 }: {
-  doc: { id: string; title: string; contents: PlanContent[] };
+  doc: { id: string; title: string; contents: PlanContent[]; routineId?: string | null; periodFrom?: string | null };
   keys: PlanKey[];
   options: { recursos: string[]; avaliacao: string[] };
 }) {
@@ -32,6 +34,7 @@ export function DocEditor({
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  const router = useRouter();
   const shown = ORDER.filter((k) => keys.includes(k) || k === "tema" || k === "objeto");
 
   const update = (i: number, k: PlanKey, v: string | string[]) => {
@@ -180,6 +183,27 @@ export function DocEditor({
         >
           <Sparkles className="h-4 w-4" /> {busy === "ai" ? "Escrevendo…" : "Melhorar com IA"}
         </button>
+        {doc.routineId && doc.periodFrom && (
+          <button
+            type="button"
+            className={buttonClass("ghost")}
+            disabled={pending}
+            onClick={() => {
+              if (!confirm("Montar esta ficha de novo a partir do planejamento anual? As alterações feitas à mão nela serão perdidas.")) return;
+              act("redo", async () => {
+                const r = await openPeriod(doc.routineId!, doc.periodFrom!, true);
+                if ("error" in r && r.error) setMsg({ ok: false, text: r.error });
+                else {
+                  router.refresh();
+                  setMsg({ ok: true, text: "Ficha montada de novo." });
+                  setTimeout(() => window.location.reload(), 400);
+                }
+              });
+            }}
+          >
+            <RefreshCw className="h-4 w-4" /> {busy === "redo" ? "Montando…" : "Montar de novo"}
+          </button>
+        )}
         <DeleteButton kind="doc" id={doc.id} goTo="/planejamento" />
       </div>
 

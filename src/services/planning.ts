@@ -124,7 +124,7 @@ export async function deleteRoutine(id: string) {
 }
 
 /** Abre (ou monta) o planejamento de um período do anual. */
-export async function openPeriod(routineId: string, from: string) {
+export async function openPeriod(routineId: string, from: string, force = false) {
   if (!ISO.test(from)) return { error: "Data inválida." };
   const supabase = await createClient();
   const { data: existing } = await supabase.from("plan_docs").select("id, contents").eq("routine_id", routineId).eq("period_from", from).maybeSingle();
@@ -133,7 +133,7 @@ export async function openPeriod(routineId: string, from: string) {
   const routine = r as RoutineRow;
   // já montado no formato atual (uma ficha por período, ou uma por aula)? abre como está
   const n = ((existing?.contents ?? []) as unknown[]).length;
-  if (existing && (routine.group_mode === "dia" || n === 1)) return { ok: true, id: existing.id as string };
+  if (existing && !force && (routine.group_mode === "dia" || n === 1)) return { ok: true, id: existing.id as string };
   const { data: tpl } = await supabase.from("plan_templates").select("info").eq("id", routine.template_id).maybeSingle();
   if (!tpl) return { error: "Modelo não encontrado." };
   const p = periodOf(from, routine.interval_days);

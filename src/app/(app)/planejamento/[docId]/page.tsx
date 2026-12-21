@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Planejamento" };
 export default async function DocPage({ params }: { params: Promise<{ docId: string }> }) {
   const { docId } = await params;
   const supabase = await createClient();
-  const { data: doc } = await supabase.from("plan_docs").select("id, title, contents, template_id, routine_id").eq("id", docId).maybeSingle();
+  const { data: doc } = await supabase.from("plan_docs").select("id, title, contents, template_id, routine_id, period_from").eq("id", docId).maybeSingle();
   if (!doc) notFound();
   const [{ data: tpl }, { data: routine }] = await Promise.all([
     supabase.from("plan_templates").select("name, info").eq("id", doc.template_id).maybeSingle(),
@@ -33,7 +33,7 @@ export default async function DocPage({ params }: { params: Promise<{ docId: str
         description={`${contents.length} ${contents.length === 1 ? "planejamento" : "planejamentos"} no modelo “${tpl?.name ?? ""}”. Confira, ajuste o que quiser e exporte.`}
       />
       <DocEditor
-        doc={{ id: doc.id as string, title: doc.title as string, contents }}
+        doc={{ id: doc.id as string, title: doc.title as string, contents, routineId: (doc.routine_id as string) ?? null, periodFrom: (doc.period_from as string) ?? null }}
         keys={keysOf(info)}
         options={{ recursos: shape.recursos, avaliacao: shape.avaliacao }}
       />
