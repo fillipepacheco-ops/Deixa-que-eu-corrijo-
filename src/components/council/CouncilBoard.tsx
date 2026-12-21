@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { ArrowLeft, Brain, Check, CheckCircle2, ChevronRight, Copy, Hourglass, ListChecks, Loader2, MessageCircle, NotebookPen, Table2, UserMinus, X, XCircle } from "lucide-react";
 import { COUNCIL_FLAGS, NEURO_SUGGESTIONS, cleanPeriods, periodActive, periodLabel, type FlagPeriods } from "@/lib/council/flags";
-import { saveCouncilRecord, saveNeuro, saveSituacao } from "@/services/council";
+import { saveFinalStatus as saveSituacao, saveNeuroFast as saveNeuro, saveRecord as saveCouncilRecord } from "@/lib/council/save";
 
 export interface CouncilStudent {
   id: string;
@@ -311,16 +311,15 @@ function RecordSheet({
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  const save = (nextFlags: string[], nextNote: string, nextPeriods: FlagPeriods = periods) =>
+  const save = (nextFlags: string[], nextNote: string, nextPeriods: FlagPeriods = periods) => {
+    const clean = cleanPeriods(nextFlags, nextPeriods);
+    // a lista atrás já mostra na hora; o banco salva em segundo plano
+    onSaved({ flags: nextFlags, note: nextNote.trim(), periods: clean });
     start(async () => {
-      const clean = cleanPeriods(nextFlags, nextPeriods);
       const r = await saveCouncilRecord(s.id, period, nextFlags, nextNote, clean);
-      if (r && "error" in r && r.error) setError(r.error);
-      else {
-        setError("");
-        onSaved({ flags: nextFlags, note: nextNote.trim(), periods: clean });
-      }
+      setError("error" in r ? r.error : "");
     });
+  };
   const toggle = (id: string) => {
     const next = flags.includes(id) ? flags.filter((f) => f !== id) : [...flags, id];
     setFlags(next);
@@ -381,20 +380,19 @@ function RecordSheet({
         <p className="mb-2 text-[12px] font-bold uppercase text-muted">Situação final</p>
         <StatusPicker
           value={situacao}
-          onChange={(v) =>
+          onChange={(v) => {
+            const prev = situacao;
+            setSituacao(v);
+            onSaved({ situacao: v });
             start(async () => {
-              const prev = situacao;
-              setSituacao(v);
               const r = await saveSituacao([s.id], period, v);
-              if (r && "error" in r && r.error) {
+              if ("error" in r) {
                 setSituacao(prev);
+                onSaved({ situacao: prev });
                 setError(r.error);
-              } else {
-                setError("");
-                onSaved({ situacao: v });
-              }
-            })
-          }
+              } else setError("");
+            });
+          }}
         />
 
         <p className="mt-4 mb-2 text-[12px] font-bold uppercase text-muted">Registros (toque para marcar)</p>
