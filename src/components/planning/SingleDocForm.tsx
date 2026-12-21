@@ -10,13 +10,16 @@ import { createSingleDoc } from "@/services/planning";
 
 export function SingleDocForm({
   templates,
+  classes,
 }: {
   templates: { id: string; name: string; defaults: SetupDefaults }[];
+  classes: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [templateId, setTemplateId] = useState(templates[0]?.id ?? "");
   const tpl = templates.find((t) => t.id === templateId);
   const [d, setD] = useState<SetupDefaults>(tpl!.defaults);
+  const [classId, setClassId] = useState("");
   const [date, setDate] = useState(todayBR());
   const [bimestre, setBimestre] = useState("");
   const [tema, setTema] = useState("");
@@ -49,6 +52,28 @@ export function SingleDocForm({
               ))}
             </select>
           </div>
+          {classes.length > 0 && (
+            <div className="sm:col-span-2">
+              <label className="label" htmlFor="turma">Turma</label>
+              <select
+                id="turma"
+                className="field"
+                value={classId}
+                onChange={(e) => {
+                  setClassId(e.target.value);
+                  const c = classes.find((x) => x.id === e.target.value);
+                  if (c) set("turma", c.name);
+                }}
+              >
+                <option value="">—</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div>
             <label className="label" htmlFor="date">Data da aula</label>
             <input id="date" type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -103,7 +128,7 @@ export function SingleDocForm({
           onClick={() =>
             start(async () => {
               setError("");
-              const r = await createSingleDoc({ templateId, date, tema, objeto, habilidades, bimestre, defaults: d });
+              const r = await createSingleDoc({ templateId, classId: classId || null, date, tema, objeto, habilidades, bimestre, defaults: d });
               if ("error" in r && r.error) setError(r.error);
               else router.push(`/planejamento/${(r as { id: string }).id}`);
             })

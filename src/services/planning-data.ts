@@ -8,6 +8,7 @@ import { DEFAULTS, type SetupDefaults } from "@/lib/planning/content";
 import { contentsFor } from "@/lib/planning/schedule";
 import { improveWithAI } from "@/lib/planning/ai";
 import { loadExamFonts } from "./assessment-data";
+import { classIdsOfCurrent } from "./school-context";
 
 export interface TemplateRow {
   id: string;
@@ -18,6 +19,7 @@ export interface TemplateRow {
 
 export interface RoutineRow {
   id: string;
+  class_id: string | null;
   template_id: string;
   name: string;
   annual_name: string | null;
@@ -143,4 +145,11 @@ export async function buildDocPdf(supabase: SupabaseClient, docId: string, item?
   }
   const bytes = await renderPlanPdf(tpl.pdf, tpl.info, contents);
   return { bytes, title };
+}
+
+/** Turmas (da escola escolhida no topo, se houver) para separar os planejamentos. */
+export async function loadPlanClasses(supabase: SupabaseClient) {
+  const only = await classIdsOfCurrent(supabase);
+  const { data } = await supabase.from("classes").select("id, name").order("name");
+  return ((data ?? []) as { id: string; name: string }[]).filter((c) => !only || only.includes(c.id));
 }

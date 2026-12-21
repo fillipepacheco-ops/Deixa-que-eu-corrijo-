@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/planning/BackLink";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/button";
-import { withDefaults } from "@/services/planning-data";
+import { loadPlanClasses, withDefaults } from "@/services/planning-data";
 import type { SetupDefaults } from "@/lib/planning/content";
 import { SingleDocForm } from "@/components/planning/SingleDocForm";
 
@@ -33,13 +34,14 @@ export default async function NovoPlanejamentoPage() {
   });
   return (
     <>
+      <BackLink href={"/planejamento"} label="Planejamento" />
       <PageHeader eyebrow="Planejamento" title="Planejamento avulso" description="Escreva só o tema e os conteúdos da aula. O app preenche o modelo da escola com o resto e você envia." />
       {templates.length === 0 ? (
         <Link href="/planejamento/modelo/novo" className={buttonClass()}>
           Primeiro, subir o modelo da escola
         </Link>
       ) : (
-        <SingleDocForm templates={templates} />
+        <SingleDocForm templates={templates} classes={await loadPlanClasses(supabase)} />
       )}
     </>
   );

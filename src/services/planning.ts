@@ -51,6 +51,7 @@ export async function readAnnualWithAI(text: string, year: number) {
 
 export interface RoutineInput {
   templateId: string;
+  classId: string | null;
   name: string;
   annualName: string;
   defaults: SetupDefaults;
@@ -76,6 +77,7 @@ export async function createRoutine(input: RoutineInput) {
     .from("plan_routines")
     .insert({
       template_id: input.templateId,
+      class_id: input.classId || null,
       name: input.name.trim().slice(0, 80) || "Planejamento quinzenal",
       annual_name: input.annualName.slice(0, 120),
       defaults: withDefaults(input.defaults),
@@ -105,6 +107,7 @@ export async function updateRoutine(id: string, patch: Partial<RoutineInput>) {
   if (patch.firstSend !== undefined) row.first_send = patch.firstSend;
   if (patch.useAi !== undefined) row.use_ai = patch.useAi;
   if (patch.templateId) row.template_id = patch.templateId;
+  if (patch.classId !== undefined) row.class_id = patch.classId || null;
   const supabase = await createClient();
   const { error } = await supabase.from("plan_routines").update(row).eq("id", id);
   if (error) return { error: dbError(error.message) };
@@ -144,7 +147,7 @@ export async function openPeriod(routineId: string, from: string) {
   }
   const { data, error } = await supabase
     .from("plan_docs")
-    .insert({ template_id: routine.template_id, routine_id: routine.id, title: docTitle(p.from, p.to), period_from: p.from, period_to: p.to, contents })
+    .insert({ template_id: routine.template_id, routine_id: routine.id, class_id: (r as { class_id?: string | null }).class_id ?? null, title: docTitle(p.from, p.to), period_from: p.from, period_to: p.to, contents })
     .select("id")
     .single();
   if (error) return { error: dbError(error.message) };
@@ -156,6 +159,7 @@ export async function openPeriod(routineId: string, from: string) {
 
 export async function createSingleDoc(input: {
   templateId: string;
+  classId: string | null;
   date: string;
   tema: string;
   objeto: string;
@@ -185,7 +189,7 @@ export async function createSingleDoc(input: {
   if (better) content = better[0];
   const { data, error } = await supabase
     .from("plan_docs")
-    .insert({ template_id: input.templateId, title: `Planejamento ${content.data}`, period_from: input.date, period_to: input.date, contents: [content] })
+    .insert({ template_id: input.templateId, class_id: input.classId || null, title: `Planejamento ${content.data}`, period_from: input.date, period_to: input.date, contents: [content] })
     .select("id")
     .single();
   if (error) return { error: dbError(error.message) };

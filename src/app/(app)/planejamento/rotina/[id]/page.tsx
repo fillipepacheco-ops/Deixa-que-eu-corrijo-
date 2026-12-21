@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/planning/BackLink";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { fmtDate, lessonsBetween } from "@/lib/planning/content";
 import { periodOf, addDays, todayBR } from "@/lib/planning/schedule";
-import { withDefaults, type RoutineRow } from "@/services/planning-data";
+import { loadPlanClasses, withDefaults, type RoutineRow } from "@/services/planning-data";
 import { RoutineForm } from "@/components/planning/RoutineForm";
 import { RoutinePeriods } from "@/components/planning/RoutinePeriods";
 
@@ -43,6 +44,7 @@ export default async function RotinaPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
+      <BackLink href={"/planejamento"} label="Planejamento" />
       <PageHeader
         eyebrow="Planejamento anual"
         title={r.name}
@@ -52,8 +54,10 @@ export default async function RotinaPage({ params }: { params: Promise<{ id: str
       <h2 className="mb-3 mt-10 text-[17px] font-extrabold text-brand-900">Configurações</h2>
       <RoutineForm
         templates={templates}
+        classes={await loadPlanClasses(supabase)}
         initial={{
           id: r.id,
+          classId: r.class_id ?? null,
           templateId: r.template_id,
           name: r.name,
           annualName: r.annual_name ?? "",

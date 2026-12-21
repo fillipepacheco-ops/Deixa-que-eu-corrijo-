@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/planning/BackLink";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { keysOf } from "@/lib/planning/template";
 import type { PlanContent, TemplateInfo } from "@/lib/planning/types";
@@ -26,11 +26,11 @@ export default async function DocPage({ params }: { params: Promise<{ docId: str
 
   return (
     <>
+      <BackLink href={r ? `/planejamento/rotina/${r.id}` : "/planejamento"} label={r ? r.name : "Planejamento"} />
       <PageHeader
         eyebrow={r ? `Planejamento · ${r.name}` : "Planejamento"}
         title={doc.title as string}
         description={`${contents.length} ${contents.length === 1 ? "planejamento" : "planejamentos"} no modelo “${tpl?.name ?? ""}”. Confira, ajuste o que quiser e exporte.`}
-        actions={r ? <Link href={`/planejamento/rotina/${r.id}`} className="text-[14px] font-bold text-brand-700 hover:underline">← Voltar ao planejamento anual</Link> : undefined}
       />
       <DocEditor
         doc={{ id: doc.id as string, title: doc.title as string, contents }}

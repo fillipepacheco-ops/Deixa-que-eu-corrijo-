@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/planning/BackLink";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { buttonClass } from "@/components/ui/button";
 import { RoutineForm } from "@/components/planning/RoutineForm";
+import { loadPlanClasses } from "@/services/planning-data";
 
 export const metadata: Metadata = { title: "Planejamento anual" };
 
@@ -17,6 +19,7 @@ export default async function NovaRotinaPage() {
   const templates = ((tpls ?? []) as { id: string; name: string; school_id: string | null }[]).map((t) => ({ id: t.id, name: t.name, school: t.school_id ? (names.get(t.school_id) ?? "") : "" }));
   return (
     <>
+      <BackLink href={"/planejamento"} label="Planejamento" />
       <PageHeader
         eyebrow="Planejamento"
         title="Planejamento anual"
@@ -27,7 +30,7 @@ export default async function NovaRotinaPage() {
           Primeiro, subir o modelo da escola
         </Link>
       ) : (
-        <RoutineForm templates={templates} />
+        <RoutineForm templates={templates} classes={await loadPlanClasses(supabase)} />
       )}
     </>
   );

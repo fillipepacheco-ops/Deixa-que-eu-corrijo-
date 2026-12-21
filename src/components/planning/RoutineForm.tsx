@@ -15,6 +15,7 @@ import { createRoutine, readAnnualWithAI, updateRoutine } from "@/services/plann
 export interface RoutineInitial {
   id?: string;
   templateId: string;
+  classId: string | null;
   name: string;
   annualName: string;
   defaults: SetupDefaults;
@@ -27,15 +28,18 @@ export interface RoutineInitial {
 
 export function RoutineForm({
   templates,
+  classes,
   initial,
 }: {
   templates: { id: string; name: string; school: string }[];
+  classes: { id: string; name: string }[];
   initial?: RoutineInitial;
 }) {
   const router = useRouter();
   const editing = Boolean(initial?.id);
   const fileInput = useRef<HTMLInputElement>(null);
   const [templateId, setTemplateId] = useState(initial?.templateId ?? templates[0]?.id ?? "");
+  const [classId, setClassId] = useState(initial?.classId ?? "");
   const [name, setName] = useState(initial?.name ?? "Planejamento anual");
   const [annualName, setAnnualName] = useState(initial?.annualName ?? "");
   const [lessons, setLessons] = useState<AnnualLesson[]>(initial?.lessons ?? []);
@@ -100,7 +104,7 @@ export function RoutineForm({
   function save() {
     setError("");
     start(async () => {
-      const input = { templateId, name, annualName, defaults: d, lessons, groupMode, firstSend, intervalDays, useAi };
+      const input = { templateId, classId: classId || null, name, annualName, defaults: d, lessons, groupMode, firstSend, intervalDays, useAi };
       const r = editing ? await updateRoutine(initial!.id!, input) : await createRoutine(input);
       if ("error" in r && r.error) setError(r.error);
       else router.push(editing ? `/planejamento/rotina/${initial!.id}` : `/planejamento/rotina/${(r as unknown as { id: string }).id}`);
@@ -116,6 +120,30 @@ export function RoutineForm({
       <div className="space-y-5">
         <section className="space-y-4 rounded-xl border border-line bg-white p-5">
           <h2 className="font-extrabold text-brand-900">1. Modelo e planejamento anual</h2>
+          <div>
+            <label className="label" htmlFor="turma">Turma</label>
+            <select
+              id="turma"
+              className="field"
+              value={classId}
+              onChange={(e) => {
+                setClassId(e.target.value);
+                const c = classes.find((x) => x.id === e.target.value);
+                if (c) {
+                  setD((x) => ({ ...x, turma: x.turma || c.name }));
+                  if (!initial?.id) setName(`Planejamento anual – ${c.name}`);
+                }
+              }}
+            >
+              <option value="">{classes.length ? "Escolha a turma" : "Nenhuma turma cadastrada"}</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[12px] text-muted">Cada turma tem o seu planejamento anual (ex.: um do 9º ano, outro do 1º ano).</p>
+          </div>
           <div>
             <label className="label" htmlFor="tpl">Modelo da escola</label>
             <select
