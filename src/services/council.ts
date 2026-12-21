@@ -30,3 +30,29 @@ export async function saveNeuro(studentId: string, neuro: string) {
   revalidatePath("/conselho");
   return { ok: true };
 }
+
+/** Situação final do aluno no bimestre: "aprovado", "retido" ou vazio (ainda em recuperação). */
+export async function saveSituacao(studentIds: string[], period: string, situacao: "aprovado" | "retido" | null) {
+  if (!/^\d{4}-[1-4]$/.test(period)) return { error: "Bimestre inválido." };
+  if (situacao !== null && situacao !== "aprovado" && situacao !== "retido") return { error: "Situação inválida." };
+  const ids = [...new Set(studentIds)].slice(0, 200);
+  if (!ids.length) return { ok: true };
+  const supabase = await createClient();
+  const situacao_at = situacao ? new Date().toISOString() : null;
+  // quem já tem registro no bimestre: só muda a situação (não mexe nas marcações/observação)
+  const { data: existing, error: e1 } = await supabase.from("student_observations").select("student_id").eq("period", period).in("student_id", ids);
+  if (e1) return { error: e1.message };
+  const have = new Set((existing ?? []).map((r) => r.student_id as string));
+  const toUpdate = ids.filter((id) => have.has(id));
+  const toInsert = ids.filter((id) => !have.has(id));
+  if (toUpdate.length) {
+    const { error } = await supabase.from("student_observations").update({ situacao, situacao_at }).eq("period", period).in("student_id", toUpdate);
+    if (error) return { error: /situacao/.test(error.message) ? "O banco ainda está sendo atualizado. Tente de novo em 1 minuto." : error.message };
+  }
+  if (toInsert.length && situacao) {
+    const { error } = await supabase.from("student_observations").insert(toInsert.map((student_id) => ({ student_id, period, situacao, situacao_at })));
+    if (error) return { error: /situacao/.test(error.message) ? "O banco ainda está sendo atualizado. Tente de novo em 1 minuto." : error.message };
+  }
+  revalidatePath("/conselho");
+  return { ok: true };
+}

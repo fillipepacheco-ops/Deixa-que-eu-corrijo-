@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowLeft, Brain, Check, ChevronRight, ListChecks, Loader2, NotebookPen, Table2, UserMinus, X } from "lucide-react";
+import { ArrowLeft, Brain, Check, CheckCircle2, ChevronRight, Copy, Hourglass, ListChecks, Loader2, MessageCircle, NotebookPen, Table2, UserMinus, X, XCircle } from "lucide-react";
 import { COUNCIL_FLAGS, NEURO_SUGGESTIONS, cleanPeriods, periodActive, periodLabel, type FlagPeriods } from "@/lib/council/flags";
-import { saveCouncilRecord, saveNeuro } from "@/services/council";
+import { saveCouncilRecord, saveNeuro, saveSituacao } from "@/services/council";
 
 export interface CouncilStudent {
   id: string;
@@ -18,7 +18,16 @@ export interface CouncilStudent {
   note: string;
   /** Período do atestado médico / gestante: { atestado_medico: { from, to } }. */
   periods: FlagPeriods;
+  /** Conselho final: aprovado (liberado), retido ou null (ainda em recuperação). */
+  situacao?: "aprovado" | "retido" | null;
 }
+
+type Situacao = "aprovado" | "retido" | null;
+const SITUACAO = {
+  aprovado: { label: "Aprovado", icon: CheckCircle2, pill: "bg-brand-700 text-white", on: "bg-brand-700 text-white" },
+  retido: { label: "Retido", icon: XCircle, pill: "bg-red-600 text-white", on: "bg-red-600 text-white" },
+  pendente: { label: "Em recuperação", icon: Hourglass, pill: "bg-amber-100 text-amber-900", on: "bg-amber-500 text-white" },
+} as const;
 
 type Assessment = { id: string; title: string; max: number; kind?: "prova" | "atividade" };
 
@@ -51,19 +60,28 @@ export function CouncilBoard({
   students: CouncilStudent[];
 }) {
   const [students, setStudents] = useState(initial);
-  const [filter, setFilter] = useState<"todos" | "neuro" | "registros" | "abaixo">("todos");
+  const [filter, setFilter] = useState<"todos" | "neuro" | "registros" | "abaixo" | "aprovados" | "pendentes">("todos");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"lista" | "neuro" | "registros" | "notas">("lista");
+  const [mode, setMode] = useState<"lista" | "neuro" | "registros" | "notas" | "situacao">("lista");
   const update = (id: string, patch: Partial<CouncilStudent>) => setStudents((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
 
   const active = students.filter((s) => !s.inactive);
   const neuroCount = students.filter((s) => s.neuro).length;
   const withFlags = students.filter((s) => s.flags.length || s.note).length;
   const below = students.filter((s) => s.average !== null && s.average < 6).length;
+  const approved = active.filter((s) => s.situacao === "aprovado").length;
+  const pendingCount = active.filter((s) => !s.situacao).length;
+  const anyStatus = students.some((s) => s.situacao);
   const graded = active.filter((s) => s.average !== null);
   const classAvg = graded.length ? graded.reduce((a, s) => a + (s.average as number), 0) / graded.length : null;
   const shown = students.filter((s) =>
-    filter === "neuro" ? !!s.neuro : filter === "registros" ? s.flags.length > 0 || !!s.note : filter === "abaixo" ? s.average !== null && s.average < 6 : true,
+    filter === "neuro" ? !!s.neuro : filter === "registros" ? s.flags.length > 0 || !!s.note : filter === "abaixo"
+            ? s.average !== null && s.average < 6
+            : filter === "aprovados"
+              ? s.situacao === "aprovado"
+              : filter === "pendentes"
+                ? !s.inactive && !s.situacao
+                : true,
   );
   const open = students.find((s) => s.id === openId) ?? null;
 
@@ -128,6 +146,7 @@ export function CouncilBoard({
           {action("notas", "Tabela de notas", Table2, "text-brand-700 bg-brand-50")}
           {action("registros", "Marcar registros", ListChecks, "text-sky-700 bg-sky-50")}
           {action("neuro", "Neurodivergência", Brain, "text-violet-700 bg-violet-50")}
+          {action("situacao", "Situação final", CheckCircle2, "text-amber-700 bg-amber-50")}
         </div>
       </div>
 
@@ -135,6 +154,13 @@ export function CouncilBoard({
         <GradesTable students={students} assessments={assessments} onOpen={setOpenId} />
       ) : mode === "neuro" ? (
         <NeuroClassifier students={students} onSaved={(id, neuro) => update(id, { neuro })} />
+      ) : mode === "situacao" ? (
+        <FinalStatus
+          students={students}
+          period={period}
+          title={`${className} · ${termLabel}`}
+          onSaved={(ids, situacao) => setStudents((list) => list.map((s) => (ids.includes(s.id) ? { ...s, situacao } : s)))}
+        />
       ) : mode === "registros" ? (
         <RecordsGrid students={students} period={period} onSaved={(id, flags) => update(id, { flags })} onOpen={setOpenId} />
       ) : (
@@ -144,6 +170,8 @@ export function CouncilBoard({
             {tab("neuro", "Neurodivergentes", neuroCount)}
             {tab("registros", "Com registros", withFlags)}
             {tab("abaixo", "Nota abaixo de 6", below)}
+            {anyStatus && tab("aprovados", "Aprovados", approved)}
+            {anyStatus && tab("pendentes", "Ainda em recuperação", pendingCount)}
           </div>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
             {shown.length === 0 && <li className="p-6 text-center text-[14px] text-muted">Ninguém neste filtro.</li>}
@@ -178,8 +206,9 @@ export function CouncilBoard({
                         })}
                       </span>
                     )}
-                    {(s.neuro || s.inactive || s.flags.length > 0 || s.note) && (
+                    {(s.neuro || s.inactive || s.flags.length > 0 || s.note || s.situacao) && (
                       <span className="mt-1.5 flex flex-wrap items-center gap-1">
+                        {s.situacao && <StatusPill situacao={s.situacao} />}
                         {s.neuro && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">
                             <Brain size={11} /> {s.neuro}
@@ -212,7 +241,7 @@ export function CouncilBoard({
                     )}
                   </span>
                   <GradeBadge value={s.average} />
-                  <ChevronRight size={18} className="shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden />
+                  <ChevronRight size={18} className="shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-700" aria-hidden />
                 </button>
               </li>
             ))}
@@ -278,6 +307,7 @@ function RecordSheet({
   const [flags, setFlags] = useState(s.flags);
   const [note, setNote] = useState(s.note);
   const [periods, setPeriods] = useState<FlagPeriods>(s.periods ?? {});
+  const [situacao, setSituacao] = useState<Situacao>(s.situacao ?? null);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
@@ -348,7 +378,26 @@ function RecordSheet({
           )}
         </div>
 
-        <p className="mb-2 text-[12px] font-bold uppercase text-muted">Registros (toque para marcar)</p>
+        <p className="mb-2 text-[12px] font-bold uppercase text-muted">Situação final</p>
+        <StatusPicker
+          value={situacao}
+          onChange={(v) =>
+            start(async () => {
+              const prev = situacao;
+              setSituacao(v);
+              const r = await saveSituacao([s.id], period, v);
+              if (r && "error" in r && r.error) {
+                setSituacao(prev);
+                setError(r.error);
+              } else {
+                setError("");
+                onSaved({ situacao: v });
+              }
+            })
+          }
+        />
+
+        <p className="mt-4 mb-2 text-[12px] font-bold uppercase text-muted">Registros (toque para marcar)</p>
         <div className="flex flex-wrap gap-1.5">
           {COUNCIL_FLAGS.map((f) => {
             const on = flags.includes(f.id);
@@ -419,6 +468,171 @@ function RecordSheet({
             Pronto
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function StatusPill({ situacao }: { situacao: "aprovado" | "retido" }) {
+  const t = SITUACAO[situacao];
+  const Icon = t.icon;
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${t.pill}`}>
+      <Icon size={11} /> {t.label}
+    </span>
+  );
+}
+
+/** Em recuperação / Aprovado / Retido, lado a lado. */
+function StatusPicker({ value, onChange, compact }: { value: Situacao; onChange: (v: Situacao) => void; compact?: boolean }) {
+  const opts: { v: Situacao; key: keyof typeof SITUACAO }[] = [
+    { v: null, key: "pendente" },
+    { v: "aprovado", key: "aprovado" },
+    { v: "retido", key: "retido" },
+  ];
+  return (
+    <div className="inline-flex rounded-xl bg-gray-100 p-1">
+      {opts.map(({ v, key }) => {
+        const t = SITUACAO[key];
+        const Icon = t.icon;
+        const on = value === v;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={on}
+            onClick={() => !on && onChange(v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg font-bold transition ${compact ? "px-2.5 py-1.5 text-[12.5px]" : "px-3 py-2 text-[13px]"} ${
+              on ? `${t.on} shadow-sm` : "text-gray-600 hover:text-brand-900"
+            }`}
+          >
+            <Icon size={compact ? 14 : 15} />
+            {compact && key === "pendente" ? "Recuperação" : t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Conselho final: quem já foi liberado e quem ainda está em recuperação, com o resumo para a gestão. */
+function FinalStatus({
+  students,
+  period,
+  title,
+  onSaved,
+}: {
+  students: CouncilStudent[];
+  period: string;
+  title: string;
+  onSaved: (ids: string[], situacao: Situacao) => void;
+}) {
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const list = students.filter((s) => !s.inactive);
+  const groups = {
+    aprovado: list.filter((s) => s.situacao === "aprovado"),
+    pendente: list.filter((s) => !s.situacao),
+    retido: list.filter((s) => s.situacao === "retido"),
+  };
+  const canAutoApprove = groups.pendente.filter((s) => s.average !== null && s.average >= 6);
+
+  const set = async (ids: string[], v: Situacao) => {
+    const before = new Map(students.filter((s) => ids.includes(s.id)).map((s) => [s.id, s.situacao ?? null]));
+    onSaved(ids, v);
+    setBusy((b) => ({ ...b, ...Object.fromEntries(ids.map((id) => [id, true])) }));
+    const r = await saveSituacao(ids, period, v);
+    setBusy((b) => ({ ...b, ...Object.fromEntries(ids.map((id) => [id, false])) }));
+    if (r && "error" in r && r.error) {
+      before.forEach((old, id) => onSaved([id], old));
+      setError(r.error);
+    } else setError("");
+  };
+
+  const names = (arr: CouncilStudent[]) => arr.map((s) => `• ${s.name}${s.average !== null ? ` (${num(s.average)})` : ""}`).join("\n");
+  const report = [
+    `*Conselho final · ${title}*`,
+    "",
+    `✅ *Liberados (aprovados): ${groups.aprovado.length}*`,
+    names(groups.aprovado) || "—",
+    "",
+    `⏳ *Ainda em recuperação: ${groups.pendente.length}*`,
+    names(groups.pendente) || "—",
+    ...(groups.retido.length ? ["", `❌ *Retidos: ${groups.retido.length}*`, names(groups.retido)] : []),
+  ].join("\n");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(report.replace(/\*/g, ""));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Não deu para copiar. Use o botão do WhatsApp.");
+    }
+  };
+
+  const stat = (key: keyof typeof SITUACAO, n: number, label: string, tone: string) => {
+    const Icon = SITUACAO[key].icon;
+    return (
+      <div className={`flex items-center gap-3 rounded-xl p-3 ring-1 ${tone}`}>
+        <Icon size={22} className="shrink-0" />
+        <div>
+          <p className="text-[22px] leading-none font-extrabold tabular-nums">{n}</p>
+          <p className="mt-1 text-[12px] font-bold">{label}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-2xl border border-line bg-white p-4">
+        <div className="grid grid-cols-3 gap-2">
+          {stat("aprovado", groups.aprovado.length, "Liberados", "bg-brand-50 text-brand-800 ring-brand-200")}
+          {stat("pendente", groups.pendente.length, "Em recuperação", "bg-amber-50 text-amber-900 ring-amber-200")}
+          {stat("retido", groups.retido.length, "Retidos", "bg-red-50 text-red-800 ring-red-200")}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="mr-auto text-[13px] font-semibold text-muted">Enviar para a gestão:</span>
+          <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[13px] font-bold text-brand-900 ring-1 ring-line">
+            {copied ? <Check size={15} className="text-brand-700" /> : <Copy size={15} />} {copied ? "Copiado" : "Copiar lista"}
+          </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(report)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2 text-[13px] font-bold text-white"
+          >
+            <MessageCircle size={15} /> WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white">
+        <div className="flex flex-wrap items-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+          <span className="mr-auto">Marque quem foi aprovado na recuperação. Cada toque já salva.</span>
+          {canAutoApprove.length > 0 && (
+            <button
+              type="button"
+              onClick={() => set(canAutoApprove.map((s) => s.id), "aprovado")}
+              className="rounded-lg bg-white px-2.5 py-1 text-[12px] font-bold text-brand-800 ring-1 ring-brand-200"
+            >
+              {canAutoApprove.length === 1 ? "Aprovar o aluno com nota 6 ou mais" : `Aprovar os ${canAutoApprove.length} com nota 6 ou mais`}
+            </button>
+          )}
+          {error && <span className="w-full font-bold text-red-700">{error}</span>}
+        </div>
+        <ul className="divide-y divide-line">
+          {list.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+              <Avatar s={s} />
+              <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-brand-900">{s.name}</span>
+              {busy[s.id] && <Loader2 size={14} className="animate-spin text-muted" />}
+              <GradeBadge value={s.average} />
+              <StatusPicker compact value={s.situacao ?? null} onChange={(v) => set([s.id], v)} />
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -618,7 +832,7 @@ function GradesTable({ students, assessments, onOpen }: { students: CouncilStude
             <th className="sticky left-0 z-10 bg-brand-50 px-3 py-2 text-left font-bold text-brand-900">Aluno</th>
             {assessments.map((a) => (
               <th key={a.id} className="max-w-[110px] px-2 py-2 text-center font-bold text-brand-900">
-                {a.kind === "atividade" && <span className="block text-[10px] font-bold text-brand-600">ATIVIDADES</span>}
+                {a.kind === "atividade" && <span className="block text-[10px] font-bold text-brand-700">ATIVIDADES</span>}
                 <span className="line-clamp-2">{a.title}</span>
                 <span className="block text-[11px] font-semibold text-muted">vale {num(a.max)}</span>
               </th>

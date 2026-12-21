@@ -48,13 +48,17 @@ export default async function ConselhoPage({ searchParams }: { searchParams: Pro
   // neurodivergência (coluna nova: sem a atualização 0022, fica vazia) e registros do bimestre
   const [neuroRes, obsRes, { controls }] = await Promise.all([
     supabase.from("students").select("id, neuro").eq("class_id", classId),
-    supabase.from("student_observations").select("student_id, flags, note, periods").eq("period", period),
+    supabase
+      .from("student_observations")
+      .select("student_id, flags, note, periods, situacao")
+      .eq("period", period)
+      .then((r) => (r.error && /situacao/.test(r.error.message) ? supabase.from("student_observations").select("student_id, flags, note, periods").eq("period", period) : r)),
     loadControls(supabase, classId, period),
   ]);
   // controles de atividades com pelo menos uma atividade lançada entram como nota
   const activeControls = controls.filter((c) => c.activities.length > 0);
   const neuro = new Map(((neuroRes.error ? [] : neuroRes.data) ?? []).map((s) => [s.id as string, (s.neuro as string | null) ?? null]));
-  const obs = new Map(((obsRes.data ?? []) as { student_id: string; flags: string[]; note: string | null; periods?: FlagPeriods | null }[]).map((o) => [o.student_id, o]));
+  const obs = new Map(((obsRes.data ?? []) as { student_id: string; flags: string[]; note: string | null; periods?: FlagPeriods | null; situacao?: string | null }[]).map((o) => [o.student_id, o]));
 
   const students: CouncilStudent[] = (res?.students ?? []).map((s) => {
     const scores = [
@@ -76,6 +80,7 @@ export default async function ConselhoPage({ searchParams }: { searchParams: Pro
       flags: obs.get(s.id)?.flags ?? [],
       note: obs.get(s.id)?.note ?? "",
       periods: obs.get(s.id)?.periods ?? {},
+      situacao: (["aprovado", "retido"].includes(obs.get(s.id)?.situacao ?? "") ? obs.get(s.id)!.situacao : null) as CouncilStudent["situacao"],
     };
   });
 
