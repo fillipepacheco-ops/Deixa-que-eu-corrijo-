@@ -67,6 +67,7 @@ export type TemplateField =
       lines: { x: number; y: number; w: number; bx?: number }[]; // bx = onde está o "[ ]"
       size: number;
       bullets?: boolean; // linhas com "[ ]": marca e escreve um item por linha
+      right?: number; // até onde o texto pode ir à direita (fim do quadro/coluna), no modo parágrafo
       bottom?: number; // até onde o texto pode descer quando não cabe nas linhas (espaço livre do quadro)
       bg?: [number, number, number]; // cor do fundo atrás das linhas (0–1), para apagá-las sem deixar faixa
     }

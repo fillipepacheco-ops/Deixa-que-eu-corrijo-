@@ -275,6 +275,14 @@ export function detectTemplate(raw: PdfItem[], pages: PdfPageSize[]): TemplateIn
       .sort((a, b) => b.y - a.y)[0];
     const floor = below ? below.y + below.h + f.size * 1.6 : last.y - pitch * 1.6;
     f.bottom = Math.min(last.y - 1, Math.max(last.y - pitch * 1.6, floor));
+    // largura útil: até o próximo texto à direita nessas alturas (outra coluna) ou a margem da página
+    const first = f.lines[0];
+    const end = Math.max(...f.lines.map((l) => l.x + l.w));
+    const rightItem = items
+      .filter((o) => o.page === f.page && o.x > end - 2 && o.y <= first.y + pitch + 2 && o.y >= (f.bottom ?? last.y) - 2)
+      .sort((a, b) => a.x - b.x)[0];
+    const margin = (pages[f.page - 1]?.width ?? 600) - 52;
+    f.right = Math.max(end, Math.min(rightItem ? rightItem.x - 10 : margin, margin));
   }
 
   return { pages: pages.map((p) => ({ width: p.width, height: p.height })), fields, ignored: [...ignored] };

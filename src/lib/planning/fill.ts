@@ -63,7 +63,7 @@ function drawRow(page: PDFPage, font: PDFFont, row: { text: string; last: boolea
   const wordsW = words.reduce((s, w) => s + font.widthOfTextAtSize(w, size), 0);
   const gap = (width - wordsW) / (words.length - 1);
   // espaços largos demais ficam feios: nesse caso, alinha à esquerda
-  if (gap > font.widthOfTextAtSize(" ", size) * 2.2) {
+  if (gap > font.widthOfTextAtSize(" ", size) * 6) {
     page.drawText(row.text, { x, y, size, font, color: INK });
     return;
   }
@@ -158,35 +158,64 @@ function drawField(page: PDFPage, f: TemplateField, c: PlanContent, font: PDFFon
 
   const minW = Math.min(...lines.map((l) => l.w)) - 3;
   const x0 = Math.min(...lines.map((l) => l.x)) + 1.5;
-  // 1) uma linha de texto em cada linha do modelo (mesmo tamanho de letra do modelo)
-  for (const size of [f.size, f.size - 0.5, f.size - 1, f.size - 1.5]) {
-    const rows = layout(font, items, size, minW);
-    if (rows.length <= lines.length) {
-      rows.forEach((r, i) => drawRow(page, font, r, lines[i].x + 1.5, lines[i].y + 1.3, size, minW));
-      return;
-    }
-  }
-  // 2) não coube: apaga as linhas desse campo (na cor do fundo) e escreve um parágrafo
-  //    justificado ocupando o espaço livre do quadro, com a maior letra que couber
-  const bg = f.bg ? rgb(f.bg[0], f.bg[1], f.bg[2]) : WHITE;
-  for (const l of lines) page.drawRectangle({ x: l.x - 1, y: l.y - 3, width: l.w + 2, height: 4.2, color: bg });
   const roomAbove = pitch - f.size * 1.15;
   const top = lines[0].y + (roomAbove > f.size * 0.5 ? Math.min(pitch * 0.42, roomAbove) : 1.3);
   const bottom = Math.min(lines[lines.length - 1].y - 1, f.bottom ?? lines[lines.length - 1].y - 1);
-  for (let size = f.size - 0.5; ; size = Math.max(5.5, size - 0.25)) {
-    const lead = size * 1.32;
-    const capacity = Math.floor((top - bottom) / lead) + 1;
-    const rows = layout(font, items, size, minW);
-    if (rows.length <= capacity || size <= 5.5) {
-      // sobra espaço: distribui as linhas pela altura (fica mais harmônico), sem passar de 1,8×
-      const spread = rows.length > 1 ? Math.min(size * 1.8, Math.max(lead, (top - bottom) / (rows.length - 1))) : lead;
-      rows.slice(0, capacity).forEach((r, i) => {
-        const last = i === capacity - 1 && rows.length > capacity;
-        drawRow(page, font, last ? { text: ellipsize(font, r.text + " …", size, minW), last: true } : r, x0, top - i * spread, size, minW);
-      });
-      return;
+  // no modo parágrafo o texto usa a largura toda do quadro/coluna
+  // (só dentro de quadros com fundo — ex.: o quadro cinza da BNCC; em fundo branco segue as linhas)
+  const boxed = Boolean(f.bg && (f.bg[0] + f.bg[1] + f.bg[2]) / 3 < 0.985);
+  const wideW = boxed ? Math.max(minW, Math.min((f.right ?? 0) - x0 - 4, minW * 1.25)) : minW;
+  const coverFits = (size: number) => {
+    const lead = size * 1.25;
+    return layout(font, items, size, wideW).length <= Math.floor((top - bottom) / lead) + 1;
+  };
+
+  // 1) em cima das linhas do modelo, com a letra do modelo (ou até 1,5 ponto menor)
+  let lineSize: number | null = null;
+  for (const size of [f.size, f.size - 0.5, f.size - 1, f.size - 1.5]) {
+    if (layout(font, items, size, minW).length <= lines.length) {
+      lineSize = size;
+      break;
     }
   }
+  // o quadro tem espaço livre abaixo das linhas? usa, se a letra ficar maior
+  let coverSize = 0;
+  const bestCover = () => {
+    for (let size = f.size; size >= 5.5; size -= 0.25) if (coverFits(size)) return size;
+    return 0;
+  };
+  coverSize = bestCover();
+  // vários itens longos (ex.: 3 habilidades) com letra miúda: encurta cada texto (mantém os códigos)
+  // até a letra ficar legível
+  if (items.length > 1 && coverSize < 7.5 && (lineSize === null || lineSize < 7.5)) {
+    const full = [...items];
+    for (let max = 240; max >= 80 && coverSize < 7.5; max -= 10) {
+      for (let i = 0; i < full.length; i++) {
+        const t = full[i];
+        items[i] = t.length <= max ? t : t.slice(0, t.lastIndexOf(" ", max)).replace(/[,;:\s]+$/, "") + "…";
+      }
+      coverSize = bestCover();
+    }
+  }
+  if (lineSize !== null && lineSize >= coverSize - 0.01) {
+    const rows = layout(font, items, lineSize, minW);
+    rows.forEach((r, i) => drawRow(page, font, r, lines[i].x + 1.5, lines[i].y + 1.3, lineSize!, minW));
+    return;
+  }
+
+  // 2) parágrafo justificado ocupando todo o espaço do campo/quadro (as linhas são apagadas na cor do fundo)
+  const bg = f.bg ? rgb(f.bg[0], f.bg[1], f.bg[2]) : WHITE;
+  for (const l of lines) page.drawRectangle({ x: l.x - 1, y: l.y - 3, width: l.w + 2, height: 4.2, color: bg });
+  const size = coverSize || 5.5;
+  const lead = size * 1.25;
+  const capacity = Math.floor((top - bottom) / lead) + 1;
+  const rows = layout(font, items, size, wideW);
+  // sobra altura: abre um pouco o espaço entre linhas (até 1,6×) para preencher o quadro
+  const spread = rows.length > 1 ? Math.min(size * 1.6, Math.max(lead, (top - bottom) / (rows.length - 1))) : lead;
+  rows.slice(0, capacity).forEach((r, i) => {
+    const cut = i === capacity - 1 && rows.length > capacity;
+    drawRow(page, font, cut ? { text: ellipsize(font, r.text + " …", size, wideW), last: true } : r, x0, top - i * spread, size, wideW);
+  });
 }
 
 export async function fillTemplate(
