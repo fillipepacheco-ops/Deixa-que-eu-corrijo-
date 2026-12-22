@@ -222,8 +222,17 @@ body.entrada .app{padding-bottom:24px}
 .ob-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.ob-list>.empty{grid-column:1/-1}
 .app .ob{display:flex;flex-direction:column;padding:0;overflow:hidden;width:100%;text-align:left;border-radius:20px;font-size:14px;line-height:1.3;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ob .cp{position:relative;display:block;width:100%;aspect-ratio:16/9;flex:none;overflow:hidden;background:radial-gradient(90% 120% at 100% 0%,rgba(249,210,60,.2),transparent 65%),#141828}
-.ob .cp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ob .cp .nu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;letter-spacing:-.03em;color:rgba(249,210,60,.5)}
+.ob .cp .yt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ob .cp{container-type:inline-size}
+.ob .cm{position:absolute;inset:0;display:flex;align-items:center;gap:4cqw;padding:0 4cqw;background:radial-gradient(60% 95% at 22% 55%,rgba(232,112,32,.6),transparent 72%),radial-gradient(60% 90% at 85% 25%,rgba(40,84,190,.5),transparent 72%),#0A0E1E}
+.ob .cm .ft{flex:none;width:38cqw;height:38cqw;border-radius:50%;overflow:hidden;border:.9cqw solid #F9D23C;box-shadow:0 0 7cqw rgba(249,160,50,.6)}
+.ob .cm .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.ob .cm .tt{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2cqw;padding-bottom:5cqw}
+.ob .cm small{font-size:4.4cqw;font-weight:800;line-height:1;padding:1.2cqw 2.2cqw;border-radius:9cqw;background:#F9D23C;color:#070A14;white-space:nowrap}
+.ob .cm b{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.12;text-transform:uppercase;color:#fff;letter-spacing:.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;text-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.6)}
+.ob.tem .cm .tt{align-self:flex-start;padding:4.5cqw 0 0}.ob.tem .cm b{-webkit-line-clamp:3}
+.app .ob .cp .go{width:16cqw;height:16cqw;right:3cqw;bottom:3.6cqw}
+.ob.off .cm{filter:saturate(.35) brightness(.72)}
 .ob .cp .go{position:absolute;right:8px;bottom:10px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F9D23C;color:#070A14;box-shadow:0 2px 12px rgba(0,0,0,.5)}
 .ob .go svg{width:15px;height:15px;fill:currentColor;margin-left:2px}.ob.fim .go svg{fill:none;margin:0;stroke-width:3}
 .ob .pr{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(7,10,20,.65)}.ob .pr i{display:block;height:100%;background:#F9D23C}
@@ -275,7 +284,7 @@ nav.tabs a.on{font-size:17px;padding:0 26px;gap:11px}
 .gr>.empty:only-child{grid-column:1/-1}
 .gr>.card:has(.donut){display:flex;flex-direction:column;justify-content:space-between}
 .ob-top p{font-size:17px!important}.ob-top{margin-bottom:24px}
-.ob-list{margin-top:16px;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.app .ob{font-size:17px;border-radius:22px}.ob .tx{padding:13px 15px 15px;gap:8px}.ob .st{font-size:14px}.ob .cp .nu{font-size:46px}.ob .cp .go{width:44px;height:44px;right:10px;bottom:13px}.ob .go svg{width:19px;height:19px}.ob .pr{height:5px}
+.ob-list{margin-top:16px;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.app .ob{font-size:17px;border-radius:22px}.ob .tx{padding:13px 15px 15px;gap:8px}.ob .st{font-size:14px}.ob .cp .go{width:44px;height:44px;right:10px;bottom:13px}.ob .go svg{width:19px;height:19px}.ob .pr{height:5px}
 /* vídeo aberto: cabe inteiro entre o topo e a barra */
 .app.watch .ob-top{display:none}.app.watch .pv{width:min(100%,calc((100dvh - 262px - env(safe-area-inset-top))*16/9))}
 /* questões e simulado */
@@ -455,9 +464,11 @@ const obrasProg=()=>{const L=S.aulas.filter(a=>ytId(a.video_url)),I=S.vinfo||{},
 const MODS=['Música','Artes Visuais','Cênicas','Audiovisuais','Leituras'];
 const modsOf=list=>{const u=[...new Set(list.map(a=>a.modulo||'Outras'))];return [...MODS.filter(m=>u.includes(m)),...u.filter(m=>!MODS.includes(m))]};
 const temVideo=a=>!!ytId(a.video_url);
-/* capa = miniatura do próprio vídeo no YouTube; sem a versão grande, o YouTube devolve uma imagem de 120px e usamos a menor */
+/* capas com a foto do professor. COM_FOTO: vídeos cuja miniatura do YouTube já tem a foto dele (mostra a miniatura); as outras obras ganham a capa montada aqui */
+const COM_FOTO=['KRdjo9xpUfI','h_QhMI0eJ90'];
 window.MPCapa=(im,erro)=>{if(!erro&&im.naturalWidth>120)return;if(im.dataset.r){im.remove();return}im.dataset.r=1;im.src=im.src.replace('maxresdefault','hqdefault')};
-const capaObra=a=>`<img src="https://i.ytimg.com/vi/${ytId(a.video_url)}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`;
+const capaObra=a=>{const y=ytId(a.video_url),t=String(a.titulo),n=t.length,w=Math.max(...t.split(/\s+/).map(x=>x.length)),z=Math.min(n<=14?(y?10.4:12.5):n<=24?(y?9.6:10):n<=45?7.6:n<=75?6.2:5.2,50/(w*.5));
+  return `<span class="cm" aria-hidden="true"><span class="ft"><img src="${PHOTO}" alt=""></span><span class="tt"><small>${esc(a.etapa)} · UnB</small><b style="font-size:${z.toFixed(1)}cqw">${esc(t)}</b></span></span>${COM_FOTO.includes(y)?`<img class="yt" src="https://i.ytimg.com/vi/${y}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`:''}`};
 const esfera=(n,sub,cls='')=>`<div class="esf ${cls}" role="img" aria-label="${n} ${sub}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="57" fill="none" stroke="rgba(249,210,60,.35)" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg><div><b>${n}</b><span>${sub}</span></div></div>`;
 V.aulas=()=>{const et=['PAS 1','PAS 2','PAS 3'];const cur=S.aulaEtapa||S.perfil?.etapa||'PAS 1';const doEt=S.aulas.filter(a=>a.etapa===cur);
   const mods=modsOf(doEt);const m=mods.includes(S.aulaMod)?S.aulaMod:(mods.find(x=>doEt.some(a=>(a.modulo||'Outras')===x&&temVideo(a)))||mods[0]);
@@ -470,7 +481,7 @@ open?`<div style="margin-top:12px">${pvHtml()}<div class="row" style="margin:12p
 <p class="small" style="text-align:left;margin:8px 2px 0">Seu progresso fica salvo: se sair, o vídeo volta de onde você parou. A obra só conta como concluída quando você assiste o vídeo inteiro, sem pular.</p>
 <p class="small" style="text-align:left;margin:4px 2px 0">Vídeo protegido: seu nome e CPF aparecem na tela durante toda a aula. É proibido gravar, fotografar ou repassar.</p></div>`:''}
 ${doEt.length?`<div class="chips ob-mod">${mods.map(x=>{const L=doEt.filter(a=>(a.modulo||'Outras')===x);return `<button class="pill ${x===m?'sel':''}" aria-pressed="${x===m}" data-amod="${esc(x)}">${esc(x)} <span>${L.filter(temVideo).length}/${L.length}</span></button>`}).join('')}</div>`:''}
-<div class="ob-list">${list.length?list.map((a,i)=>{const ok=temVideo(a),p=V2[a.id]||0,inf=VI[a.id]||{},n=String(i+1).padStart(2,'0');return `<button class="card ob ${ok?'tem press':'off'} ${inf.ok?'fim':''} ${a.id===S.aulaOpen?'aberta':''}" ${ok?`data-aula="${a.id}"`:'disabled'}><span class="cp"><span class="nu" aria-hidden="true">${n}</span>${ok?`${capaObra(a)}<span class="go">${SVG(inf.ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 4.5v15l12-7.5z"/>')}</span>${p||inf.ok?`<span class="pr"><i style="width:${inf.ok?100:p}%"></i></span>`:''}`:''}</span><span class="tx"><b>${esc(a.titulo)}</b><span class="st ${inf.ok?'ok':''}">${!ok?'Em breve':inf.ok?'Concluída':p?(inf.pos>5?'Continuar de '+tm(inf.pos):`Assistiu ${p}%`):'Assistir'}</span></span></button>`}).join(''):`<div class="card empty small">Ainda não há obras do ${esc(cur)}.</div>`}</div>`};
+<div class="ob-list">${list.length?list.map((a,i)=>{const ok=temVideo(a),p=V2[a.id]||0,inf=VI[a.id]||{};return `<button class="card ob ${ok?'tem press':'off'} ${inf.ok?'fim':''} ${a.id===S.aulaOpen?'aberta':''}" ${ok?`data-aula="${a.id}"`:'disabled'}><span class="cp">${capaObra(a)}${ok?`<span class="go">${SVG(inf.ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 4.5v15l12-7.5z"/>')}</span>${p||inf.ok?`<span class="pr"><i style="width:${inf.ok?100:p}%"></i></span>`:''}`:''}</span><span class="tx"><b>${esc(a.titulo)}</b><span class="st ${inf.ok?'ok':''}">${!ok?'Em breve':inf.ok?'Concluída':p?(inf.pos>5?'Continuar de '+tm(inf.pos):`Assistiu ${p}%`):'Assistir'}</span></span></button>`}).join(''):`<div class="card empty small">Ainda não há obras do ${esc(cur)}.</div>`}</div>`};
 
 /* ---------- player protegido ---------- */
 const cpfDig=v=>String(v||'').replace(/\D/g,'').slice(0,11);
