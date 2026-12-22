@@ -1,5 +1,5 @@
 # Capas 16:9 das obras com a foto do professor (sem fundo e sem amarelo atrás dele).
-# Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) <chave>.webp (640x360, app) e <chave>-tiktok.jpg (1080x1920; faixa pela variável FAIXA)
+# Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) <chave>-resumo.jpg (vídeo curto do YouTube), <chave>.webp (640x360, app) e <chave>-tiktok.jpg (1080x1920; faixa pela variável FAIXA)
 # Obra nova: acrescentar em OBRAS (título em linhas, subtítulo, fundo, cenário SVG atrás e chão SVG na frente).
 # O chão (frente) precisa cobrir o canto inferior esquerdo, onde a foto original era cortada em círculo.
 import sys, os, math, random, base64
@@ -66,7 +66,7 @@ OBRAS = {
   frente=lambda: P('M-20 636 Q140 604 350 672 T780 700 T1300 690 V740 H-20Z', '#2c1210') + ''.join(L(f'M{x} 720 q-6 -30 {-14 if x % 2 else 14} -56', '#2f7a4c', 7) for x in range(5, 360, 23))),
 }
 
-def html(o):
+def html(o, faixa='ANÁLISE COMPLETA'):
     tit = ''.join(f'<div style="font-size:{o["z"]}px">{l}</div>' for l in o['t'])
     svg = lambda s, z: f'<svg style="z-index:{z}" viewBox="0 0 1280 720" width="1280" height="720">{s}</svg>'
     return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1280px;height:720px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
@@ -80,7 +80,7 @@ svg,.f{{position:absolute;left:0;top:0}}.f{{z-index:2;left:-62px;top:34px;height
 .x{{align-self:flex-start;margin-left:14px;font:400 46px/1 Anton;padding:14px 30px 17px;background:#080a18;border-top:6px solid {o["cor"]};transform:skewX(-8deg)}}.x b{{font-weight:400;display:block;transform:skewX(8deg)}}
 .d{{align-self:flex-start;margin:12px 0 0 14px;font-size:17px;font-weight:500;color:#dfe6fa;text-shadow:0 1px 4px #000}}</style>
 {svg(o["tras"](), 0)}<div class="sb"></div><img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}">{svg(o["frente"](), 3)}
-<div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>ANÁLISE COMPLETA</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
+<div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
 
 def html_v(o, faixa):
     k = 1080 / 1280; tit = ''.join(f'<div style="font-size:{o.get("zv") or min(o["z"] * 1.28, 300):.0f}px">{l}</div>' for l in o['t'])
@@ -103,4 +103,5 @@ if __name__ == '__main__':
         for k in sys.argv[2:] or OBRAS:
             g.set_content(html(OBRAS[k])); g.wait_for_timeout(300); g.screenshot(path=f'{out}/{k}.png')
             im = Image.open(f'{out}/{k}.png').convert('RGB'); im.save(f'{out}/{k}.jpg', quality=93); im.resize((640, 360), Image.LANCZOS).save(f'{out}/{k}.webp', quality=84); os.remove(f'{out}/{k}.png')
+            g.set_content(html(OBRAS[k], 'RESUMO')); g.wait_for_timeout(300); g.screenshot(path=f'{out}/{k}-resumo.jpg', type='jpeg', quality=93)
             g.set_viewport_size({'width': 1080, 'height': 1920}); g.set_content(html_v(OBRAS[k], os.environ.get('FAIXA', 'EXPLICADA EM 4 MINUTOS'))); g.wait_for_timeout(300); g.screenshot(path=f'{out}/{k}-tiktok.jpg', type='jpeg', quality=93); g.set_viewport_size({'width': 1280, 'height': 720})
