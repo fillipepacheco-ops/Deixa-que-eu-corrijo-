@@ -218,18 +218,19 @@ body.entrada .app{padding-bottom:24px}
 .ob-mod .pill span{font-weight:600;font-size:12px;color:#A5ABBD}
 .ob-mod .pill.sel{background:var(--ouro);border:var(--ouroB);color:#fff}
 .ob-mod .pill.sel span{color:#F9D23C}
-.ob-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.ob{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:15px!important;font-size:16px;line-height:1.35}
-.ob .nu{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#A5ABBD;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.ob .tx{flex:1;padding-top:6px}.ob .tx>b{display:block;font-weight:700;letter-spacing:-.01em}
-.ob .st{font-size:12.5px;color:#A5ABBD;line-height:1.4}
-.ob.tem .nu{color:#F9D23C}
-.ob .ln{display:flex;align-items:center;gap:12px;margin-top:10px}.ob .ln .st{flex:1}
-.ob .pr{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}.ob .pr i{display:block;height:100%;border-radius:4px;background:#F9D23C}
-.ob .st.ok{color:#F9D23C;font-weight:700}
-.ob .go{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:19px;background:#F9D23C;color:#070A14;font-size:13px;font-weight:700;flex:none;box-shadow:0 0 22px rgba(249,210,60,.35)}
-.ob .go svg{width:14px;height:14px;stroke-width:1.8}
-.ob.off{align-items:center;cursor:default;padding:11px 15px!important}.ob.off .tx{padding:0}.ob.off .tx>b{font-weight:600;color:#C3C8D6}
+/* obras: cartões quase quadrados com a capa do vídeo */
+.ob-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.ob-list>.empty{grid-column:1/-1}
+.app .ob{display:flex;flex-direction:column;padding:0;overflow:hidden;width:100%;text-align:left;border-radius:20px;font-size:14px;line-height:1.3;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ob .cp{position:relative;display:block;width:100%;aspect-ratio:16/9;flex:none;overflow:hidden;background:radial-gradient(90% 120% at 100% 0%,rgba(249,210,60,.2),transparent 65%),#141828}
+.ob .cp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ob .cp .nu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;letter-spacing:-.03em;color:rgba(249,210,60,.5)}
+.ob .cp .go{position:absolute;right:8px;bottom:10px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F9D23C;color:#070A14;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.ob .go svg{width:15px;height:15px;fill:currentColor;margin-left:2px}.ob.fim .go svg{fill:none;margin:0;stroke-width:3}
+.ob .pr{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(7,10,20,.65)}.ob .pr i{display:block;height:100%;background:#F9D23C}
+.ob .tx{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:100%;padding:11px 12px 12px}
+.ob .tx>b{font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ob .st{font-size:12px;color:#A5ABBD;line-height:1.35}.ob .st.ok{color:#F9D23C;font-weight:700}
+.ob.off{cursor:default}.ob.off .tx>b{font-weight:600;color:#C3C8D6}
 .ob.aberta{background:var(--ouro);border:var(--ouroB)}
 /* ---------- iPad e computador: layout próprio, em colunas e com tamanhos maiores (sem ampliar o desenho do celular) ---------- */
 @media (min-width:700px){
@@ -270,12 +271,11 @@ nav.tabs a.on{font-size:17px;padding:0 26px;gap:11px}
 .lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .bts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px;margin-top:24px}.bts .pill{margin:0!important}
 /* listas em colunas */
-.gr,.ob-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.gr>.empty:only-child,.ob-list>.empty:only-child{grid-column:1/-1}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gr>.empty:only-child{grid-column:1/-1}
 .gr>.card:has(.donut){display:flex;flex-direction:column;justify-content:space-between}
 .ob-top p{font-size:17px!important}.ob-top{margin-bottom:24px}
-.ob-list{margin-top:16px}.ob{font-size:19px;padding:22px!important;height:100%}.ob .nu{width:46px;height:46px;font-size:17px}.ob .tx{padding-top:10px}.ob.tem{align-items:stretch}.ob.tem .tx{display:flex;flex-direction:column}.ob.tem .tx>b{margin-bottom:auto}
-.ob .st{font-size:15px}.ob .go{font-size:16px;min-height:48px;padding:0 21px;border-radius:24px}.ob .go svg{width:18px;height:18px}.ob .pr{height:6px;margin-top:18px}.ob .ln{margin-top:16px}.ob.off{padding:18px 22px!important}
+.ob-list{margin-top:16px;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.app .ob{font-size:17px;border-radius:22px}.ob .tx{padding:13px 15px 15px;gap:8px}.ob .st{font-size:14px}.ob .cp .nu{font-size:46px}.ob .cp .go{width:44px;height:44px;right:10px;bottom:13px}.ob .go svg{width:19px;height:19px}.ob .pr{height:5px}
 /* vídeo aberto: cabe inteiro entre o topo e a barra */
 .app.watch .ob-top{display:none}.app.watch .pv{width:min(100%,calc((100dvh - 262px - env(safe-area-inset-top))*16/9))}
 /* questões e simulado */
@@ -303,7 +303,7 @@ body.entrada .app>:not(.bv):not(.logo){max-width:600px;margin-left:auto!importan
 .hero .hj{flex:1;flex-direction:column;align-items:stretch;justify-content:space-between}.hero .esf{align-self:center}
 }
 @media (min-width:1100px){.gr.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1280px){.ob-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){.ob-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:700px) and (orientation:landscape){.bv .arco{top:calc(35% - 150px)}.bv h1{font-size:52px}.bv .pts{margin:22px 0 26px}}
 @media (min-width:1000px) and (max-height:760px){.hj .esf.g{--t:190px;--i:160px}.hj .esf.g b{font-size:62px}.hj h1{font-size:46px!important}.hj .oi{font-size:32px;margin-top:6px}.hero{padding:24px;gap:16px}.ini .vt{padding:14px 22px}}
 @media print{body{display:none!important}}
@@ -455,6 +455,9 @@ const obrasProg=()=>{const L=S.aulas.filter(a=>ytId(a.video_url)),I=S.vinfo||{},
 const MODS=['Música','Artes Visuais','Cênicas','Audiovisuais','Leituras'];
 const modsOf=list=>{const u=[...new Set(list.map(a=>a.modulo||'Outras'))];return [...MODS.filter(m=>u.includes(m)),...u.filter(m=>!MODS.includes(m))]};
 const temVideo=a=>!!ytId(a.video_url);
+/* capa = miniatura do próprio vídeo no YouTube; sem a versão grande, o YouTube devolve uma imagem de 120px e usamos a menor */
+window.MPCapa=(im,erro)=>{if(!erro&&im.naturalWidth>120)return;if(im.dataset.r){im.remove();return}im.dataset.r=1;im.src=im.src.replace('maxresdefault','hqdefault')};
+const capaObra=a=>`<img src="https://i.ytimg.com/vi/${ytId(a.video_url)}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`;
 const esfera=(n,sub,cls='')=>`<div class="esf ${cls}" role="img" aria-label="${n} ${sub}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="57" fill="none" stroke="rgba(249,210,60,.35)" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg><div><b>${n}</b><span>${sub}</span></div></div>`;
 V.aulas=()=>{const et=['PAS 1','PAS 2','PAS 3'];const cur=S.aulaEtapa||S.perfil?.etapa||'PAS 1';const doEt=S.aulas.filter(a=>a.etapa===cur);
   const mods=modsOf(doEt);const m=mods.includes(S.aulaMod)?S.aulaMod:(mods.find(x=>doEt.some(a=>(a.modulo||'Outras')===x&&temVideo(a)))||mods[0]);
@@ -467,7 +470,7 @@ open?`<div style="margin-top:12px">${pvHtml()}<div class="row" style="margin:12p
 <p class="small" style="text-align:left;margin:8px 2px 0">Seu progresso fica salvo: se sair, o vídeo volta de onde você parou. A obra só conta como concluída quando você assiste o vídeo inteiro, sem pular.</p>
 <p class="small" style="text-align:left;margin:4px 2px 0">Vídeo protegido: seu nome e CPF aparecem na tela durante toda a aula. É proibido gravar, fotografar ou repassar.</p></div>`:''}
 ${doEt.length?`<div class="chips ob-mod">${mods.map(x=>{const L=doEt.filter(a=>(a.modulo||'Outras')===x);return `<button class="pill ${x===m?'sel':''}" aria-pressed="${x===m}" data-amod="${esc(x)}">${esc(x)} <span>${L.filter(temVideo).length}/${L.length}</span></button>`}).join('')}</div>`:''}
-<div class="ob-list">${list.length?list.map((a,i)=>{const ok=temVideo(a),p=V2[a.id]||0,inf=VI[a.id]||{};return `<button class="card ob ${ok?'tem press':'off'} ${a.id===S.aulaOpen?'aberta':''}" ${ok?`data-aula="${a.id}"`:'disabled'}><span class="nu">${String(i+1).padStart(2,'0')}</span><div class="tx"><b>${esc(a.titulo)}</b>${ok?`<div class="pr"><i style="width:${inf.ok?100:p}%"></i></div><div class="ln"><span class="st ${inf.ok?'ok':''}">${inf.ok?'Concluída ✓':p?`Assistiu ${p}%${inf.pos>5?' · continua de '+tm(inf.pos):''}`:'Vídeo aula'}</span><span class="go">${SVG('<path d="M7 4.5v15l12-7.5z"/>')}${p&&!inf.ok?'Continuar':'Assistir'}</span></div>`:'<div class="st">Em breve</div>'}</div></button>`}).join(''):`<div class="card empty small">Ainda não há obras do ${esc(cur)}.</div>`}</div>`};
+<div class="ob-list">${list.length?list.map((a,i)=>{const ok=temVideo(a),p=V2[a.id]||0,inf=VI[a.id]||{},n=String(i+1).padStart(2,'0');return `<button class="card ob ${ok?'tem press':'off'} ${inf.ok?'fim':''} ${a.id===S.aulaOpen?'aberta':''}" ${ok?`data-aula="${a.id}"`:'disabled'}><span class="cp"><span class="nu" aria-hidden="true">${n}</span>${ok?`${capaObra(a)}<span class="go">${SVG(inf.ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 4.5v15l12-7.5z"/>')}</span>${p||inf.ok?`<span class="pr"><i style="width:${inf.ok?100:p}%"></i></span>`:''}`:''}</span><span class="tx"><b>${esc(a.titulo)}</b><span class="st ${inf.ok?'ok':''}">${!ok?'Em breve':inf.ok?'Concluída':p?(inf.pos>5?'Continuar de '+tm(inf.pos):`Assistiu ${p}%`):'Assistir'}</span></span></button>`}).join(''):`<div class="card empty small">Ainda não há obras do ${esc(cur)}.</div>`}</div>`};
 
 /* ---------- player protegido ---------- */
 const cpfDig=v=>String(v||'').replace(/\D/g,'').slice(0,11);
