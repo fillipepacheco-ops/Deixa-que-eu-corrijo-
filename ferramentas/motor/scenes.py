@@ -47,6 +47,13 @@ def card(im, x0, y0, x1, y1, c, q, fn=None, bw=5, fill=DARK):
         rrect(v, x0, y0, x1, y1, 28, fill); rrect(v, x0, y0, x1, y1, 28, c, bw)
         if fn: fn(v)
     layer(im, q, f)
+def cols(im, u, items, y0=270, y1=790, size=62, gap=36, x0=130, x1=1790, dy=62):
+    """cartões lado a lado: (rótulo, instante, cor, desenho(v, x, meio), sub)"""
+    n = len(items); wd = (x1 - x0 - gap * (n - 1)) / n
+    for k, it in enumerate(items):
+        x = x0 + wd / 2 + k * (wd + gap); q = P(u, it[1] - .15); sub = it[4] if len(it) > 4 else None; yy = y1 - (max(dy + 44, 76 + size * .68) if sub else dy)
+        card(im, x - wd / 2, y0, x + wd / 2, y1, it[2], q, lambda v, it=it, x=x: it[3](v, x) if it[3] else None); T(im, it[0], x, yy, size, it[2], 'anton', q, maxw=int(wd - 40))
+        if sub: T(im, sub, x, y1 - 50, 34, WHITE, 'med', q, maxw=int(wd - 36))
 # ---------- abertura ----------
 def v_intro(fr, t, sc):
     sky(fr, (16, 28, 46), (74, 34, 44)); [cloud(fr, x + 24 * math.sin(t * .4 + x), y, s, c) for x, y, s, c in ((1180, 130, 1.5, (70, 84, 104)), (1640, 110, 1.7, (58, 72, 92)), (1420, 70, 1.4, (84, 98, 118)))]

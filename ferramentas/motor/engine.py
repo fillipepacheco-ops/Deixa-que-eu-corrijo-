@@ -281,3 +281,54 @@ def heat(im, x0, x1, y, t, c=ORANGE, n=3, L=70):
 def cracked(im, x0, y0, x1, y1, c=(168, 112, 70)):
     rrect(im, x0, y0, x1, y1, 0, c); r = np.random.RandomState(4)
     for k in range(int((x1 - x0) / 46)): x = x0 + 46 * k + r.randint(0, 20); m = lerp(y0, y1, .5) + r.randint(-14, 14); pline(im, [(x, y0), (x + r.randint(-14, 20), m), (x + r.randint(-20, 24), y1)], mix(c, INK, .5), 4); line(im, (x, m), (min(x1, x + 46), m + r.randint(-16, 16)), mix(c, INK, .5), 4)
+# ---------------- objetos novos (Falas da Terra) ----------------
+def cocar(im, x, y, s=1.0, cs=(RED, YELLOW, BLUE)):
+    for k, a in enumerate(np.linspace(-170, -10, 11)):
+        r = math.radians(a); L = (118 if k % 2 == 0 else 98) * s; c, n = math.cos(r), math.sin(r); w = 11 * s
+        poly(im, [(x + 34 * s * c, y + 34 * s * n), (x + L * .6 * c - w * n, y + L * .6 * n + w * c), (x + L * c, y + L * n), (x + L * .6 * c + w * n, y + L * .6 * n - w * c)], cs[k % len(cs)]); line(im, (x + 34 * s * c, y + 34 * s * n), (x + L * .9 * c, y + L * .9 * n), mix(cs[k % len(cs)], INK, .35), 2 * s)
+    arc(im, (x, y), 34 * s, 34 * s, -176, -4, (240, 226, 200), 11 * s)
+def gente(im, x, y, s=1.0, color=ORANGE, skin=SKINS[1], hair='curto', acc=None):
+    H_ = (28, 22, 22)
+    if hair == 'longo': rrect(im, x - 38 * s, y - 116 * s, x + 38 * s, y - 14 * s, 34 * s, H_)
+    rrect(im, x - 48 * s, y - 40 * s, x + 48 * s, y + 56 * s, 34 * s, color); rrect(im, x - 12 * s, y - 56 * s, x + 12 * s, y - 30 * s, 6 * s, mix(skin, INK, .15)); circ(im, (x, y - 80 * s), 31 * s, skin)
+    poly(im, [(x + 33 * s * math.cos(a), y - 82 * s + 34 * s * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 16)] + [(x + 20 * s, y - 96 * s), (x - 20 * s, y - 96 * s)], H_)
+    if acc == 'med': poly(im, [(x - 16 * s, y - 40 * s), (x + 16 * s, y - 40 * s), (x, y - 6 * s)], CYAN); arc(im, (x, y - 36 * s), 24 * s, 44 * s, 0, 180, INK, 5 * s); circ(im, (x + 2 * s, y + 12 * s), 9 * s, SILVER)
+    elif acc == 'livro': livro(im, x, y + 20 * s, .42 * s, YELLOW)
+    elif acc == 'mic': rrect(im, x + 20 * s, y - 52 * s, x + 32 * s, y + 6 * s, 5, INK); circ(im, (x + 26 * s, y - 58 * s), 13 * s, SILVER)
+    elif acc == 'beca': poly(im, [(x - 52 * s, y - 116 * s), (x, y - 138 * s), (x + 52 * s, y - 116 * s), (x, y - 94 * s)], INK); line(im, (x + 40 * s, y - 116 * s), (x + 42 * s, y - 84 * s), YELLOW, 5 * s)
+    elif acc == 'cocar': cocar(im, x, y - 88 * s, .72 * s)
+    elif acc == 'cel': rrect(im, x + 12 * s, y - 14 * s, x + 38 * s, y + 32 * s, 5 * s, INK); rrect(im, x + 15 * s, y - 9 * s, x + 35 * s, y + 25 * s, 2, CYAN)
+    elif acc == 'pincel': line(im, (x + 14 * s, y + 22 * s), (x + 52 * s, y - 34 * s), BROWN, 7 * s); circ(im, (x + 55 * s, y - 38 * s), 9 * s, RED)
+def livro(im, x, y, s=1.0, c=ORANGE, t=0.0):
+    poly(im, xf([(-122, -64), (0, -44), (122, -64), (122, 74), (0, 92), (-122, 74)], x, y, s, 0), c)
+    for d in (-1, 1): poly(im, xf([(0, -36), (d * 60, -62), (d * 110, -54), (d * 110, 62), (d * 60, 54), (0, 80)], x, y, s, 0), (250, 244, 230)); [line(im, *xf([(d * 20, -20 + 22 * k), (d * 92, -32 + 22 * k)], x, y, s, 0), (176, 160, 140), 4 * s) for k in range(4)]
+def oca(im, x, y, s=1.0, c=(164, 122, 68)):
+    p = [(x + 130 * s * math.cos(a), y - 128 * s * math.sin(a) ** .8) for a in np.linspace(0, math.pi, 24)]; poly(im, p, c)
+    for k in range(-5, 6): arc(im, (x, y), abs(23 * k) * s, 126 * s, 180 if k < 0 else 270, 270 if k < 0 else 360, mix(c, INK, .3), 3 * s)
+    for h in (36, 74): w = 130 * s * math.sqrt(max(0, 1 - (h / 128) ** 2.5)); line(im, (x - w, y - h * s), (x + w, y - h * s), mix(c, INK, .3), 3 * s)
+    poly(im, [(x + 26 * s * math.cos(a), y - 62 * s * math.sin(a)) for a in np.linspace(0, math.pi, 12)], (44, 28, 18))
+def arco(im, x, y, s=1.0, puxa=0.0):
+    arc(im, (x - 60 * s, y), 90 * s, 130 * s, -75, 75, BROWN, 12 * s); a, b = (x - 60 * s + 90 * s * math.cos(1.309), y - 126 * s), (x - 60 * s + 90 * s * math.cos(1.309), y + 126 * s); m = (a[0] - 60 * s * puxa, y); pline(im, [a, m, b], (240, 226, 200), 4 * s); line(im, m, (x + 90 * s, y), (222, 190, 130), 7 * s); poly(im, [(x + 122 * s, y), (x + 86 * s, y - 16 * s), (x + 86 * s, y + 16 * s)], SILVER)
+def balao(im, x, y, w, h, c=WHITE, tail=-1, tx=0): rrect(im, x - w / 2, y - h / 2, x + w / 2, y + h / 2, 34, c); b = x + tx + tail * w * .22; poly(im, [(b - 26, y + h / 2 - 6), (b + 26, y + h / 2 - 6), (b + tail * 34, y + h / 2 + 52)], c)
+def ondas(im, x, y, s, u, c=YELLOW, d=1):
+    for j in range(3): q = (u * 1.3 + j / 3) % 1; r = (34 + 90 * q) * s; arc(im, (x, y), r, r, (-38 if d > 0 else 142), (38 if d > 0 else 218), mix(c, DARK, q), 9 * s)
+def predios(im, x, y, s=1.0):
+    for d, h, c in ((-190, 210, (92, 104, 118)), (-104, 300, (122, 132, 142)), (-18, 180, (82, 94, 108)), (68, 250, (106, 118, 130))): rrect(im, x + d * s, y - h * s, x + (d + 76) * s, y, 3, c); [rrect(im, x + (d + 12 + 21 * i) * s, y - (h - 22 - 34 * j) * s, x + (d + 25 + 21 * i) * s, y - (h - 40 - 34 * j) * s, 0, (255, 222, 130) if (i * 3 + j * 5 + int(d)) % 4 else (60, 72, 84)) for i in range(3) for j in range(int((h - 40) / 34))]
+def caravela(im, x, y, s=1.0):
+    poly(im, xf([(-130, 0), (130, 0), (92, 62), (-92, 62)], x, y, s, 0), BROWN); line(im, *xf([(-112, 22), (112, 22)], x, y, s, 0), GOLD, 6 * s)
+    for dx, h, w in ((-70, 120, 74), (0, 176, 100), (66, 126, 74)): line(im, *xf([(dx, 0), (dx, -h - 14)], x, y, s, 0), (70, 44, 28), 7 * s); poly(im, xf([(dx - w / 2, -h), (dx + w / 2, -h), (dx + w / 2 + 14, -h * .6), (dx + w / 2, -28), (dx - w / 2, -28), (dx - w / 2 + 14, -h * .6)], x, y, s, 0), (242, 232, 212))
+def machado(im, x, y, s=1.0, a=0): poly(im, xf([(-7, -90), (7, -90), (7, 90), (-7, 90)], x, y, s, a), BROWN); poly(im, xf([(4, -88), (56, -104), (64, -60), (56, -22), (4, -40)], x, y, s, a), SILVER)
+def carta(im, x, y, s=1.0, tit='1988', c=(34, 116, 74)):
+    rrect(im, x - 130 * s, y - 180 * s, x + 130 * s, y + 180 * s, 12 * s, c); rrect(im, x - 130 * s, y - 180 * s, x - 100 * s, y + 180 * s, 8 * s, mix(c, INK, .35)); rrect(im, x - 82 * s, y - 150 * s, x + 112 * s, y + 150 * s, 6, YELLOW, 4 * s); T(im, 'CONSTITUIÇÃO', x + 15 * s, y - 60 * s, int(24 * s), YELLOW, 'bold'); T(im, tit, x + 15 * s, y + 24 * s, int(82 * s), WHITE, 'anton')
+def martelo(im, x, y, s=1.0, a=-30): poly(im, xf([(-10, 0), (10, 0), (10, 170), (-10, 170)], x, y, s, a), BROWN); poly(im, xf([(-78, -46), (78, -46), (78, 18), (-78, 18)], x, y, s, a), (150, 92, 50)); [poly(im, xf([(d - 11, -54), (d + 11, -54), (d + 11, 26), (d - 11, 26)], x, y, s, a), GOLD) for d in (-66, 66)]
+def olho(im, x, y, s=1.0, c=GREEN, dx=0.0, ab=1.0): pts = [(x + 150 * s * math.cos(a), y - 76 * s * ab * math.sin(a)) for a in np.linspace(0, 6.28, 50)]; poly(im, pts, WHITE); circ(im, (x + dx * s, y), 58 * s * ab, c); circ(im, (x + dx * s, y), 27 * s * ab, INK); circ(im, (x + (dx + 15) * s, y - 15 * s), 9 * s * ab, WHITE); poly(im, pts, c, 7 * s)
+def folhas(im, x, y, s, t, n=46, seed=2):
+    r = np.random.RandomState(seed)
+    for k in range(n): a, q, z = r.rand() * 6.28, r.rand() ** .5, r.rand(); ell(im, (x + 92 * s * q * math.cos(a) + 3 * math.sin(t * 2 + k), y + 150 * s * q * math.sin(a)), (30 + 16 * z) * s, (11 + 5 * z) * s, mix((40, 120, 66), (150, 196, 84), z), r.rand() * 180)
+def rio(im, x0, y0, x1, y1, t, w=60, c=(60, 140, 178)):
+    n = 40; L = [(lerp(x0, x1, k / n) + 34 * math.sin(k * .33 + .4), lerp(y0, y1, k / n)) for k in range(n + 1)]; W2 = [w * (.45 + .75 * k / n) for k in range(n + 1)]; poly(im, [(p[0] - q, p[1]) for p, q in zip(L, W2)] + [(p[0] + q, p[1]) for p, q in zip(L, W2)][::-1], c)
+    for j in range(9): k = int((j / 9 + t * .06) % 1 * n); p = L[k]; arc(im, (p[0] + 14 * math.sin(j * 3), p[1]), W2[k] * .45, 8, 200, 340, mix(c, WHITE, .5), 4)
+def mata(im, y, n=9, s=1.0, x0=0, x1=W, t=0.0, c=LEAF):
+    for k in range(n): tree(im, lerp(x0, x1, (k + .5) / n), y - 18 * (k % 2), s * (1 + .22 * ((k * 5) % 3)), mix(c, (24, 92, 54), (k % 3) / 2.2), 4 * math.sin(t * 1.3 + k))
+def doc(im, x, y, s=1.0, selo=RED, falso=False):
+    rrect(im, x - 84 * s, y - 112 * s, x + 84 * s, y + 112 * s, 8, (246, 238, 220)); [line(im, (x - 58 * s, y - (78 - 26 * k) * s), (x + (58 - 34 * (k % 3 == 2)) * s, y - (78 - 26 * k) * s), (170, 160, 146), 6 * s) for k in range(5)]; circ(im, (x + 40 * s, y + 74 * s), 24 * s, selo)
