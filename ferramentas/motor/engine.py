@@ -332,3 +332,42 @@ def mata(im, y, n=9, s=1.0, x0=0, x1=W, t=0.0, c=LEAF):
     for k in range(n): tree(im, lerp(x0, x1, (k + .5) / n), y - 18 * (k % 2), s * (1 + .22 * ((k * 5) % 3)), mix(c, (24, 92, 54), (k % 3) / 2.2), 4 * math.sin(t * 1.3 + k))
 def doc(im, x, y, s=1.0, selo=RED, falso=False):
     rrect(im, x - 84 * s, y - 112 * s, x + 84 * s, y + 112 * s, 8, (246, 238, 220)); [line(im, (x - 58 * s, y - (78 - 26 * k) * s), (x + (58 - 34 * (k % 3 == 2)) * s, y - (78 - 26 * k) * s), (170, 160, 146), 6 * s) for k in range(5)]; circ(im, (x + 40 * s, y + 74 * s), 24 * s, selo)
+# ---------------- objetos novos (Terraplanismo) ----------------
+@lru_cache(2)
+def _dg():
+    n = 700; g = (np.arange(n) - n / 2) / (n / 2); X, Y = np.meshgrid(g, g); r = np.sqrt(X * X + Y * Y); lon = (np.arctan2(X, Y) / (2 * np.pi) + .5) * 2048; my = np.clip(r / .94, 0, 1) * 1000; return X, r, lon.astype(np.float32), my.astype(np.float32)
+@lru_cache(64)
+def _disc(k):
+    X, r, lon, my = _dg(); t = cv2.remap(earthtex(0), (lon + k * 32) % 2048, my, cv2.INTER_LINEAR); ice = r > .9; t[ice] = (236, 242, 252); a = (np.clip((1 - r) * 350, 0, 1) * 255).astype(np.uint8); return np.dstack([t, a])
+def disco(im, x, y, s=1.0, u=0.0, cupula=1.0):
+    """Terra plana: disco com borda de gelo, cúpula, Sol e Lua pequenos"""
+    rx, ry = 330 * s, 112 * s; poly(im, [(x + rx * math.cos(a), y + ry * math.sin(a)) for a in np.linspace(0, math.pi, 30)] + [(x - rx * .72, y + 92 * s), (x - rx * .3, y + 172 * s), (x + rx * .2, y + 150 * s), (x + rx * .7, y + 100 * s)][::1], (104, 78, 62))
+    ell(im, (x, y + 10 * s), rx, ry, (190, 206, 230)); sp = cv2.resize(_disc(int(u * 3) % 64), (int(2 * rx), int(2 * ry)), interpolation=cv2.INTER_AREA); blit(im, sp, x, y)
+    if cupula > .01:
+        def f(v): poly(v, [(x + rx * math.cos(a), y - 330 * s * math.sin(a)) for a in np.linspace(0, math.pi, 40)] + [(x + rx * math.cos(a), y + ry * math.sin(a)) for a in np.linspace(math.pi, 0, 30)], (150, 200, 255))
+        layer(im, .16 * cupula, f); arc(im, (x, y), rx, 330 * s, 180, 360, mix(BG, (190, 224, 255), cupula), 4)
+    a = u * .8; circ(im, (x + 170 * s * math.cos(a), y - 190 * s + 40 * s * math.sin(a)), 25 * s, YELLOW); circ(im, (x - 170 * s * math.cos(a), y - 190 * s - 40 * s * math.sin(a)), 21 * s, SILVER)
+def lupa(im, x, y, s=1.0, c=YELLOW, vidro=True):
+    line(im, (x + 62 * s, y + 62 * s), (x + 138 * s, y + 138 * s), BROWN, 34 * s); layer(im, .22, lambda v: circ(v, (x, y), 84 * s, WHITE)) if vidro else None; circ(im, (x, y), 84 * s, c, 18 * s); arc(im, (x, y), 58 * s, 58 * s, 200, 260, WHITE, 8 * s)
+def peca(im, x, y, s, c, t=(1, 1)):
+    rrect(im, x - 100 * s, y - 100 * s, x + 100 * s, y + 100 * s, 10, c)
+    if t[0]: circ(im, (x + 112 * s, y), 36 * s, c)
+    if t[1]: circ(im, (x - 90 * s, y), 38 * s, DARK)
+def vacina(im, x, y, s=1.0, a=-40):
+    poly(im, xf([(-90, -24), (60, -24), (60, 24), (-90, 24)], x, y, s, a), WHITE); poly(im, xf([(-30, -18), (54, -18), (54, 18), (-30, 18)], x, y, s, a), CYAN); poly(im, xf([(60, -10), (82, -10), (82, 10), (60, 10)], x, y, s, a), GREY); line(im, *xf([(82, 0), (140, 0)], x, y, s, a), SILVER, 5 * s); line(im, *xf([(-90, 0), (-136, 0)], x, y, s, a), SILVER, 11 * s); line(im, *xf([(-136, -26), (-136, 26)], x, y, s, a), SILVER, 11 * s); line(im, *xf([(-90, -40), (-90, 40)], x, y, s, a), SILVER, 9 * s)
+def foguete(im, x, y, s=1.0, t=0.0, a=0):
+    f = 1 + .25 * math.sin(t * 30); poly(im, xf([(-22, 88), (22, 88), (0, 88 + 70 * f)], x, y, s, a), ORANGE); poly(im, xf([(-11, 88), (11, 88), (0, 88 + 40 * f)], x, y, s, a), YELLOW); [poly(im, xf([(d * 36, 30), (d * 74, 92), (d * 34, 82)], x, y, s, a), RED) for d in (-1, 1)]; poly(im, xf([(0, -120), (26, -76), (38, -20), (36, 88), (-36, 88), (-38, -20), (-26, -76)], x, y, s, a), WHITE); circ(im, xf([(0, -22)], x, y, s, a)[0], 18 * s, BLUE); circ(im, xf([(0, -22)], x, y, s, a)[0], 18 * s, GREY, 5 * s)
+def cogumelo(im, x, y, s=1.0, t=0.0):
+    c = (214, 122, 74); poly(im, [(x - 34 * s, y), (x - 20 * s, y - 130 * s), (x + 20 * s, y - 130 * s), (x + 34 * s, y)], c); ell(im, (x, y), 100 * s, 20 * s, mix(c, INK, .3))
+    for d, h, r in ((-62, -140, 40), (62, -140, 40), (-30, -172, 48), (32, -174, 48), (0, -152, 52)): circ(im, (x + d * s, y + h * s + 3 * math.sin(t * 2 + d)), r * s, mix(c, YELLOW, .12 + abs(d) / 260))
+def monstro(im, x, y, s=1.0, t=0.0, c=(70, 128, 110)):
+    b = 6 * math.sin(t * 1.6) * s; [poly(im, [(x + d * s + 62 * s * math.cos(a), y + b - h * s * math.sin(a)) for a in np.linspace(0, math.pi, 16)], c) for d, h in ((40, 84), (150, 58), (240, 34))]
+    p = [(x - 60 * s, y + 6), (x - 86 * s, y - 90 * s + b), (x - 76 * s, y - 170 * s + b), (x - 118 * s, y - 206 * s + b)]; pline(im, p, c, 34 * s); [circ(im, q, 16 * s, c) for q in p[1:]]; ell(im, (x - 134 * s, y - 206 * s + b), 38 * s, 22 * s, c); circ(im, (x - 138 * s, y - 214 * s + b), 5 * s, WHITE)
+def telescopio(im, x, y, s=1.0, a=-28):
+    [line(im, (x, y), (x + d * s, y + 150 * s), BROWN, 11 * s) for d in (-70, 0, 70)]; poly(im, xf([(-110, -20), (110, -34), (110, 34), (-110, 20)], x, y, s, a), GOLD); poly(im, xf([(110, -42), (134, -42), (134, 42), (110, 42)], x, y, s, a), SILVER); poly(im, xf([(-140, -13), (-110, -13), (-110, 13), (-140, 13)], x, y, s, a), SILVER)
+def palco(im, x, y, s=1.0, u=0.0, c=PURPLE):
+    layer(im, .2, lambda v: poly(v, [(x - 40 * s, y - 520 * s), (x + 40 * s, y - 520 * s), (x + 250 * s, y), (x - 250 * s, y)], YELLOW)); ell(im, (x, y + 8 * s), 270 * s, 48 * s, mix(c, INK, .4)); ell(im, (x, y), 270 * s, 46 * s, c)
+    gente(im, x + 8 * math.sin(u * .8), y - 72 * s, 1.35 * s, YELLOW, SKINS[1], 'longo', 'mic')
+def plateia(im, y, n=11, s=1.0, x0=0, x1=W):
+    for k in range(n): x = lerp(x0, x1, (k + .5) / n); c = mix((20, 20, 46), (44, 42, 90), (k * 5 % 4) / 4); rrect(im, x - 62 * s, y + 24 * s, x + 62 * s, y + 200 * s, 40 * s, c); circ(im, (x, y), 40 * s, c)
+def bolha(im, x0, y0, x1, y1, c, dir=1): rrect(im, x0, y0, x1, y1, 22, c); poly(im, [(x0 + 6, y1 - 34), (x0 - 20, y1 + 4), (x0 + 40, y1 - 4)] if dir > 0 else [(x1 - 6, y1 - 34), (x1 + 20, y1 + 4), (x1 - 40, y1 - 4)], c)
