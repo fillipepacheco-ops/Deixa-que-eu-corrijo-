@@ -1,0 +1,283 @@
+import math, re, json
+from functools import lru_cache
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+cv2.setNumThreads(1)
+W, H, FPS = 1920, 1080, 30
+GF = '/usr/share/fonts/truetype/google-fonts/'
+FONTS = {'bold': GF + 'Poppins-Bold.ttf', 'med': GF + 'Poppins-Medium.ttf', 'reg': GF + 'Poppins-Regular.ttf', 'anton': GF + 'ofl/anton/Anton-Regular.ttf', 'it': GF + 'Poppins-Italic.ttf'}
+# paleta "calor e tempestade"
+BG = (8, 22, 34); BG2 = (52, 20, 34)
+PURPLE = (92, 80, 200); LILAC = (190, 184, 240); ORANGE = (255, 122, 48); CYAN = (64, 196, 224); YELLOW = (255, 206, 64)
+RED = (238, 66, 72); GREEN = (84, 200, 120); WHITE = (248, 248, 250); GREY = (160, 172, 188); DARK = (18, 42, 60); MID = (56, 86, 108)
+BLUE = (48, 128, 220); INK = (10, 20, 30); SILVER = (204, 214, 224); GOLD = (232, 178, 62); BROWN = (122, 82, 52); LEAF = (52, 150, 84); SKINS = [(122, 78, 52), (196, 140, 100), (92, 58, 40), (224, 176, 136), (158, 104, 70)]
+AA = cv2.LINE_AA; SH = 4; SF = 16
+def clamp(x, a=0.0, b=1.0): return a if x < a else b if x > b else x
+def ramp(t, a, d=0.5): return clamp((t - a) / d) if d > 0 else float(t >= a)
+def eo(x): x = clamp(x); return 1 - (1 - x) ** 3
+def eio(x): x = clamp(x); return x * x * (3 - 2 * x)
+def back(x): x = clamp(x); c1 = 1.70158; return 1 + (c1 + 1) * (x - 1) ** 3 + c1 * (x - 1) ** 2
+def lerp(a, b, x): return a + (b - a) * x
+def lp2(a, b, x): return (lerp(a[0], b[0], x), lerp(a[1], b[1], x))
+def win(t, a, b, f=0.35):
+    if t < a or t > b + f: return 0.0
+    return min(eo((t - a) / f), 1 - clamp((t - b) / f))
+def mix(c1, c2, x): return tuple(int(lerp(c1[i], c2[i], clamp(x))) for i in range(3))
+@lru_cache(None)
+def font(name, size): return ImageFont.truetype(FONTS[name], size)
+@lru_cache(4096)
+def txt(s, f='bold', size=48, color=WHITE, stroke=0, scolor=(0, 0, 0)):
+    fo = font(f, size); asc, desc = fo.getmetrics()
+    im = Image.new('RGBA', (int(fo.getlength(s)) + 2 * stroke + 8, asc + desc + 2 * stroke + 4), color + (0,))
+    ImageDraw.Draw(im).text((stroke + 4, stroke + 2), s, font=fo, fill=color + (255,), stroke_width=stroke, stroke_fill=scolor + (255,)); return np.array(im)
+@lru_cache(512)
+def rich(s, size=42, maxw=1500, f='med', color=WHITE, accent=YELLOW, align='c', lh=1.32):
+    fo = font(f, size); fb = font('bold', size); toks = []; prev = True
+    for part in re.split(r'(\*[^*]+\*)', s):
+        if not part: continue
+        acc = part.startswith('*')
+        if acc: part = part[1:-1]
+        glue = not part.startswith(' ') and not prev and bool(toks); prev = part.endswith(' ')
+        for j, wd in enumerate(part.split(' ')):
+            if wd: toks.append((wd, acc, glue and j == 0))
+    sp = fo.getlength(' '); lines, cur, cw = [], [], 0
+    for wd, acc, gl in toks:
+        wl = (fb if acc else fo).getlength(wd)
+        if gl and cur: cur.append((wd, acc, wl, True)); cw += wl; continue
+        if cur and cw + sp + wl > maxw: lines.append((cur, cw)); cur, cw = [], 0
+        cw += (sp if cur else 0) + wl; cur.append((wd, acc, wl, False))
+    if cur: lines.append((cur, cw))
+    asc, desc = fo.getmetrics(); lhp = int(size * lh); Wd = int(max(l[1] for l in lines)) + 12
+    im = Image.new('RGBA', (Wd, lhp * (len(lines) - 1) + asc + desc + 6), (255, 255, 255, 0)); d = ImageDraw.Draw(im)
+    for i, (ws, lw) in enumerate(lines):
+        x = (Wd - lw) / 2 if align == 'c' else 4; y = i * lhp + 2
+        for wd, acc, wl, gl in ws:
+            if gl: x -= sp
+            d.text((x, y), wd, font=fb if acc else fo, fill=(accent if acc else color) + (255,)); x += wl + sp
+    return np.array(im)
+def blit(fr, spr, x, y, alpha=1.0, anchor='c', scale=1.0):
+    if alpha <= 0.003 or scale <= 0.02: return
+    if abs(scale - 1) > .004: spr = cv2.resize(spr, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR if scale > .5 else cv2.INTER_AREA)
+    h, w = spr.shape[:2]; FH, FW = fr.shape[:2]; x = int(round(x)); y = int(round(y))
+    if anchor[0] == 'c': x -= w // 2
+    elif anchor[0] == 'r': x -= w
+    if len(anchor) == 1 or anchor[1] == 'c': y -= h // 2
+    elif anchor[1] == 'b': y -= h
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, FW), min(y + h, FH)
+    if x1 <= x0 or y1 <= y0: return
+    s = spr[y0 - y:y1 - y, x0 - x:x1 - x]; a = s[..., 3:4].astype(np.float32) * (alpha / 255.0)
+    reg = fr[y0:y1, x0:x1]; reg[:] = (s[..., :3] * a + reg * (1 - a) + .5).astype(np.uint8)
+def T(fr, s, x, y, size=48, color=WHITE, f='bold', alpha=1.0, anchor='c', scale=1.0, stroke=0, maxw=None):
+    if alpha <= 0.003: return
+    if maxw:
+        w = font(f, size).getlength(s)
+        if w > maxw: size = int(size * maxw / w)
+    blit(fr, txt(s, f, size, color, stroke), x, y, alpha, anchor, scale)
+def pop(fr, s, x, y, size, color, u, at, f='anton', maxw=None, anchor='c', big=True):
+    a = eo(ramp(u, at, .3))
+    if a > 0: T(fr, s, x, y, size, color, f, a, anchor, lerp(.75, 1, back(ramp(u, at, .45))) if big else 1.0, 0, maxw)
+def layer(fr, alpha, fn):
+    if alpha <= 0.003: return
+    if alpha >= 0.997: fn(fr); return
+    tmp = fr.copy(); fn(tmp); cv2.addWeighted(tmp, alpha, fr, 1 - alpha, 0, dst=fr)
+def I(p): return (int(round(p[0])), int(round(p[1])))
+def Q(p): return (int(round(p[0] * SF)), int(round(p[1] * SF)))
+def poly(fr, pts, color, th=-1):
+    p = np.array([Q(q) for q in pts], np.int32)
+    if th < 0: cv2.fillPoly(fr, [p], color, AA, SH)
+    else: cv2.polylines(fr, [p], True, color, max(1, int(th)), AA, SH)
+def rrect(fr, x0, y0, x1, y1, r, color, th=-1):
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1); r = int(max(0, min(r, (x1 - x0) // 2, (y1 - y0) // 2)))
+    if x1 <= x0 or y1 <= y0: return
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+        for k in range(0, 91, 9 if r > 8 else 30): a = math.radians(a0 + k); pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    poly(fr, pts, color, th)
+def pline(fr, pts, color, th=3):
+    if len(pts) > 1: cv2.polylines(fr, [np.array([Q(q) for q in pts], np.int32)], False, color, max(1, int(th)), AA, SH)
+def line(fr, a, b, color, th=3): cv2.line(fr, Q(a), Q(b), color, max(1, int(th)), AA, SH)
+def circ(fr, c, r, color, th=-1):
+    if r > .5: cv2.circle(fr, Q(c), int(r * SF), color, th if th < 0 else max(1, int(th)), AA, SH)
+def ell(fr, c, rx, ry, color, rot=0): cr, sr = math.cos(math.radians(rot)), math.sin(math.radians(rot)); poly(fr, [(c[0] + rx * math.cos(a) * cr - ry * math.sin(a) * sr, c[1] + rx * math.cos(a) * sr + ry * math.sin(a) * cr) for a in np.linspace(0, 2 * math.pi, 36)], color)
+def arc(fr, c, rx, ry, a0, a1, color, th=4):
+    n = max(3, int(abs(a1 - a0) / 4) + 2); pline(fr, [(c[0] + rx * math.cos(math.radians(lerp(a0, a1, k / (n - 1)))), c[1] + ry * math.sin(math.radians(lerp(a0, a1, k / (n - 1))))) for k in range(n)], color, th)
+def dash(fr, a, b, color, th=3, L=18, off=0):
+    d = math.hypot(b[0] - a[0], b[1] - a[1]); s = -(off % (2 * L))
+    while s < d and d >= 1:
+        p, q = max(0, s), min(d, s + L)
+        if q > p: line(fr, lp2(a, b, p / d), lp2(a, b, q / d), color, th)
+        s += 2 * L
+def arrow(fr, a, b, color, th=8, head=26):
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    if L < 3: return
+    head = min(head, L); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; hb = (b[0] - ux * head, b[1] - uy * head); line(fr, a, hb, color, th)
+    poly(fr, [b, (hb[0] - uy * head * .6, hb[1] + ux * head * .6), (hb[0] + uy * head * .6, hb[1] - ux * head * .6)], color)
+def chip(fr, s, x, y, color=PURPLE, tcolor=WHITE, size=40, alpha=1.0, scale=1.0, pad=28, anchor='c', f='bold'):
+    if alpha <= 0.003: return
+    spr = txt(s, f, int(size * scale), tcolor); h, w = spr.shape[:2]; bw, bh = w + 2 * pad * scale, h + .5 * pad * scale; cx = x if anchor == 'c' else x + bw / 2
+    layer(fr, alpha, lambda im: rrect(im, cx - bw / 2, y - bh / 2, cx + bw / 2, y + bh / 2, bh / 2, color)); blit(fr, spr, cx, y + 1, alpha)
+def pchip(fr, s, x, y, color, u, at, size=42, tcolor=INK): a = eo(ramp(u, at, .3)); chip(fr, s, x, y + 16 * (1 - a), color, tcolor, size, a)
+def panel(fr, x0, y0, x1, y1, color=DARK, alpha=1.0, r=24, border=None, bw=3):
+    def fn(im):
+        rrect(im, x0, y0, x1, y1, r, color)
+        if border: rrect(im, x0, y0, x1, y1, r, border, bw)
+    layer(fr, alpha, fn)
+@lru_cache(4)
+def starbg(w=W, h=H):
+    """fundo de carta meteorológica: degradê frio-quente com isóbaras"""
+    y = np.linspace(0, 1, h)[:, None, None]; x = np.linspace(0, 1, w)[None, :, None]; c1, c2 = np.array(BG, np.float32), np.array(BG2, np.float32)
+    g = c1 + (c2 - c1) * (.55 * y + .45 * x); d = np.sqrt((x - .5) ** 2 + ((y - .42) * h / w) ** 2); g = g + np.clip(.45 - d, 0, None) * 45 * np.array([.5, .9, 1.1], np.float32)
+    img = np.ascontiguousarray(np.clip(g + np.random.RandomState(1).uniform(-.5, .5, (h, w, 1)), 0, 255).astype(np.uint8)); n = np.random.RandomState(11).rand(5, 8).astype(np.float32); f = cv2.resize(n, (w // 4, h // 4), interpolation=cv2.INTER_CUBIC)
+    lay = img.copy()
+    for lv in np.arange(.1, 1, .09):
+        cs, _ = cv2.findContours((f > lv).astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        for c in cs:
+            p = c[:, 0, :].astype(np.float32) * 4; k = 9
+            if len(p) < 30: continue
+            for a, b in zip(p[:-k:k], p[k::k]):
+                if min(a[0], b[0]) > 4 and max(a[0], b[0]) < w - 8 and min(a[1], b[1]) > 4 and max(a[1], b[1]) < h - 8: line(lay, a, b, (90, 130, 150), 2)
+    return cv2.addWeighted(lay, .22, img, .78, 0)
+def background(): return starbg()
+# ---------------- globo 3D ----------------
+@lru_cache(3)
+def earthtex(dry=0):
+    tw, th = 2048, 1024; t = np.zeros((th, tw, 3), np.uint8); t[:] = (24, 84, 150); lat = np.abs(np.linspace(90, -90, th))[:, None, None]; m = np.zeros((th, tw), np.uint8)
+    for r in json.load(open('land.json')): cv2.fillPoly(m, [np.round(np.array([[(lo + 180) / 360 * tw, (90 - la) / 180 * th] for lo, la in r]) * SF).astype(np.int32)], 255, AA, SH)
+    land = np.zeros((th, tw, 3), np.float32); land[:] = (62, 150, 96); q = np.exp(-((lat - 23) / 9) ** 2); land = land * (1 - q * .55) + np.array((196, 168, 104), np.float32) * q * .55
+    ice = np.clip((lat - 66) / 8, 0, 1); land = land * (1 - ice) + 235 * ice; a = m[..., None] / 255.; t = (t * (1 - a) + land * a).astype(np.uint8)
+    if dry: t = np.clip(t * np.array((1.35, .72, .5)) + np.array((70, 12, 0)), 0, 255).astype(np.uint8)
+    return np.concatenate([t, t, t[:, :16]], 1)
+@lru_cache(16)
+def _gm(R, tilt):
+    n = 2 * R + 5; g = (np.arange(n) - (R + 2)) / R; X, Y = np.meshgrid(g, -g); r2 = X * X + Y * Y; Z = np.sqrt(np.clip(1 - r2, 0, 1)); a = math.radians(tilt); y = Y * math.cos(a) + Z * math.sin(a); z = -Y * math.sin(a) + Z * math.cos(a)
+    lat = np.arcsin(np.clip(y, -1, 1)); lon = np.arctan2(X, z); mx = ((np.degrees(lon) + 180) / 360 * 2048).astype(np.float32); my = ((90 - np.degrees(lat)) / 180 * 1024).astype(np.float32)
+    sh = np.clip(.30 + .85 * np.clip(-.45 * X + .5 * Y + .74 * Z, 0, 1), 0, 1.12); al = np.clip((1 - np.sqrt(r2)) * R + .5, 0, 1); rim = np.clip(np.sqrt(r2), 0, 1) ** 6 * .45
+    c = R * 1.3; yy, xx = np.mgrid[0:int(R * 2.6), 0:int(R * 2.6)]; d = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / R; glow = (np.clip(1.3 - d, 0, .3) / .3) ** 2 * 120
+    return mx, my, sh.astype(np.float32)[..., None], al.astype(np.float32)[..., None], rim.astype(np.float32)[..., None], glow.astype(np.uint8)
+def globe(im, cx, cy, R, lon0=-50, tilt=-8, hot=0.0):
+    R = int(R); mx, my, sh, al, rim, glow = _gm(R, tilt); gc = mix((80, 160, 255), (255, 90, 40), hot); g = np.zeros(glow.shape + (4,), np.uint8); g[..., :3] = gc; g[..., 3] = glow; blit(im, g, cx, cy); off = np.float32((lon0 % 360) / 360 * 2048)
+    tx = cv2.remap(earthtex(0), mx + off, my, cv2.INTER_LINEAR)
+    if hot > .01: tx = cv2.addWeighted(cv2.remap(earthtex(1), mx + off, my, cv2.INTER_LINEAR), hot, tx, 1 - hot, 0)
+    x, y = int(round(cx)) - R - 2, int(round(cy)) - R - 2; n = tx.shape[0]; FH, FW = im.shape[:2]; x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + n, FW), min(y + n, FH)
+    if x1 <= x0 or y1 <= y0: return
+    s = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x)); c = np.clip(tx[s] * sh[s] + rim[s] * np.array(gc, np.float32), 0, 255); reg = im[y0:y1, x0:x1]; reg[:] = (c * al[s] + reg * (1 - al[s])).astype(np.uint8)
+# ---------------- mapa do Brasil ----------------
+BR = np.array(json.load(open('brasil.json')), np.float32)
+def bpt(lat, lon, cx, cy, k): return (cx + (lon + 53) * k, cy - (lat + 14.5) * k * 1.03)
+def brasil(im, cx, cy, k, fill=(40, 110, 86), edge=(120, 200, 150)):
+    p = [bpt(a[1], a[0], cx, cy, k) for a in BR[::2]]; poly(im, p, fill); poly(im, p, edge, 3)
+def pinm(im, x, y, s=1.0, color=RED):
+    if s > .02: poly(im, [(x - 27 * s, y - 52 * s), (x + 27 * s, y - 52 * s), (x, y)], color); circ(im, (x, y - 66 * s), 34 * s, color); circ(im, (x, y - 66 * s), 13 * s, WHITE)
+# ---------------- objetos (originais) ----------------
+def xf(pts, x, y, s, deg):
+    c, n = math.cos(math.radians(deg)) * s, math.sin(math.radians(deg)) * s; return [(x + a * c - b * n, y + a * n + b * c) for a, b in pts]
+def rain(im, t, x0=0, y0=0, x1=W, y1=H, n=150, color=(130, 180, 214), v=1500, th=3, L=44, seed=0):
+    r = np.random.RandomState(seed)
+    for a, b, c in r.rand(n, 3):
+        y = y0 + ((b * (y1 - y0) + t * v * (.7 + .5 * c)) % (y1 - y0)); x = x0 + (a * (x1 - x0) - (y - y0) * .16) % (x1 - x0); line(im, (x, y), (x - L * .16, min(y1, y + L)), color, th)
+def cloud(im, x, y, s=1.0, color=(150, 166, 184)):
+    for dx, dy, r in ((-90, 10, 48), (-38, -22, 64), (32, -30, 72), (92, 8, 50)): circ(im, (x + dx * s, y + dy * s), r * s, color)
+    rrect(im, x - 130 * s, y + 4 * s, x + 135 * s, y + 58 * s, 28 * s, color)
+def bolt(im, x, y, s=1.0, c=YELLOW): poly(im, xf([(10, -70), (-34, 12), (-4, 12), (-18, 74), (36, -14), (6, -14), (26, -70)], x, y, s, 0), c)
+def sun(im, x, y, r, t, c=YELLOW, face=False):
+    for k in range(12): a = k * math.pi / 6 + t * .25; q = 1.32 + .08 * math.sin(t * 3 + k); line(im, (x + r * 1.18 * math.cos(a), y + r * 1.18 * math.sin(a)), (x + r * (q + .22) * math.cos(a), y + r * (q + .22) * math.sin(a)), c, r * .11)
+    circ(im, (x, y), r, c); circ(im, (x, y), r * .82, mix(c, WHITE, .22))
+def water(im, y, t, color=(44, 104, 150), a=.82, x0=0, x1=None, y1=None, amp=9):
+    x1 = im.shape[1] if x1 is None else x1; y1 = im.shape[0] if y1 is None else y1
+    def f(v): poly(v, [(x0, y1)] + [(x, y + amp * math.sin(x * .016 + t * 2.2) + amp * .5 * math.sin(x * .037 - t * 3)) for x in np.linspace(x0, x1, 60)] + [(x1, y1)], color)
+    layer(im, a, f); pline(im, [(x, y + amp * math.sin(x * .016 + t * 2.2) + amp * .5 * math.sin(x * .037 - t * 3)) for x in np.linspace(x0, x1, 60)], mix(color, WHITE, .5), 5)
+def house(im, x, y, s=1.0, color=ORANGE, roof=(120, 52, 44), lit=True):
+    rrect(im, x - 60 * s, y - 80 * s, x + 60 * s, y, 3, color); poly(im, [(x - 74 * s, y - 78 * s), (x + 74 * s, y - 78 * s), (x, y - 130 * s)], roof); rrect(im, x - 44 * s, y - 58 * s, x - 10 * s, y - 28 * s, 3, (255, 226, 140) if lit else (60, 80, 100)); rrect(im, x + 12 * s, y - 54 * s, x + 42 * s, y, 3, mix(roof, INK, .4))
+def brick(im, x, y, s=1.0, color=(186, 96, 66), lit=True):
+    rrect(im, x - 52 * s, y - 74 * s, x + 52 * s, y, 2, color); rrect(im, x - 58 * s, y - 82 * s, x + 58 * s, y - 72 * s, 2, mix(color, WHITE, .35))
+    for k in range(3): line(im, (x - 50 * s, y - (18 + 18 * k) * s), (x + 50 * s, y - (18 + 18 * k) * s), mix(color, INK, .22), 2 * s)
+    rrect(im, x - 36 * s, y - 56 * s, x - 8 * s, y - 28 * s, 2, (255, 226, 140) if lit else (50, 66, 84)); rrect(im, x + 10 * s, y - 50 * s, x + 36 * s, y, 2, (62, 46, 50))
+HILL = [(j, r) for r in range(5) for j in range(7 - r)]; HC = [(186, 96, 66), (206, 124, 74), (90, 140, 168), (214, 170, 84), (168, 86, 80), (110, 160, 120)]
+def comunidade(im, x, y, s=1.0, n=99, lit=True, dx=0):
+    poly(im, [(x - 430 * s, y), (x - 300 * s, y - 190 * s), (x - 90 * s, y - 400 * s), (x + 60 * s, y - 410 * s), (x + 300 * s, y - 210 * s), (x + 430 * s, y)], (70, 58, 52))
+    for i, (j, r) in reversed(list(enumerate(HILL))):
+        if i < n: brick(im, x + (j - (6 - r) / 2) * 112 * s + (12 if r % 2 else -8) * s, y - r * 82 * s, s, HC[(i * 5 + r) % 6], lit and (i * 7) % 4 > 0)
+def tree(im, x, y, s=1.0, c=LEAF, sw=0):
+    line(im, (x, y), (x + sw * .4, y - 70 * s), BROWN, max(3, 14 * s))
+    for dx, dy, r in ((-28, -86, 36), (28, -88, 36), (0, -122, 42)): circ(im, (x + dx * s + sw, y + dy * s), r * s, mix(c, INK, .12) if dx < 0 else c)
+def stump(im, x, y, s=1.0): rrect(im, x - 16 * s, y - 28 * s, x + 16 * s, y, 3, BROWN); ell(im, (x, y - 28 * s), 16 * s, 6 * s, (206, 164, 114))
+def fire(im, x, y, s=1.0, t=0.0):
+    for k, (c, q) in enumerate(((RED, 1), (ORANGE, .74), (YELLOW, .42))): f = 1 + .13 * math.sin(t * 13 + k * 2); poly(im, [(x - 44 * s * q, y), (x - 50 * s * q, y - 46 * s * q), (x - 22 * s * q, y - 70 * s * q * f), (x - 14 * s * q, y - 58 * s * q), (x + 6 * s * q + 7 * math.sin(t * 9), y - 140 * s * q * f), (x + 26 * s * q, y - 62 * s * q), (x + 38 * s * q, y - 84 * s * q * f), (x + 50 * s * q, y - 38 * s * q), (x + 42 * s * q, y)], c)
+def smoke(im, x, y, s, t, c=(120, 128, 140), n=6, wind=40):
+    for k in range(n): q = (t * .28 + k / n) % 1; layerless = mix(c, BG, q); circ(im, (x + wind * s * q * 2 + 12 * s * math.sin(k * 2 + t), y - 190 * s * q), (16 + 44 * q) * s, layerless)
+def factory(im, x, y, s=1.0, t=0.0, sm=True, c=(96, 110, 134), smc=(120, 128, 140)):
+    for k in range(2):
+        if sm: smoke(im, x + (-80 + 70 * k) * s, y - 215 * s, s, t + k * .4, smc)
+    for k in range(2): poly(im, [(x + (-100 + 70 * k) * s, y), (x + (-92 + 70 * k) * s, y - 210 * s), (x + (-66 + 70 * k) * s, y - 210 * s), (x + (-58 + 70 * k) * s, y)], mix(c, INK, .25)); rrect(im, x + (-91 + 70 * k) * s, y - 190 * s, x + (-67 + 70 * k) * s, y - 168 * s, 0, RED)
+    poly(im, [(x - 130 * s, y), (x - 130 * s, y - 80 * s), (x - 60 * s, y - 116 * s), (x - 60 * s, y - 80 * s), (x + 20 * s, y - 116 * s), (x + 20 * s, y - 80 * s), (x + 100 * s, y - 116 * s), (x + 130 * s, y - 80 * s), (x + 130 * s, y)], c)
+    for k in range(4): rrect(im, x + (-108 + 58 * k) * s, y - 52 * s, x + (-74 + 58 * k) * s, y - 26 * s, 2, (255, 214, 120))
+def car(im, x, y, s=1.0, color=ORANGE):
+    rrect(im, x - 90 * s, y - 52 * s, x + 90 * s, y - 12 * s, 14 * s, color); poly(im, [(x - 55 * s, y - 50 * s), (x - 34 * s, y - 88 * s), (x + 34 * s, y - 88 * s), (x + 58 * s, y - 50 * s)], color); poly(im, [(x - 42 * s, y - 52 * s), (x - 27 * s, y - 79 * s), (x + 28 * s, y - 79 * s), (x + 44 * s, y - 52 * s)], (190, 226, 250))
+    for dx in (-50, 50): circ(im, (x + dx * s, y - 16 * s), 20 * s, INK); circ(im, (x + dx * s, y - 16 * s), 9 * s, SILVER)
+def bus(im, x, y, s=1.0, color=GREEN):
+    rrect(im, x - 170 * s, y - 130 * s, x + 170 * s, y - 16 * s, 16 * s, color)
+    for k in range(5): rrect(im, x + (-152 + 62 * k) * s, y - 114 * s, x + (-102 + 62 * k) * s, y - 68 * s, 6 * s, (200, 232, 250))
+    for dx in (-100, 100): circ(im, (x + dx * s, y - 18 * s), 24 * s, INK); circ(im, (x + dx * s, y - 18 * s), 10 * s, SILVER)
+def cow(im, x, y, s=1.0):
+    for dx in (-52, -30, 34, 56): rrect(im, x + (dx - 7) * s, y - 44 * s, x + (dx + 7) * s, y, 3, SILVER)
+    rrect(im, x - 74 * s, y - 104 * s, x + 74 * s, y - 34 * s, 30 * s, WHITE); ell(im, (x - 20 * s, y - 78 * s), 24 * s, 17 * s, (60, 48, 46)); ell(im, (x + 38 * s, y - 60 * s), 18 * s, 13 * s, (60, 48, 46)); rrect(im, x + 62 * s, y - 128 * s, x + 122 * s, y - 80 * s, 18 * s, WHITE); rrect(im, x + 98 * s, y - 108 * s, x + 130 * s, y - 82 * s, 11 * s, (236, 170, 160)); circ(im, (x + 88 * s, y - 112 * s), 4 * s, INK); line(im, (x + 72 * s, y - 126 * s), (x + 64 * s, y - 146 * s), GOLD, 6 * s); line(im, (x - 74 * s, y - 90 * s), (x - 92 * s, y - 52 * s), SILVER, 5 * s)
+def person(im, x, y, s, color, skin=None):
+    rrect(im, x - 42 * s, y - 42 * s, x + 42 * s, y + 46 * s, 34 * s, color); circ(im, (x, y - 78 * s), 30 * s, skin or color)
+def avatar(im, x, y, r, ini, c=ORANGE): circ(im, (x, y), r + 8, WHITE); circ(im, (x, y), r, mix(c, INK, .35)); T(im, ini, x, y - r * .02, int(r * .95), WHITE, 'anton')
+def thermo(im, x, y0, y1, w, q, c=RED):
+    rrect(im, x - w, y0, x + w, y1, w, SILVER); circ(im, (x, y1 + w * .6), w * 1.9, SILVER); rrect(im, x - w * .62, y0 + w * .5, x + w * .62, y1, w * .6, (30, 48, 66)); circ(im, (x, y1 + w * .6), w * 1.45, c); yy = lerp(y1, y0 + w, q); rrect(im, x - w * .62, yy, x + w * .62, y1 + w, w * .4, c)
+    for k in range(9): yk = lerp(y1 - w, y0 + w * 1.4, k / 8); line(im, (x + w * 1.3, yk), (x + w * (2.3 if k % 2 == 0 else 1.8), yk), SILVER, 4)
+def phone(im, x, y, s=1.0, scr=(14, 26, 40)):
+    w, h = 190 * s, 390 * s; rrect(im, x - w, y - h, x + w, y + h, 44 * s, (40, 56, 76)); rrect(im, x - w, y - h, x + w, y + h, 44 * s, SILVER, max(2, 5 * s)); rrect(im, x - w + 16 * s, y - h + 46 * s, x + w - 16 * s, y + h - 40 * s, 14 * s, scr); rrect(im, x - 40 * s, y - h + 17 * s, x + 40 * s, y - h + 29 * s, 6 * s, INK)
+def warn(im, x, y, s=1.0, c=YELLOW, t=0.0):
+    p = [(x, y - 100 * s), (x + 112 * s, y + 88 * s), (x - 112 * s, y + 88 * s)]; poly(im, p, c); poly(im, p, c, 22 * s); poly(im, [(x - 13 * s, y - 42 * s), (x + 13 * s, y - 42 * s), (x + 8 * s, y + 30 * s), (x - 8 * s, y + 30 * s)], INK); circ(im, (x, y + 57 * s), 12 * s, INK)
+def camera(im, x, y, s=1.0, t=0.0, flip=1):
+    circ(im, (x - 44 * s * flip, y - 96 * s), 44 * s, MID); circ(im, (x + 38 * s * flip, y - 88 * s), 34 * s, MID); circ(im, (x - 44 * s * flip, y - 96 * s), 14 * s, INK); circ(im, (x + 38 * s * flip, y - 88 * s), 11 * s, INK)
+    rrect(im, x - 92 * s, y - 60 * s, x + 80 * s, y + 52 * s, 14 * s, SILVER); rrect(im, x - 74 * s, y - 40 * s, x + 20 * s, y + 30 * s, 8 * s, DARK); poly(im, [(x + 80 * s * flip, y - 22 * s), (x + 142 * s * flip, y - 54 * s), (x + 142 * s * flip, y + 46 * s), (x + 80 * s * flip, y + 14 * s)], GREY)
+    if (t * 1.4) % 1 < .55: circ(im, (x + 52 * s, y - 34 * s), 11 * s, RED)
+def mic(im, x, y, s=1.0, c=SILVER): rrect(im, x - 32 * s, y - 100 * s, x + 32 * s, y + 24 * s, 32 * s, c); [line(im, (x - 28 * s, y - k * s), (x + 28 * s, y - k * s), GREY, 3) for k in (20, 40, 60)]; arc(im, (x, y - 4 * s), 56 * s, 56 * s, 0, 180, c, 8 * s); line(im, (x, y + 52 * s), (x, y + 92 * s), c, 8 * s); line(im, (x - 36 * s, y + 92 * s), (x + 36 * s, y + 92 * s), c, 8 * s)
+def clapper(im, x, y, s=1.0, op=.5):
+    rrect(im, x - 150 * s, y - 60 * s, x + 150 * s, y + 120 * s, 10 * s, (36, 50, 66)); rrect(im, x - 150 * s, y - 60 * s, x + 150 * s, y + 120 * s, 10 * s, SILVER, 4)
+    for d, a in ((0, 0), (1, -28 * op)):
+        o = (x - 150 * s, y - 62 * s)
+        poly(im, xf([(0, 0), (300, 0), (300, -40), (0, -40)], *o, s, a), WHITE) if d else poly(im, [(x - 150 * s, y - 60 * s), (x + 150 * s, y - 60 * s), (x + 150 * s, y - 24 * s), (x - 150 * s, y - 24 * s)], WHITE)
+        for k in range(4): poly(im, xf([(12 + 74 * k, 0), (48 + 74 * k, 0), (70 + 74 * k, -40), (34 + 74 * k, -40)] if d else [(12 + 74 * k, 2), (48 + 74 * k, 2), (70 + 74 * k, 38), (34 + 74 * k, 38)], *o, s, a), INK)
+def tv(im, x0, y0, x1, y1, c=SILVER): rrect(im, x0 - 16, y0 - 16, x1 + 16, y1 + 16, 22, c); rrect(im, x0, y0, x1, y1, 10, (14, 30, 46)); m = (x0 + x1) / 2; poly(im, [(m - 40, y1 + 16), (m + 40, y1 + 16), (m + 80, y1 + 52), (m - 80, y1 + 52)], c)
+def solar(im, x, y, s=1.0):
+    line(im, (x, y), (x, y - 60 * s), GREY, 12 * s); p = [(-120, -40), (90, -40), (120, -150), (-90, -150)]; poly(im, xf(p, x, y, s, 0), (28, 74, 150)); poly(im, xf(p, x, y, s, 0), SILVER, 5 * s)
+    for k in (1, 2, 3): a = k / 4; line(im, *xf([(lerp(-120, 90, a), -40), (lerp(-90, 120, a), -150)], x, y, s, 0), (140, 190, 240), 3 * s)
+    line(im, *xf([(-105, -95), (105, -95)], x, y, s, 0), (140, 190, 240), 3 * s)
+def turbine(im, x, y, s=1.0, t=0.0):
+    poly(im, [(x - 9 * s, y), (x + 9 * s, y), (x + 5 * s, y - 230 * s), (x - 5 * s, y - 230 * s)], SILVER); [poly(im, xf([(0, -8), (0, 8), (125, 2), (125, -2)], x, y - 232 * s, s, t * 80 + 120 * k), WHITE) for k in range(3)]; circ(im, (x, y - 232 * s), 11 * s, GREY)
+def faucet(im, x, y, s=1.0, on=1.0, t=0.0, fl=200):
+    rrect(im, x - 150 * s, y - 24 * s, x + 30 * s, y + 24 * s, 6, SILVER); rrect(im, x + 2 * s, y - 24 * s, x + 50 * s, y + 66 * s, 10, SILVER); rrect(im, x - 62 * s, y - 66 * s, x - 44 * s, y - 20 * s, 2, GREY); a = lerp(90, 0, 1 - on); line(im, *xf([(-54, 0), (54, 0)], x - 53 * s, y - 70 * s, s, a * .8), RED, 18 * s)
+    if on > .05: rrect(im, x + (26 - 16 * on) * s, y + 66 * s, x + (26 + 16 * on) * s, y + (66 + fl) * s, 8, CYAN); [circ(im, (x + 26 * s + 8 * math.sin(k), y + (80 + ((t * 300 + k * 50) % fl)) * s), 5 * s, WHITE) for k in range(4)]
+    elif (t * .8) % 1 < .8: circ(im, (x + 26 * s, y + (76 + 200 * ((t * .8) % 1)) * s), 7 * s, CYAN)
+def co2(im, x, y, s=1.0, a=0.0, c=(120, 132, 148)):
+    for d in (-1, 1): circ(im, xf([(34 * d, 0)], x, y, s, a)[0], 21 * s, RED)
+    circ(im, (x, y), 25 * s, c); T(im, 'C', x, y, max(8, int(27 * s)), WHITE, 'bold') if s > .5 else None
+def bulb(im, x, y, s=1.0, c=YELLOW): circ(im, (x, y - 30 * s), 62 * s, c); poly(im, [(x - 40 * s, y + 10 * s), (x + 40 * s, y + 10 * s), (x + 26 * s, y + 50 * s), (x - 26 * s, y + 50 * s)], c); [rrect(im, x - 26 * s, y + (54 + 14 * k) * s, x + 26 * s, y + (64 + 14 * k) * s, 4, SILVER) for k in range(3)]
+def cycle(im, x, y, r, t, c=GREEN, th=16, n=3):
+    for k in range(n): a0 = t * 40 + 360 / n * k; a1 = a0 + 360 / n - 34; arc(im, (x, y), r, r, a0, a1, c, th); e = math.radians(a1); p = (x + r * math.cos(e), y + r * math.sin(e)); d = (-math.sin(e), math.cos(e)); poly(im, [(p[0] + d[0] * th * 2.2, p[1] + d[1] * th * 2.2), (p[0] + math.cos(e) * th * 1.5, p[1] + math.sin(e) * th * 1.5), (p[0] - math.cos(e) * th * 1.5, p[1] - math.sin(e) * th * 1.5)], c)
+def shirt(im, x, y, s=1.0, c=CYAN): poly(im, xf([(-40, -70), (-18, -60), (18, -60), (40, -70), (92, -34), (68, 4), (46, -10), (46, 76), (-46, 76), (-46, -10), (-68, 4), (-92, -34)], x, y, s, 0), c)
+def cart(im, x, y, s=1.0, c=ORANGE): pline(im, xf([(-110, -80), (-76, -80), (-46, 30), (70, 30)], x, y, s, 0), SILVER, 10 * s); poly(im, xf([(-68, -56), (92, -56), (70, 10), (-50, 10)], x, y, s, 0), c); [circ(im, xf([(d, 56)], x, y, s, 0)[0], 14 * s, SILVER) for d in (-34, 56)]
+def bag(im, x, y, s=1.0, c=(60, 70, 84)): ell(im, (x, y - 40 * s), 56 * s, 52 * s, c); poly(im, [(x - 18 * s, y - 84 * s), (x + 18 * s, y - 84 * s), (x + 34 * s, y - 116 * s), (x - 34 * s, y - 116 * s)], c); line(im, (x - 20 * s, y - 86 * s), (x + 20 * s, y - 86 * s), YELLOW, 7 * s)
+def bear(im, x, y, s=1.0):
+    W_ = (236, 240, 246); G_ = (206, 216, 228); [rrect(im, x + (d - 17) * s, y - 60 * s, x + (d + 17) * s, y, 12 * s, G_ if i % 2 else W_) for i, d in enumerate((-78, -40, 40, 76))]
+    ell(im, (x, y - 88 * s), 112 * s, 54 * s, W_); ell(im, (x + 116 * s, y - 118 * s), 42 * s, 32 * s, W_, 14); ell(im, (x + 148 * s, y - 104 * s), 24 * s, 16 * s, W_, 10); circ(im, (x + 96 * s, y - 148 * s), 11 * s, W_); circ(im, (x + 166 * s, y - 104 * s), 7 * s, INK); circ(im, (x + 128 * s, y - 126 * s), 4 * s, INK)
+def scale_(im, x, y, s=1.0, a=0.0, c=GOLD):
+    line(im, (x, y), (x, y - 330 * s), c, 14 * s); rrect(im, x - 90 * s, y - 14 * s, x + 90 * s, y + 8 * s, 6, c); L, R = xf([(-250, 0), (250, 0)], x, y - 320 * s, s, a); line(im, L, R, c, 13 * s); circ(im, (x, y - 320 * s), 18 * s, c); out = []
+    for p in (L, R): q = (p[0], p[1] + 150 * s); line(im, p, (q[0] - 90 * s, q[1]), SILVER, 3); line(im, p, (q[0] + 90 * s, q[1]), SILVER, 3); poly(im, [(q[0] + 105 * s * math.cos(b), q[1] + 40 * s * math.sin(b)) for b in np.linspace(0, math.pi, 14)], c); out.append(q)
+    return out
+def sofa(im, x, y, s=1.0, c=(196, 84, 84)): rrect(im, x - 130 * s, y - 104 * s, x + 130 * s, y - 24 * s, 20 * s, mix(c, INK, .18)); rrect(im, x - 112 * s, y - 60 * s, x + 112 * s, y - 14 * s, 10 * s, c); [rrect(im, x + d * s - 22 * s, y - 80 * s, x + d * s + 22 * s, y - 8 * s, 14 * s, c) for d in (-134, 134)]; [rrect(im, x + d * s - 6 * s, y - 10 * s, x + d * s + 6 * s, y + 8 * s, 2, BROWN) for d in (-110, 110)]
+def fridge(im, x, y, s=1.0): rrect(im, x - 62 * s, y - 230 * s, x + 62 * s, y, 12 * s, (214, 224, 232)); line(im, (x - 62 * s, y - 150 * s), (x + 62 * s, y - 150 * s), GREY, 4); line(im, (x + 42 * s, y - 208 * s), (x + 42 * s, y - 172 * s), GREY, 7 * s); line(im, (x + 42 * s, y - 128 * s), (x + 42 * s, y - 70 * s), GREY, 7 * s)
+def mus(im, x, y, s=1.0, c=YELLOW): [ell(im, (x + d * s, y), 17 * s, 13 * s, c, -20) for d in (0, 62)]; [line(im, (x + (d + 15) * s, y - 4 * s), (x + (d + 15) * s, y - (92 - 14 * (d > 0) + 14 * (d > 0)) * s), c, 6 * s) for d in (0, 62)]; line(im, (x + 15 * s, y - 90 * s), (x + 77 * s, y - 94 * s), c, 14 * s)
+def crossx(im, c, s, color, th=12): line(im, (c[0] - s, c[1] - s), (c[0] + s, c[1] + s), color, th); line(im, (c[0] - s, c[1] + s), (c[0] + s, c[1] - s), color, th)
+def check(im, x, y, s=1.0, c=GREEN): circ(im, (x, y), 40 * s, c); pline(im, xf([(-18, 0), (-4, 15), (21, -15)], x, y, s, 0), WHITE, 9 * s)
+def wavebars(im, x0, x1, y, t, n=20, hmax=60, color=ORANGE, th=8):
+    for i in range(n): x = lerp(x0, x1, i / (n - 1)); h = hmax * (.2 + .8 * abs(math.sin(t * (3 + i * 1.7 % 4) + i * 1.3))); line(im, (x, y - h / 2), (x, y + h / 2), color, th)
+def heat(im, x0, x1, y, t, c=ORANGE, n=3, L=70):
+    for k in range(n): x = lerp(x0, x1, k / max(1, n - 1)); pline(im, [(x + 9 * math.sin(j * .7 + t * 4), y - j * L / 10) for j in range(11)], c, 6)
+def cracked(im, x0, y0, x1, y1, c=(168, 112, 70)):
+    rrect(im, x0, y0, x1, y1, 0, c); r = np.random.RandomState(4)
+    for k in range(int((x1 - x0) / 46)): x = x0 + 46 * k + r.randint(0, 20); m = lerp(y0, y1, .5) + r.randint(-14, 14); pline(im, [(x, y0), (x + r.randint(-14, 20), m), (x + r.randint(-20, 24), y1)], mix(c, INK, .5), 4); line(im, (x, m), (min(x1, x + 46), m + r.randint(-16, 16)), mix(c, INK, .5), 4)
