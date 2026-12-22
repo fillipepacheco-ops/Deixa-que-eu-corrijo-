@@ -42,6 +42,14 @@ onda = lambda y, c, a=12, w=90, f=0: P(f'M{-w+f} {y} ' + ''.join(f'q{w/4} {-a} {
 disco_plano = P('M-330 0 A330 300 0 0 1 330 0 A330 96 0 0 0 -330 0Z', '#9fd0ff', 'opacity=".2"') + L('M-330 0 A330 300 0 0 1 330 0', '#cfe8ff', 5) + P('M-300 40 L-190 150 L-30 190 L130 160 L300 40Z', '#5b4236') + '<ellipse cx="0" cy="16" rx="330" ry="98" fill="#a9bfdc"/><ellipse cx="0" cy="0" rx="330" ry="98" fill="#eef5ff"/><ellipse cx="0" cy="0" rx="296" ry="84" fill="#1f63b4"/>' + P('M-60 -40 Q10 -74 60 -44 Q96 -20 40 -6 Q-10 8 -48 -8 Q-90 -20 -60 -40Z', '#46b173') + P('M-230 -6 Q-180 -46 -130 -22 Q-110 10 -160 34 Q-210 40 -230 -6Z', '#46b173') + P('M90 26 Q160 -4 226 8 Q240 34 170 52 Q100 60 90 26Z', '#46b173') + C(-250, -96, 24, '#ffd34d')
 balao_fake = P('M-100 -52 H100 Q124 -52 124 -28 V28 Q124 52 100 52 H-30 L-70 92 L-66 52 H-100 Q-124 52 -124 28 V-28 Q-124 -52 -100 -52Z', '#fff') + '<text x="0" y="24" text-anchor="middle" font-family="Anton" font-size="66" fill="#e5323e">FATO?</text>'
 
+# guerreiro original (Xondaro): cocar, pintura no rosto, colares e microfone
+def _pena(a, L, c): return f'<g transform="rotate({a})"><path d="M0 -62 L15 {-L*.62:.0f} L0 {-L} L-15 {-L*.62:.0f}Z" fill="{c}"/><path d="M0 -62V{-L*.9:.0f}" stroke="#0a1420" stroke-width="3" opacity=".4"/></g>'
+def guerreiro(sk='#c48c64', extra=''):
+    p = ''.join(_pena(-80 + 16 * k, 215 if k % 2 == 0 else 180, ('#ee4248', '#ffce40', '#3080dc')[k % 3]) for k in range(11))
+    cont = ''.join(C(-120 + 21.6 * k, 30 + 14.8 * k, 8, ('#ee4248', '#fff', '#ffce40')[k % 3]) + C(120 - 21.6 * k, 30 + 14.8 * k, 8, ('#ee4248', '#fff', '#ffce40')[k % 3]) for k in range(11))
+    return G(p, 0, -118) + '<rect x="-74" y="-136" width="148" height="132" rx="40" fill="#18121a"/>' + P('M-34 -26H34L60 6L150 34Q184 50 190 110L196 200H-196L-190 110Q-184 50 -150 34L-60 6Z', sk) + f'<rect x="-32" y="-60" width="64" height="76" rx="10" fill="{sk}"/><rect x="-32" y="-40" width="64" height="40" fill="#0a1420" opacity=".2"/><ellipse cx="0" cy="-96" rx="64" ry="78" fill="{sk}"/>' + L('M-62 -128A62 50 0 0 1 62 -128', '#18121a', 22) + L('M-66 -136A66 60 0 0 1 66 -136', '#f0e2c8', 12) + ''.join(f'<ellipse cx="{d*27}" cy="-98" rx="13" ry="8" fill="#fff"/>' + C(d*27+2, -98, 6, '#0a1420') + L(f'M{d*14} -115L{d*42} -119', '#18121a', 6) + L(f'M{d*22} -77L{d*56} -81M{d*22} -66L{d*51} -70', '#be2228', 6) for d in (-1, 1)) + L('M-18 -56Q0 -48 18 -56', '#7a4a34', 5) + cont + extra
+_micr = L('M96 150L52 -20', '#28303e', 24) + C(46, -36, 26, '#ccd6e0') + C(84, 128, 30, '#d8a27a')
+
 OBRAS = {
  'terraplanismo': dict(t=['TERRAPLANISMO', 'E PÓS-VERDADE'], z=94, zv=146, lh=1.18, trasv=lambda: estrelas(150) + G(disco_plano, 350, 520, 1.25) + G(globo, 960, 200, .42), sub='MARIANA ALVIM', cor='#7fe0ff', bg='radial-gradient(70% 85% at 76% 22%,#5b34b8,transparent 78%),linear-gradient(#0a0c2a,#2a1450)',
   tras=lambda: estrelas(150) + G(globo, 1195, 130, .42) + G(disco_plano, 350, 520, 1.25) + G(balao_fake, 565, 92, .9, -6),
@@ -64,6 +72,10 @@ OBRAS = {
  'falas-da-terra': dict(t=['FALAS', 'DA TERRA'], z=150, sub='ANTONIA PRADO E EQUIPE', cor='#ffb27a', bg='radial-gradient(70% 85% at 76% 22%,#b4532c,transparent 78%),linear-gradient(#2a1420,#5a2618)',
   tras=lambda: C(1180, 170, 120, '#ff9a4d', 'opacity=".55"') + C(1180, 170, 92, '#ffb872', 'opacity=".8"') + P('M-20 470 Q220 380 470 460 T900 430 T1300 470 V740 H-20Z', '#5b2a24') + ''.join(G(arvore(c), x, y, k) for x, y, k, c in ((40, 520, 1.2, '#1f6b48'), (560, 540, 1.1, '#1a5a3d'), (1235, 600, 1.0, '#1f6b48'), (1010, 560, .7, '#1a5a3d'))) + P('M-20 590 Q300 510 640 570 T1300 560 V740 H-20Z', '#7a3520') + G(oca, 1140, 640, .72) + G(mic, 585, 500, 1.15, 6) + ''.join(L(f'M{640+34*j} {395-26*j} Q{672+40*j} 450 {640+34*j} {505+26*j}', '#ffd9a8', 9, f'opacity="{.95-.25*j}"') for j in range(3)),
   frente=lambda: P('M-20 636 Q140 604 350 672 T780 700 T1300 690 V740 H-20Z', '#2c1210') + ''.join(L(f'M{x} 720 q-6 -30 {-14 if x % 2 else 14} -56', '#2f7a4c', 7) for x in range(5, 360, 23))),
+ 'xondaro': dict(t=['XONDARO', 'KA’AGUY REGUÁ'], z=104, zv=158, lh=1.12, sub='OWERÁ  ·  ROTEIRO: BRUNO SILVA', cor='#7df0b0', bg='radial-gradient(70% 85% at 76% 22%,#4a2a9a,transparent 78%),linear-gradient(#06182a,#0d3a36)',
+  trasv=lambda: estrelas(150) + ''.join(G(arvore(c), x, y, k) for x, y, k, c in ((250, 420, 1.5, '#1c5a40'), (480, 390, 1.3, '#1f6b48'), (760, 390, 1.4, '#1c5a40'), (1020, 430, 1.5, '#1f6b48'))) + G(guerreiro('#2a80be'), 330, 330, .82) + G(guerreiro('#3a2878', ''.join(C(R.randint(-140, 140), R.randint(50, 180), 3, '#fff') for _ in range(30))), 960, 330, .82),
+  tras=lambda: estrelas(150) + C(572, 96, 46, '#f0eed6') + ''.join(G(arvore(c), x, y, k) for x, y, k, c in ((40, 560, 1.4, '#1c5a40'), (640, 560, 1.2, '#1c5a40'), (840, 580, 1.0, '#1f6b48'), (1000, 570, 1.2, '#1c5a40'), (1210, 590, 1.3, '#1f6b48'))) + C(1160, 600, 105, '#b09aff', 'opacity=".22"') + G(guerreiro(extra=_micr), 1160, 648, .46),
+  frente=lambda: onda(652, '#14506e', 9, 120) + onda(684, '#0c3850', 9, 100)),
 }
 
 def html(o, faixa='ANÁLISE COMPLETA'):

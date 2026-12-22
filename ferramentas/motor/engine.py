@@ -371,3 +371,66 @@ def palco(im, x, y, s=1.0, u=0.0, c=PURPLE):
 def plateia(im, y, n=11, s=1.0, x0=0, x1=W):
     for k in range(n): x = lerp(x0, x1, (k + .5) / n); c = mix((20, 20, 46), (44, 42, 90), (k * 5 % 4) / 4); rrect(im, x - 62 * s, y + 24 * s, x + 62 * s, y + 200 * s, 40 * s, c); circ(im, (x, y), 40 * s, c)
 def bolha(im, x0, y0, x1, y1, c, dir=1): rrect(im, x0, y0, x1, y1, 22, c); poly(im, [(x0 + 6, y1 - 34), (x0 - 20, y1 + 4), (x0 + 40, y1 - 4)] if dir > 0 else [(x1 - 6, y1 - 34), (x1 + 20, y1 + 4), (x1 - 40, y1 - 4)], c)
+# ---------------- objetos novos (Xondaro) ----------------
+MODOS = {'normal': (SKINS[1], (255, 206, 64)), 'agua': ((40, 128, 190), (90, 210, 245)), 'raio': (SKINS[1], (255, 230, 90)), 'fogo': ((214, 78, 36), (255, 150, 50)), 'folha': ((48, 132, 72), (140, 230, 120)), 'universo': ((56, 38, 120), (190, 150, 255))}
+def aura(im, x, y, r, c, t=0.0, a=.5):
+    for k in range(4, 0, -1): layer(im, a * .16 * (5 - k) / 2, lambda v, k=k: circ(v, (x, y), r * (.75 + .17 * k + .02 * math.sin(t * 3 + k)), c))
+def contas(im, a, b, s, cs=((238, 66, 72), (248, 248, 250), (255, 206, 64)), sag=0, n=13):
+    for k in range(n + 1): q = k / n; circ(im, (lerp(a[0], b[0], q), lerp(a[1], b[1], q) + sag * math.sin(math.pi * q)), 7 * s, cs[k % len(cs)])
+def guerreiro(im, x, y, s=1.0, t=0.0, modo='normal', vr=0.0, micr=False, au=True, rot=0.0):
+    """busto do guerreiro (personagem original): cocar, pintura no rosto, colares; modo muda o corpo (agua, fogo, folha, universo, raio)"""
+    sk, gl = MODOS[modo]; hx, hy = x + rot * 60 * s, y - 96 * s
+    if au: aura(im, x, y - 60 * s, 250 * s, gl, t)
+    if modo == 'fogo': [fire(im, x + d * s, y + 40 * s, z * s, t + d) for d, z in ((-150, 1.2), (150, 1.2), (-90, 1.7), (90, 1.7))]
+    cocar(im, hx, hy - 22 * s, 1.95 * s)
+    rrect(im, hx - 74 * s, hy - 40 * s, hx + 74 * s, hy + 92 * s, 40 * s, (24, 18, 20))
+    body = [(x - 34 * s, y - 26 * s), (x + 34 * s, y - 26 * s), (x + 60 * s, y + 6 * s), (x + 150 * s, y + 34 * s), (x + 184 * s, y + 84 * s), (x + 196 * s, y + 190 * s), (x - 196 * s, y + 190 * s), (x - 184 * s, y + 84 * s), (x - 150 * s, y + 34 * s), (x - 60 * s, y + 6 * s)]; poly(im, body, sk)
+    rrect(im, x - 32 * s, y - 60 * s, x + 32 * s, y + 20 * s, 10 * s, mix(sk, INK, .22)); ell(im, (hx, hy), 64 * s, 78 * s, sk)
+    r = np.random.RandomState(7)
+    if modo == 'universo':
+        for k in range(46): a, b = r.rand(2); circ(im, (x + (a - .5) * 340 * s, y + (50 + 130 * b) * s), (1.5 + 3 * r.rand()) * s * (.6 + .4 * math.sin(t * 4 + k)), WHITE)
+        for k in range(10): circ(im, (hx + (r.rand() - .5) * 90 * s, hy + (r.rand() - .5) * 110 * s), 2.4 * s, WHITE)
+    elif modo == 'folha':
+        for k in range(44): a, b, c = r.rand(3); ell(im, (x + (a - .5) * 340 * s, y + (48 + 130 * b) * s + 2 * math.sin(t * 2 + k)), 24 * s, 10 * s, mix((30, 100, 54), (170, 214, 96), c), c * 180)
+    elif modo == 'agua':
+        for k in range(5): yy = y + (56 + 28 * k) * s; w = (160 + 7 * k) * s; pline(im, [(xx, yy + 6 * s * math.sin(xx * .04 + t * 4 + k)) for xx in np.linspace(x - w, x + w, 26)], (150, 222, 250), 4 * s)
+    arc(im, (hx, hy - 30 * s), 66 * s, 50 * s, 180, 360, (24, 18, 20), 20 * s)
+    if vr < .98:
+        for d in (-1, 1): ell(im, (hx + d * 27 * s, hy - 2 * s), 13 * s, 7.5 * s if (t % 3.7) > .12 else 1.5 * s, WHITE); circ(im, (hx + (d * 27 + 2) * s, hy - 2 * s), 6 * s if (t % 3.7) > .12 else 1, INK); line(im, (hx + d * 14 * s, hy - 20 * s), (hx + d * 42 * s, hy - 24 * s), (24, 18, 20), 6 * s)
+    pt = (190, 34, 40) if modo != 'fogo' else (90, 14, 14)
+    for d in (-1, 1): [line(im, (hx + d * 22 * s, hy + (19 + 11 * k) * s), (hx + d * (56 - 5 * k) * s, hy + (15 + 11 * k) * s), pt, 6 * s) for k in range(2)]
+    line(im, (hx, hy + 2 * s), (hx - 6 * s, hy + 22 * s), mix(sk, INK, .35), 4 * s); arc(im, (hx, hy + 38 * s), 18 * s, 8 * s, 10, 170, mix(sk, INK, .55), 5 * s)
+    contas(im, (x - 120 * s, y + 30 * s), (x + 96 * s, y + 178 * s), s); contas(im, (x + 120 * s, y + 30 * s), (x - 96 * s, y + 178 * s), s)
+    if vr > .02: yy = hy - 2 * s - 160 * s * (1 - vr); layer(im, vr, lambda v: oculos(v, hx, yy, .5 * s, t))
+    if micr: line(im, (x + 96 * s, y + 150 * s), (hx + 50 * s, hy + 74 * s), (40, 46, 60), 24 * s); circ(im, (hx + 44 * s, hy + 60 * s), 25 * s, SILVER); circ(im, (hx + 44 * s, hy + 60 * s), 25 * s, GREY, 4 * s); circ(im, (x + 84 * s, y + 126 * s), 30 * s, mix(sk, WHITE, .1))
+def oculos(im, x, y, s=1.0, t=0.0):
+    line(im, (x - 160 * s, y), (x + 160 * s, y), INK, 30 * s); rrect(im, x - 136 * s, y - 62 * s, x + 136 * s, y + 62 * s, 34 * s, (232, 238, 248)); rrect(im, x - 112 * s, y - 42 * s, x + 112 * s, y + 42 * s, 26 * s, (20, 30, 60)); q = (t * .6) % 1; line(im, (x + lerp(-86, 60, q) * s, y - 32 * s), (x + lerp(-106, 40, q) * s, y + 32 * s), (90, 220, 255), 14 * s); rrect(im, x - 112 * s, y - 42 * s, x + 112 * s, y + 42 * s, 26 * s, (90, 220, 255), 6 * s)
+def gota(im, x, y, s=1.0, c=CYAN): poly(im, [(x, y - 120 * s), (x + 40 * s, y - 44 * s), (x - 40 * s, y - 44 * s)], c); circ(im, (x, y), 60 * s, c); poly(im, [(x, y - 120 * s), (x + 56 * s, y - 18 * s), (x - 56 * s, y - 18 * s)], c); arc(im, (x, y), 40 * s, 40 * s, 110, 170, WHITE, 9 * s)
+def violao(im, x, y, s=1.0, a=0, c=(196, 116, 52)):
+    f = lambda p: xf(p, x, y, s, a); poly(im, f([(-9, -190), (9, -190), (9, -20), (-9, -20)]), BROWN); poly(im, f([(-16, -224), (16, -224), (13, -188), (-13, -188)]), INK); [circ(im, f([p])[0], r * s, c) for p, r in (((0, -20), 48), ((0, 48), 64), ((0, 14), 42))]; circ(im, f([(0, 2)])[0], 20 * s, INK); [line(im, *f([(d, -186), (d, 66)]), (240, 230, 210), 2) for d in (-5, 0, 5)]; line(im, *f([(-26, 68), (26, 68)]), INK, 8 * s)
+def rabeca(im, x, y, s=1.0, a=0, arco_=0.0):
+    f = lambda p: xf(p, x, y, s, a); c = (150, 74, 40); poly(im, f([(-6, -150), (6, -150), (6, -20), (-6, -20)]), INK); [circ(im, f([p])[0], r * s, c) for p, r in (((0, -14), 34), ((0, 40), 44), ((0, 12), 27))]; [line(im, *f([(d, -146), (d, 50)]), (240, 230, 210), 2) for d in (-3, 3)]; line(im, *f([(-14, 54), (14, 54)]), INK, 7 * s); line(im, *f([(-120 + arco_, 30), (110 + arco_, 2)]), (226, 200, 150), 6 * s)
+def maraca(im, x, y, s=1.0, a=20): f = lambda p: xf(p, x, y, s, a); line(im, *f([(0, 0), (0, 110)]), BROWN, 13 * s); ell(im, f([(0, -34)])[0], 42 * s, 52 * s, (214, 146, 64), a); line(im, *f([(-38, -34), (38, -34)]), RED, 9 * s); [circ(im, f([(d, -58)])[0], 5 * s, INK) for d in (-16, 0, 16)]
+def tambor(im, x, y, s=1.0): poly(im, [(x - 66 * s, y - 60 * s), (x + 66 * s, y - 60 * s), (x + 50 * s, y + 66 * s), (x - 50 * s, y + 66 * s)], (156, 84, 46)); [line(im, (x + d * s, y - 58 * s), (x + (d * .76 + 14) * s, y + 64 * s), (240, 220, 180), 4 * s) for d in (-52, -18, 18, 50)]; ell(im, (x, y - 60 * s), 66 * s, 20 * s, (244, 230, 204)); ell(im, (x, y + 66 * s), 50 * s, 12 * s, (110, 58, 32))
+def vinil(im, x, y, r, t, c=RED): circ(im, (x, y), r, (20, 20, 26)); [circ(im, (x, y), r * q, (58, 58, 70), 2) for q in (.9, .78, .66, .54)]; circ(im, (x, y), r * .36, c); circ(im, (x, y), r * .06, WHITE); a = t * 3; [arc(im, (x, y), r * .8, r * .8, math.degrees(a) + d, math.degrees(a) + d + 34, (120, 120, 140), 5) for d in (0, 180)]
+def som(im, x, y, s=1.0, t=0.0):
+    rrect(im, x - 200 * s, y - 96 * s, x + 200 * s, y + 96 * s, 22 * s, (54, 60, 84)); rrect(im, x - 200 * s, y - 96 * s, x + 200 * s, y + 96 * s, 22 * s, SILVER, 5 * s); arc(im, (x, y - 96 * s), 120 * s, 52 * s, 180, 360, SILVER, 12 * s)
+    for d in (-1, 1): q = 1 + .06 * math.sin(t * 9.6); circ(im, (x + 122 * d * s, y + 6 * s), 62 * s, INK); circ(im, (x + 122 * d * s, y + 6 * s), 46 * s * q, (112, 122, 150)); circ(im, (x + 122 * d * s, y + 6 * s), 18 * s * q, YELLOW)
+    rrect(im, x - 44 * s, y - 50 * s, x + 44 * s, y + 6 * s, 6 * s, CYAN); [rrect(im, x + (-42 + 30 * k) * s, y + 30 * s, x + (-20 + 30 * k) * s, y + 50 * s, 3, YELLOW) for k in range(3)]
+def cachimbo(im, x, y, s=1.0, t=0.0): smoke(im, x - 92 * s, y - 60 * s, 1.0 * s, t, (206, 214, 226), 8, 30); poly(im, xf([(-40, -4), (150, -46), (150, -30), (-40, 26)], x, y, s, 0), BROWN); poly(im, xf([(-130, -58), (-54, -58), (-44, 22), (-74, 44), (-112, 40), (-130, 10)], x, y, s, 0), (176, 92, 56)); ell(im, (x - 92 * s, y - 58 * s), 38 * s, 11 * s, (70, 34, 24)); line(im, *xf([(-126, -26), (-54, -26)], x, y, s, 0), (240, 220, 180), 6 * s)
+def faixa(im, x, y, s, a, b, t=0.0): pts = [(x + d * s, y + 7 * s * math.sin(d * .012 + t * 3)) for d in np.linspace(-330, 330, 24)]; poly(im, [(p[0], p[1] - 62 * s) for p in pts] + [(p[0], p[1] + 62 * s) for p in pts[::-1]], RED); T(im, a, x, y, int(82 * s), WHITE, 'anton')
+def jornal(im, x, y, s=1.0, c=RED, tit='NOTÍCIA'): rrect(im, x - 120 * s, y - 140 * s, x + 120 * s, y + 140 * s, 6, (244, 240, 230)); rrect(im, x - 104 * s, y - 126 * s, x + 104 * s, y - 80 * s, 3, c); T(im, tit, x, y - 104 * s, int(34 * s), WHITE, 'anton'); rrect(im, x - 104 * s, y - 64 * s, x - 4 * s, y + 24 * s, 2, (170, 176, 186)); [line(im, (x + 12 * s, y + (-56 + 22 * k) * s), (x + 102 * s, y + (-56 + 22 * k) * s), (150, 150, 156), 6 * s) for k in range(4)]; [line(im, (x - 102 * s, y + (48 + 22 * k) * s), (x + (102 - 60 * (k == 3)) * s, y + (48 + 22 * k) * s), (150, 150, 156), 6 * s) for k in range(4)]
+def museu(im, x, y, s=1.0, c=(222, 214, 196)): poly(im, [(x - 190 * s, y - 170 * s), (x + 190 * s, y - 170 * s), (x, y - 270 * s)], c); rrect(im, x - 176 * s, y - 166 * s, x + 176 * s, y - 146 * s, 2, mix(c, INK, .2)); [rrect(im, x + (-160 + 73 * k) * s, y - 144 * s, x + (-128 + 73 * k) * s, y - 22 * s, 4, c) for k in range(5)]; rrect(im, x - 190 * s, y - 20 * s, x + 190 * s, y, 2, mix(c, INK, .15))
+def trofeu(im, x, y, s=1.0, c=GOLD): [arc(im, (x + d * 66 * s, y - 70 * s), 40 * s, 44 * s, 0, 360, c, 12 * s) for d in (-1, 1)]; poly(im, [(x - 76 * s, y - 130 * s), (x + 76 * s, y - 130 * s), (x + 58 * s, y - 40 * s), (x + 16 * s, y), (x - 16 * s, y), (x - 58 * s, y - 40 * s)], c); rrect(im, x - 12 * s, y - 4 * s, x + 12 * s, y + 50 * s, 2, mix(c, INK, .2)); rrect(im, x - 62 * s, y + 48 * s, x + 62 * s, y + 84 * s, 6, BROWN)
+def escudo(im, x, y, s=1.0, c=GREEN): p = [(-120, -130), (0, -160), (120, -130), (116, 20), (70, 110), (0, 160), (-70, 110), (-116, 20)]; poly(im, xf(p, x, y, s, 0), mix(c, INK, .35)); poly(im, xf(p, x, y, s, 0), c, 14 * s)
+def corpo(im, x, y, s=1.0, lean=0.0, c=ORANGE, skin=SKINS[1], t=0.0, coc=True, passo=0.0):
+    """figura inteira que se inclina (lean em graus) para dançar e esquivar"""
+    hip = (x, y - 100 * s); f = lambda px, py: xf([(px, py)], hip[0], hip[1], s, lean)[0]; [pline(im, [hip, (x + (d * 26 + 10 * passo) * s, y - 52 * s), (x + (d * 34 - 6 * passo) * s, y)], skin, 20 * s) for d in (-1, 1)]; sh = f(0, -92); neck = f(0, -110); hd = f(0, -140)
+    for d in (-1, 1): e = f(d * 58, -58 - 20 * passo * d); h = f(d * 84, -96 - 24 * passo * d); pline(im, [f(d * 26, -88), e, h], skin, 15 * s)
+    poly(im, [f(-34, -98), f(34, -98), f(26, 8), f(-26, 8)], c); poly(im, [(hip[0] - 30 * s, hip[1] - 8 * s), (hip[0] + 30 * s, hip[1] - 8 * s), (hip[0] + 38 * s, hip[1] + 40 * s), (hip[0] - 38 * s, hip[1] + 40 * s)], (232, 214, 178)); line(im, sh, neck, skin, 16 * s)
+    if coc: cocar(im, hd[0], hd[1] - 4 * s, .66 * s)
+    circ(im, hd, 26 * s, skin); arc(im, (hd[0], hd[1] - 4 * s), 25 * s, 22 * s, 180, 360, (24, 18, 20), 9 * s); line(im, (hd[0] - 18 * s, hd[1] + 6 * s), (hd[0] + 18 * s, hd[1] + 6 * s), (190, 34, 40), 4 * s)
+def estrelas_(im, t, n=90, y1=H, seed=3):
+    r = np.random.RandomState(seed)
+    for k in range(n): a, b, c = r.rand(3); circ(im, (a * im.shape[1], b * y1), 1.2 + 2.6 * c * (.6 + .4 * math.sin(t * 2 + k)), mix((90, 100, 140), WHITE, c))
+def nave(im, x, y, s=1.0, t=0.0): ell(im, (x, y), 130 * s, 34 * s, (150, 160, 200)); poly(im, [(x + 64 * s * math.cos(a), y - 10 * s - 62 * s * math.sin(a)) for a in np.linspace(0, math.pi, 18)], (120, 220, 250)); [circ(im, (x + d * s, y + 6 * s), 9 * s, YELLOW if (t * 3 + i) % 3 > 1 else RED) for i, d in enumerate((-84, -42, 0, 42, 84))]
