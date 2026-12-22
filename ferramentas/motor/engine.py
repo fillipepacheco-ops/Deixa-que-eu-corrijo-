@@ -483,7 +483,7 @@ def veneno(im, x, y, s=1.0, t=0.0, c=(120, 220, 90)):
     poly(im, xf([(-20, -90), (20, -90), (20, -44), (62, 50), (46, 76), (-46, 76), (-62, 50), (-20, -44)], x, y, s, 0), (190, 214, 220)); poly(im, xf([(-36, -8), (36, -8), (58, 50), (44, 70), (-44, 70), (-58, 50)], x, y, s, 0), c); rrect(im, x - 26 * s, y - 110 * s, x + 26 * s, y - 86 * s, 5, BROWN); [circ(im, (x + 26 * s * math.sin(k * 2.2), y + (50 - 60 * ((t * .6 + k / 5) % 1)) * s), 6 * s, WHITE) for k in range(5)]
 def _cr(im, x0, x1, y, n, r, c): [circ(im, (lerp(x0, x1, k / (n - 1)), y), r, c) for k in range(n)]
 def mascara(im, x, y, s=1.0, c=ORANGE, k=1, t=0.0):
-    """máscara de teatro original; k = 1 abandonada, 2 mulher, 3 estrangeira, 4 estrategista, 5 mãe, 6 neta do Sol"""
+    """máscara de teatro original; k = 0 comédia (sorriso), 1 abandonada, 2 mulher, 3 estrangeira, 4 estrategista, 5 mãe, 6 neta do Sol"""
     hc = mix(c, INK, .62); dk = mix(c, INK, .8)
     if k == 6: [poly(im, xf([(-15, -165), (15, -165), (0, -238)], x, y, s, 24 * j + 6 * math.sin(t)), YELLOW) for j in range(15)]
     [circ(im, (x + 126 * s * math.cos(a), y + 10 * s + 160 * s * math.sin(a)), 34 * s, hc) for a in np.linspace(math.radians(160), math.radians(380), 14)]
@@ -491,11 +491,12 @@ def mascara(im, x, y, s=1.0, c=ORANGE, k=1, t=0.0):
     if k == 5: R_ = [p for p in F if p[0] >= x - 1]; R_.sort(key=lambda p: p[1]); poly(im, [(x, y - 152 * s)] + R_ + [(x, y + 152 * s)], RED)
     [circ(im, (x + 92 * s * math.cos(a), y - 60 * s + 88 * s * math.sin(a)), 24 * s, hc) for a in np.linspace(math.pi, 2 * math.pi, 9)]
     if k == 3: [poly(im, [(x + (d - 24) * s, y - (100 + 14 * (1 - abs(d) / 84)) * s), (x + (d + 24) * s, y - (100 + 14 * (1 - abs(d) / 84)) * s), (x + d * s, y - (176 + 34 * (1 - abs(d) / 84)) * s)], RED if j % 2 else CYAN) for j, d in enumerate((-84, -42, 0, 42, 84))]; arc(im, (x, y - 60 * s), 116 * s, 52 * s, 190, 350, GOLD, 26 * s); [circ(im, (x + d * s, y - 108 * s), 8 * s, RED) for d in (-40, 0, 40)]; [circ(im, (x + d * 122 * s, y + 62 * s), 26 * s, GOLD, 9 * s) for d in (-1, 1)]
-    sl = {1: 16, 2: 4, 3: 8, 4: -16, 5: 14, 6: -8}[k]
+    sl = {0: 9, 1: 16, 2: 4, 3: 8, 4: -16, 5: 14, 6: -8}[k]
     for d in (-1, 1):
         z = -14 if k == 5 and d > 0 else sl; ey = 11 if k == 4 else 18; ell(im, (x + d * 47 * s, y - 24 * s), 31 * s, ey * s, dk, d * z); line(im, *xf([(-36, 0), (36, 0)], x + d * 47 * s, y - 60 * s, s, d * z * 1.3), dk, 11 * s)
     line(im, (x, y - 14 * s), (x, y + 30 * s), dk, 7 * s); my = y + 82 * s
-    if k == 4: poly(im, [(x - 42 * s, my - 8 * s), (x, my + 4 * s), (x + 50 * s, my - 24 * s), (x + 36 * s, my + 14 * s), (x, my + 26 * s), (x - 30 * s, my + 12 * s)], dk)
+    if k == 0: poly(im, [(x + 54 * s * math.cos(a), my - 12 * s + 46 * s * math.sin(a)) for a in np.linspace(0, math.pi, 18)] + [(x - 30 * s, my - 2 * s), (x, my + 4 * s), (x + 30 * s, my - 2 * s)], dk)
+    elif k == 4: poly(im, [(x - 42 * s, my - 8 * s), (x, my + 4 * s), (x + 50 * s, my - 24 * s), (x + 36 * s, my + 14 * s), (x, my + 26 * s), (x - 30 * s, my + 12 * s)], dk)
     elif k in (2, 6): ell(im, (x, my), 40 * s, (18 + 9 * abs(math.sin(t * 4))) * s, dk)
     else: poly(im, [(x + 50 * s * math.cos(a), my + 24 * s + 50 * s * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 16)] + [(x + 32 * s, my + 26 * s), (x, my + 8 * s), (x - 32 * s, my + 26 * s)], dk)
     if k in (1, 5): q = (t * .4) % 1; circ(im, (x - 50 * s, y + (8 + 84 * q) * s), 11 * s, CYAN)
@@ -544,3 +545,134 @@ def _medmap(clon, clat, k):
 def mpt(lon, lat, clon, clat, k): return (W / 2 + (lon - clon) * k, H / 2 - 40 - (lat - clat) * k * 1.28)
 def medmap(im, clon, clat, k): im[:] = _medmap(clon, clat, k)
 def nome(im, s, x, y, size=54, c=WHITE, a=1.0, anchor='c'): T(im, s, x, y, size, c, 'anton', a, anchor, 1.0, 5)
+# ---------------- objetos novos (A Pena e a Lei: mamulengo e sertão) ----------------
+def flor(im, x, y, r, c, a=0.0):
+    for k in range(5): q = a + k * 1.2566; ell(im, (x + r * .58 * math.cos(q), y + r * .58 * math.sin(q)), r * .46, r * .34, c, math.degrees(q))
+    circ(im, (x, y), r * .24, (255, 226, 130))
+MAMU = {  # cor, pele, cabelo/chapéu, bigode, largura
+ 'cheiroso': ((120, 60, 170), SKINS[1], 'cartola', 1, 1.0), 'cheirosa': ((228, 70, 140), SKINS[3], 'longo', 0, .94), 'benedito': ((214, 52, 48), SKINS[0], 'bone', 0, .96), 'vicentao': ((226, 214, 190), SKINS[3], 'couro', 2, 1.22),
+ 'rosinha': ((112, 128, 70), SKINS[1], 'quepe', 1, 1.05), 'marieta': ((40, 140, 190), SKINS[4], 'longo', 0, .92), 'pedro': ((52, 150, 96), SKINS[1], 'bone', 0, 1.0), 'padre': ((34, 30, 38), SKINS[3], 'padre', 0, 1.0),
+ 'joaquim': ((206, 176, 126), SKINS[4], 'palha', 0, .8), 'mateus': ((226, 126, 50), SKINS[4], 'palha', 0, .95), 'joao': ((150, 92, 54), SKINS[1], 'couro', 1, .95), 'cristo': ((248, 244, 236), SKINS[1], 'cartola', 1, 1.0), 'eu': ((120, 112, 150), (150, 140, 170), 'nada', 0, 1.0)}
+def mam(im, x, y, s=1.0, who='benedito', q=0.0, t=0.0, mood='neutro', halo=False):
+    """q = 0 boneco de mamulengo (luva, mãos de pau, gestos duros) .. .5 meio-termo .. 1 gente"""
+    c, sk, hat, big, wd = MAMU[who]; sd = sum(map(ord, who)) % 7; p = 1 - q
+    if p > .3: k = math.floor((t + sd * .13) * 5); jx = [0, 9, -7, 6, -9][k % 5] * p; jr = [0, 8, -6, 4, -8, 5][k % 6] * p; x += jx * s
+    else: jr = 1.5 * math.sin(t * 1.4 + sd)
+    y += 3 * math.sin(t * 1.6 + sd) * s * q; hx = x + math.sin(math.radians(jr)) * 90 * s; hy = y - 96 * s; dk = mix(sk, INK, .32); w_ = wd * s; hc = (36, 26, 28) if hat != 'padre' else (150, 146, 150)
+    if halo: [layer(im, .16, lambda v, k=k: circ(v, (hx, hy), (120 + 28 * k) * s, (255, 236, 160))) for k in range(3)]; circ(im, (hx, hy - 8 * s), 124 * s, GOLD, 9 * s)
+    if hat == 'longo': rrect(im, hx - 86 * s, hy - 66 * s, hx + 86 * s, hy + (96 + 30 * q) * s, 56 * s, hc)
+    sh = lerp(74, 150, q) * w_; sb = lerp(150, 186, q) * w_; ys = lerp(-8, 22, q)
+    for d in (-1, 1):      # bracos
+        a = p * (.55 + .45 * abs(math.sin(math.floor(t * 5 + d + sd) * 1.7))); hd = (x + d * (sb + 34 * s * a), y + lerp(150, -40, a) * s); el = (x + d * (sh + 26 * s), y + lerp(96, 50, a) * s); pline(im, [(x + d * sh * .82, y + (ys + 26) * s), el, hd], mix(c, INK, .18), lerp(50, 40, p) * s); circ(im, hd, 23 * s, sk)
+        if p > .6: [line(im, hd, (hd[0] + (j * 11) * s, hd[1] - 32 * s), sk, 9 * s) for j in (-1, 0, 1)]
+    body = [(x - 34 * s, y - 24 * s), (x + 34 * s, y - 24 * s), (x + sh, y + ys * s), (x + sb, y + 190 * s), (x - sb, y + 190 * s), (x - sh, y + ys * s)]; poly(im, body, c)
+    if who == 'padre': rrect(im, x - 24 * s, y - 22 * s, x + 24 * s, y - 2 * s, 5 * s, WHITE); line(im, (x, y + 40 * s), (x, y + 110 * s), GOLD, 9 * s); line(im, (x - 22 * s, y + 62 * s), (x + 22 * s, y + 62 * s), GOLD, 9 * s)
+    elif who == 'rosinha': [circ(im, (x, y + (30 + 44 * k) * s), 7 * s, GOLD) for k in range(4)]; star5(im, x - 62 * w_, y + 58 * s, 26 * s, GOLD)
+    elif who == 'cristo': poly(im, [(x - sh, y + ys * s), (x - sh * .3, y + (ys - 14) * s), (x + sb * .8, y + 190 * s), (x + sb * .15, y + 190 * s)], (206, 50, 56))
+    elif who in ('cheirosa', 'marieta'): [flor(im, x + dx * w_, y + dy * s, 27 * s, [YELLOW, WHITE, (255, 170, 190)][k % 3], k) for k, (dx, dy) in enumerate(((-70, 62), (0, 96), (74, 58), (-96, 146), (56, 156)))]
+    elif who == 'vicentao': poly(im, [(x - 24 * s, y - 22 * s), (x + 24 * s, y - 22 * s), (x, y + 40 * s)], WHITE); poly(im, [(x - 10 * s, y + 0 * s), (x + 10 * s, y + 0 * s), (x + 15 * s, y + 80 * s), (x, y + 100 * s), (x - 15 * s, y + 80 * s)], RED)
+    elif who == 'cheiroso': poly(im, [(x - 46 * s, y - 14 * s), (x, y + 6 * s), (x + 46 * s, y - 14 * s), (x + 46 * s, y + 28 * s), (x, y + 10 * s), (x - 46 * s, y + 28 * s)], YELLOW); [circ(im, (x, y + (60 + 42 * k) * s), 8 * s, YELLOW) for k in range(3)]
+    elif who == 'benedito': poly(im, [(x - 52 * s, y - 10 * s), (x + 52 * s, y - 10 * s), (x, y + 44 * s)], YELLOW)
+    elif who != 'eu': line(im, (x, y + 4 * s), (x, y + 186 * s), mix(c, INK, .3), 5 * s); [circ(im, (x + 12 * s, y + (34 + 44 * k) * s), 5 * s, WHITE) for k in range(4)]
+    if p > .6: [line(im, (x - sb + (sb * 2) * (k + .5) / 9, y + 176 * s), (x - sb + (sb * 2) * (k + .5) / 9, y + 189 * s), mix(c, WHITE, .5), 6 * s) for k in range(9)]
+    rrect(im, x - 27 * s, y - 52 * s, x + 27 * s, y + 6 * s, 10 * s, mix(sk, INK, .2)); rx, ry = lerp(74, 63, q) * (.9 if who == 'joaquim' else 1.0), lerp(74, 78, q); ell(im, (hx, hy), rx * s, ry * s, sk)
+    for d in (-1, 1): circ(im, (hx + d * rx * s, hy + 4 * s), 13 * s, mix(sk, INK, .12))
+    if p > .25: [layer(im, .75 * p, lambda v, d=d: circ(v, (hx + d * 42 * s, hy + 22 * s), 15 * s, (226, 84, 74))) for d in (-1, 1)]; [line(im, (hx + d * 24 * s, hy + 34 * s), (hx + d * 24 * s, hy + (ry - 8) * s), dk, 4 * s) for d in (-1, 1)] if p > .6 else None
+    if hat == 'longo': arc(im, (hx, hy - 20 * s), 60 * s, 48 * s, 184, 356, hc, 30 * s); flor(im, hx + 52 * s, hy - 56 * s, 32 * s, YELLOW if who == 'cheirosa' else RED, .4)
+    elif hat == 'padre': arc(im, (hx, hy - 10 * s), 64 * s, 60 * s, 186, 354, hc, 17 * s)
+    elif hat == 'nada': pass
+    else: arc(im, (hx, hy - 18 * s), 60 * s, 50 * s, 180, 360, hc, 22 * s)
+    if hat == 'cartola': poly(im, [(hx - 52 * s, hy - 52 * s), (hx + 52 * s, hy - 52 * s), (hx + 60 * s, hy - 142 * s), (hx - 60 * s, hy - 142 * s)], (52, 30, 74)); rrect(im, hx - 55 * s, hy - 76 * s, hx + 55 * s, hy - 54 * s, 2, YELLOW); rrect(im, hx - 92 * s, hy - 60 * s, hx + 92 * s, hy - 42 * s, 9 * s, (52, 30, 74))
+    elif hat == 'bone': col = (250, 200, 70) if who == 'benedito' else (40, 90, 160); poly(im, [(hx + 70 * s * math.cos(a), hy - 40 * s + 46 * s * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 20)], col); rrect(im, hx - 4 * s, hy - 52 * s, hx + 104 * s, hy - 36 * s, 8 * s, mix(col, INK, .2))
+    elif hat == 'couro': col = (120, 72, 40); poly(im, [(hx + 112 * s * math.cos(a), hy - 44 * s + 66 * s * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 24)], col); arc(im, (hx, hy - 44 * s), 102 * s, 56 * s, 184, 356, mix(col, WHITE, .3), 5 * s); star5(im, hx, hy - 76 * s, 17 * s, GOLD); arc(im, (hx, hy - 26 * s), 66 * s, 26 * s, 180, 360, col, 16 * s)
+    elif hat == 'palha': col = (232, 196, 110); ell(im, (hx, hy - 46 * s), 118 * s, 20 * s, col); poly(im, [(hx - 56 * s, hy - 48 * s), (hx + 56 * s, hy - 48 * s), (hx + 42 * s, hy - 112 * s), (hx - 42 * s, hy - 112 * s)], col); rrect(im, hx - 55 * s, hy - 68 * s, hx + 55 * s, hy - 52 * s, 2, mix(col, INK, .4))
+    elif hat == 'quepe': col = (84, 98, 52); poly(im, [(hx - 82 * s, hy - 96 * s), (hx, hy - 124 * s), (hx + 82 * s, hy - 96 * s), (hx + 62 * s, hy - 54 * s), (hx - 62 * s, hy - 54 * s)], col); rrect(im, hx - 66 * s, hy - 60 * s, hx + 66 * s, hy - 42 * s, 6 * s, INK); star5(im, hx, hy - 82 * s, 17 * s, GOLD)
+    if who == 'cristo': pass
+    bl = 1 if ((t + sd * .5) % 3.7) > .12 else .15; bi, bo = {'raiva': (8, -10), 'triste': (-9, 6), 'medo': (-13, -6)}.get(mood, (-3, -3)); er = lerp(15, 9, q)
+    if who == 'eu': [line(im, (hx + d * 16 * s, hy - 4 * s), (hx + d * 38 * s, hy - 4 * s), INK, 6 * s) for d in (-1, 1)]
+    else:
+        for d in (-1, 1): ell(im, (hx + d * 27 * s, hy - 4 * s), lerp(16, 13, q) * s, er * s * bl * (1.3 if mood == 'medo' else 1), WHITE); circ(im, (hx + d * 27 * s, hy - 3 * s), 6.5 * s * max(.3, bl), INK); line(im, (hx + d * 13 * s, hy + (-25 + bi) * s), (hx + d * 43 * s, hy + (-25 + bo) * s), mix(hc, INK, .2), 7 * s)
+    if p > .5: circ(im, (hx, hy + 16 * s), 13 * s, mix(sk, RED, .35))
+    else: line(im, (hx, hy + 2 * s), (hx - 7 * s, hy + 20 * s), dk, 5 * s)
+    if big: z = 1.35 if big == 2 else 1; [poly(im, [(hx, hy + 25 * s), (hx + d * 22 * z * s, hy + 22 * s), (hx + d * 44 * z * s, hy + 34 * s), (hx + d * 20 * z * s, hy + 38 * s), (hx, hy + 35 * s)], hc) for d in (-1, 1)]
+    mc = (140, 44, 50); my = hy + 47 * s
+    if p > .6 and mood in ('neutro', 'fala', 'riso'): o = (6 + 12 * (math.floor(t * 6 + sd) % 2)) if mood == 'fala' else 6; rrect(im, hx - 21 * s, my - 4 * s, hx + 21 * s, my + o * s, 4 * s, (96, 28, 34)); rrect(im, hx - 17 * s, my - 3 * s, hx + 17 * s, my + 2 * s, 1, WHITE)
+    elif mood == 'riso': arc(im, (hx, my - 8 * s), 22 * s, 14 * s, 10, 170, mc, 7 * s)
+    elif mood in ('triste', 'raiva'): arc(im, (hx, my + 10 * s), 20 * s, 12 * s, 195, 345, mc, 7 * s)
+    elif mood == 'medo': ell(im, (hx, my + 2 * s), 11 * s, 14 * s, (96, 28, 34))
+    elif mood == 'fala': ell(im, (hx, my), 15 * s, (4 + 9 * abs(math.sin(t * 7 + sd))) * s, (96, 28, 34))
+    else: line(im, (hx - 15 * s, my), (hx + 15 * s, my), mc, 6 * s)
+def star5(im, x, y, r, c): poly(im, [(x + (r if k % 2 == 0 else r * .42) * math.sin(k * math.pi / 5), y - (r if k % 2 == 0 else r * .42) * math.cos(k * math.pi / 5)) for k in range(10)], c)
+def chita(im, x0, y0, x1, y1, c=(196, 40, 60), st=74, r=24):
+    """retalho de chita (pano florido)"""
+    x0, y0, x1, y1 = [int(round(v)) for v in (x0, y0, x1, y1)]; X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(im.shape[1], x1), min(im.shape[0], y1)
+    if X1 - X0 < 4 or Y1 - Y0 < 4: return
+    v = np.zeros((Y1 - Y0, X1 - X0, 3), np.uint8); v[:] = c
+    for i in range(int((x1 - x0) / st) + 2):
+        for j in range(int((y1 - y0) / st) + 2): px, py = x0 + i * st + (st / 2) * (j % 2) - X0, y0 + j * st + st * .3 - Y0; [ell(v, (px + d * r * .95, py + r * .7), r * .42, r * .17, (60, 150, 90), 35 * d) for d in (-1, 1)]; flor(v, px, py, r, [YELLOW, WHITE, (255, 150, 180)][(i + j) % 3], i + j)
+    im[Y0:Y1, X0:X1] = v
+def bandeir(im, y0, sag=60, t=0.0, x0=-20, x1=W + 20, n=24):
+    f = lambda k: (lerp(x0, x1, k), y0 + sag * 4 * k * (1 - k)); pline(im, [f(k) for k in np.linspace(0, 1, 40)], (240, 226, 200), 4)
+    for i in range(n): a, b = f((i + .15) / n), f((i + .85) / n); h = 44; d = 5 * math.sin(t * 2 + i); poly(im, [a, b, (b[0] + d, b[1] + h), ((a[0] + b[0]) / 2 + d, (a[1] + b[1]) / 2 + h * .62), (a[0] + d, a[1] + h)], (RED, YELLOW, GREEN, CYAN, ORANGE)[i % 5])
+def tolda(im, x, y, s=1.0, fn=None, t=0.0, c=(196, 40, 60), nome_=None):
+    """barraca do mamulengo: base em y; a boca fica entre y-430s e y-190s; fn(im, yb) desenha os bonecos com a base em yb"""
+    w = 270 * s; rrect(im, x - w, y - 480 * s, x + w, y, 4, (70, 40, 30)); rrect(im, x - w + 34 * s, y - 432 * s, x + w - 34 * s, y - 180 * s, 2, (36, 22, 50))
+    if fn: fn(im, y - 180 * s)
+    chita(im, x - w, y - 196 * s, x + w, y, c, 78 * s, 25 * s); rrect(im, x - w - 14 * s, y - 212 * s, x + w + 14 * s, y - 186 * s, 6 * s, GOLD)
+    for d in (-1, 1): poly(im, [(x + d * w, y - 470 * s), (x + d * (w - 40 * s), y - 470 * s), (x + d * (w - 66 * s), y - 320 * s), (x + d * (w - 30 * s), y - 212 * s), (x + d * w, y - 212 * s)], mix(c, INK, .15))
+    chita(im, x - w, y - 500 * s, x + w, y - 424 * s, mix(c, YELLOW, .15), 78 * s, 22 * s); [ell(im, (x - w + (k + .5) * w / 4, y - 424 * s), w / 8, 17 * s, (YELLOW, GREEN)[k % 2]) for k in range(8)]; poly(im, [(x - w - 24 * s, y - 496 * s), (x + w + 24 * s, y - 496 * s), (x, y - 590 * s)], mix(c, INK, .25)); circ(im, (x, y - 596 * s), 14 * s, GOLD)
+    if nome_: T(im, nome_, x, y - 528 * s, int(44 * s), YELLOW, 'anton')
+def cortina(im, q, y1=None, c=(176, 28, 44)):
+    """cortina de teatro na tela inteira: q = 0 fechada, 1 aberta"""
+    h, w = im.shape[:2]; y1 = y1 or h; wd = lerp(w / 2 + 10, w * .075, eio(q)); n = 9
+    for d in (0, 1):
+        for k in range(n): a, b = wd * k / n, wd * (k + 1) / n + 1; X = (lambda z: z) if d == 0 else (lambda z: w - z); m = (a + b) / 2; poly(im, [(X(a), 0), (X(m), 0), (X(m), y1), (X(a), y1)], mix(c, INK, .34)); poly(im, [(X(m), 0), (X(b), 0), (X(b), y1), (X(m), y1)], c); line(im, (X(m + (b - m) * .5), 0), (X(m + (b - m) * .5), y1), mix(c, WHITE, .16), max(2, (b - a) * .16))
+    m = 12
+    for k in range(m): cx = (k + .5) * w / m; vh = max(12, min(66, h * .1)); ell(im, (cx, 0), w / m * .56, vh, mix(c, INK, .12)); arc(im, (cx, 0), w / m * .54, vh, 5, 175, GOLD, max(2, vh * .13))
+def lampada(im, x, y, s=1.0, on=1.0, fio=True, cone=0):
+    if fio: line(im, (x, 0), (x, y - 58 * s), (24, 16, 24), 6 * s)
+    if on > .02 and cone: layer(im, .20 * on, lambda v: poly(v, [(x - 30 * s, y), (x + 30 * s, y), (x + cone, y + cone * 1.9), (x - cone, y + cone * 1.9)], (255, 232, 150)))
+    if on > .02: [layer(im, .15 * on, lambda v, k=k: circ(v, (x, y), (64 + 30 * k) * s, (255, 220, 120))) for k in range(3)]
+    rrect(im, x - 20 * s, y - 64 * s, x + 20 * s, y - 30 * s, 5 * s, SILVER); circ(im, (x, y), 40 * s, mix((74, 66, 84), (255, 232, 150), on))
+def grad_(c1, c2): return np.repeat((np.array(c1) * (1 - np.linspace(0, 1, H)[:, None, None]) + np.array(c2) * np.linspace(0, 1, H)[:, None, None]).astype(np.uint8), W, 1)
+@lru_cache(4)
+def _sertao(k):
+    a = {0: ((28, 24, 70), (170, 74, 66), (70, 36, 60), (104, 54, 50)), 1: ((250, 176, 84), (255, 226, 150), (190, 112, 66), (206, 142, 80)), 2: ((14, 10, 44), (60, 34, 96), (34, 22, 62), (46, 28, 60))}[k]; im = np.ascontiguousarray(grad_(a[0], a[1]))
+    poly(im, [(0, 640), (260, 560), (420, 580), (560, 500), (760, 500), (840, 590), (1160, 610), (1330, 520), (1520, 520), (1620, 600), (W, 560), (W, H), (0, H)], a[2]); poly(im, [(0, 740), (500, 700), (1100, 740), (W, 700), (W, H), (0, H)], a[3]); return im
+def sertao(im, k=0, t=0.0, cac=True):
+    im[:] = _sertao(k)
+    if k != 1: estrelas_(im, t, 70, 480)
+    if cac: c = (46, 124, 84) if k == 1 else (30, 72, 66); mandacaru(im, 120, 800, 1.1, c); mandacaru(im, 1810, 790, 1.3, c)
+def mandacaru(im, x, y, s=1.0, c=(46, 124, 84)):
+    for a, b, w in (((0, 0), (0, -230), 40), ((0, -80), (-62, -80), 28), ((-62, -76), (-62, -170), 28), ((0, -120), (66, -120), 28), ((66, -116), (66, -214), 28)): p = [(x + a[0] * s, y + a[1] * s), (x + b[0] * s, y + b[1] * s)]; line(im, *p, c, w * s); [circ(im, z, w * s / 2, c) for z in p]
+    for dx, y0, y1 in ((0, -10, -220), (-62, -90, -165), (66, -130, -208)): line(im, (x + dx * s, y + y0 * s), (x + dx * s, y + y1 * s), mix(c, WHITE, .25), 4 * s)
+    circ(im, (x, y - 250 * s), 11 * s, (255, 120, 150))
+def ceu(im, t=0.0, luz=.6):
+    """o além: céu lilás com nuvens por baixo e luz de cima"""
+    im[:] = _ceu(); estrelas_(im, t, 60, 420); layer(im, .18 * luz, lambda v: [poly(v, [(960 - 40, -20), (960 + 40, -20), (960 + 330 * d + 170, 900), (960 + 330 * d - 170, 900)], (255, 240, 190)) for d in (-2, -1, 0, 1, 2)]); [cloud(im, -60 + 250 * k + 18 * math.sin(t * .5 + k), 925 + 16 * (k % 2), 1.55, ((122, 92, 164), (104, 76, 146))[k % 2]) for k in range(9)]
+@lru_cache(1)
+def _ceu(): return grad_((40, 26, 92), (150, 96, 168))
+def boi(im, x, y, s=1.0, c=(156, 92, 52), d=1):
+    X = lambda v: x + d * v * s; R_ = lambda a, b, e, f, r, k: rrect(im, min(X(a), X(e)), y + b * s, max(X(a), X(e)), y + f * s, r * s, k)
+    for dx in (-60, -36, 38, 62): R_(dx - 8, -60, dx + 8, 0, 4, mix(c, INK, .2))
+    R_(-84, -130, 84, -42, 34, c); ell(im, (X(-20), y - 96 * s), 28 * s, 19 * s, (244, 226, 200)); R_(66, -162, 134, -100, 20, c); R_(112, -136, 146, -106, 12, (236, 186, 160)); circ(im, (X(98), y - 142 * s), 6 * s, INK); [arc(im, (X(92 + 8), y - 168 * s), 24 * s, 24 * s, a, b, (240, 230, 206), 10 * s) for a, b in ((150, 250),) ]; line(im, (X(-82), y - 118 * s), (X(-108), y - 60 * s), mix(c, INK, .3), 7 * s)
+def cavalo(im, x, y, s=1.0, rot=0, c=(150, 98, 62)):
+    P_ = lambda pts: xf(pts, x, y, s, rot)
+    for a, b in ((-70, -84), (-46, -36), (52, 70), (74, 104)): pline(im, P_([(a, -60), (b, 0)]), mix(c, INK, .2), 15 * s)
+    poly(im, P_([(-92, -120), (-40, -134), (40, -128), (92, -136), (96, -76), (60, -52), (-70, -52), (-100, -76)]), c); poly(im, P_([(56, -126), (104, -210), (128, -226), (184, -180), (178, -156), (134, -164), (100, -84)]), c); poly(im, P_([(56, -130), (98, -214), (112, -232), (84, -206), (40, -132)]), (50, 30, 26)); circ(im, P_([(136, -192)])[0], 5 * s, INK); pline(im, P_([(-94, -116), (-128, -92), (-126, -40)]), (50, 30, 26), 16 * s)
+def pedra(im, x, y, s=1.0): poly(im, [(x - 90 * s, y), (x - 70 * s, y - 62 * s), (x - 10 * s, y - 92 * s), (x + 60 * s, y - 70 * s), (x + 96 * s, y)], (136, 130, 142)); poly(im, [(x - 10 * s, y - 92 * s), (x + 60 * s, y - 70 * s), (x + 96 * s, y), (x + 20 * s, y)], (108, 102, 118))
+def caminhao(im, x, y, s=1.0, c=(52, 150, 96)):
+    rrect(im, x - 170 * s, y - 130 * s, x + 50 * s, y - 34 * s, 5 * s, (150, 96, 56)); [line(im, (x - 170 * s, y - k * s), (x + 50 * s, y - k * s), (106, 64, 38), 5 * s) for k in (106, 82, 58)]; poly(im, [(x + 60 * s, y - 34 * s), (x + 60 * s, y - 156 * s), (x + 124 * s, y - 156 * s), (x + 150 * s, y - 98 * s), (x + 184 * s, y - 88 * s), (x + 184 * s, y - 34 * s)], c); poly(im, [(x + 76 * s, y - 142 * s), (x + 116 * s, y - 142 * s), (x + 136 * s, y - 98 * s), (x + 76 * s, y - 98 * s)], (190, 226, 240)); circ(im, (x + 176 * s, y - 64 * s), 9 * s, YELLOW)
+    for d in (-120, -40, 122): circ(im, (x + d * s, y - 24 * s), 28 * s, INK); circ(im, (x + d * s, y - 24 * s), 12 * s, SILVER)
+def prato(im, x, y, s=1.0): ell(im, (x, y), 120 * s, 34 * s, (226, 226, 234)); ell(im, (x, y - 3 * s), 84 * s, 21 * s, (188, 188, 202)); line(im, (x - 156 * s, y - 50 * s), (x - 150 * s, y + 34 * s), SILVER, 9 * s); [line(im, (x + (150 + d) * s, y - 50 * s), (x + (150 + d) * s, y - 20 * s), SILVER, 5 * s) for d in (-10, 0, 10)]; line(im, (x + 150 * s, y - 22 * s), (x + 146 * s, y + 34 * s), SILVER, 9 * s)
+def garrafa(im, x, y, s=1.0): rrect(im, x - 34 * s, y - 130 * s, x + 34 * s, y, 12 * s, (120, 176, 150)); rrect(im, x - 12 * s, y - 196 * s, x + 12 * s, y - 120 * s, 5 * s, (120, 176, 150)); rrect(im, x - 14 * s, y - 208 * s, x + 14 * s, y - 190 * s, 3 * s, BROWN); rrect(im, x - 34 * s, y - 100 * s, x + 34 * s, y - 40 * s, 2, (246, 232, 196)); line(im, (x - 20 * s, y - 70 * s), (x + 20 * s, y - 70 * s), RED, 7 * s)
+def cruz(im, x, y, s=1.0, c=(150, 98, 60)): rrect(im, x - 17 * s, y - 330 * s, x + 17 * s, y, 4 * s, c); rrect(im, x - 105 * s, y - 250 * s, x + 105 * s, y - 218 * s, 4 * s, c)
+def galo(im, x, y, s=1.0, t=0.0, canta=1.0):
+    k = canta * (6 * math.sin(t * 9)); [line(im, (x + d * s, y - 60 * s), (x + (d + 4) * s, y), (240, 170, 50), 8 * s) for d in (-10, 18)]
+    for j, c in enumerate(((40, 120, 90), (30, 90, 130), (190, 60, 50))): arc(im, (x - 80 * s, y - (100 - 14 * j) * s), (86 - 15 * j) * s, (100 - 15 * j) * s, 180, 300, c, 20 * s)
+    ell(im, (x, y - 100 * s), 76 * s, 56 * s, (196, 74, 44), -14); poly(im, [(x + 24 * s, y - 90 * s), (x + 74 * s, y - 110 * s), (x + 92 * s, y - (206 + k) * s), (x + 46 * s, y - (206 + k) * s)], (236, 150, 60)); circ(im, (x + 70 * s, y - (212 + k) * s), 29 * s, (236, 150, 60)); [circ(im, (x + (50 + 18 * j) * s, y - (244 + k) * s), 13 * s, RED) for j in range(3)]; circ(im, (x + 78 * s, y - (216 + k) * s), 5 * s, INK); o = 9 * canta * abs(math.sin(t * 5)); poly(im, [(x + 94 * s, y - (222 + k + o) * s), (x + 132 * s, y - (222 + k + 2 * o) * s), (x + 96 * s, y - (208 + k) * s)], YELLOW); poly(im, [(x + 94 * s, y - (208 + k) * s), (x + 124 * s, y - (204 + k - o) * s), (x + 92 * s, y - (198 + k) * s)], YELLOW); ell(im, (x + 90 * s, y - (184 + k) * s), 9 * s, 16 * s, RED); ell(im, (x - 6 * s, y - 100 * s), 42 * s, 28 * s, (150, 50, 36), -14)
+def reu(im, x, y, s=1.0, lab='RÉU', c=(128, 78, 48)):
+    """banco dos réus: cercado de madeira na frente de quem está sendo julgado"""
+    rrect(im, x - 230 * s, y - 170 * s, x + 230 * s, y, 6 * s, c); rrect(im, x - 250 * s, y - 194 * s, x + 250 * s, y - 160 * s, 8 * s, mix(c, WHITE, .22)); [rrect(im, x + (-206 + 142 * k) * s, y - 136 * s, x + (-78 + 142 * k) * s, y - 20 * s, 5 * s, mix(c, INK, .22)) for k in range(3)]; rrect(im, x - 96 * s, y - 122 * s, x + 96 * s, y - 40 * s, 8 * s, GOLD); T(im, lab, x, y - 82 * s, int(56 * s), INK, 'anton')
+def tribuna(im, x, y, s=1.0, c=(94, 56, 40)): rrect(im, x - 210 * s, y - 210 * s, x + 210 * s, y, 6 * s, c); rrect(im, x - 236 * s, y - 240 * s, x + 236 * s, y - 200 * s, 8 * s, mix(c, WHITE, .25)); scale_(im, x, y - 60 * s, .5 * s)
+def trilho(im, a, b, q, c=RED, th=10): arrow(im, a, lp2(a, b, max(.02, q)), c, th, 34) if q > .03 else None
