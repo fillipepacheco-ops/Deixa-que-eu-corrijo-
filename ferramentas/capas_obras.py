@@ -1,0 +1,81 @@
+# Capas 16:9 das obras com a foto do professor (sem fundo e sem amarelo atrás dele).
+# Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) e <chave>.webp (640x360, app)
+# Obra nova: acrescentar em OBRAS (título em linhas, subtítulo, fundo, cenário SVG atrás e chão SVG na frente).
+# O chão (frente) precisa cobrir o canto inferior esquerdo, onde a foto original era cortada em círculo.
+import sys, os, math, random, base64
+from playwright.sync_api import sync_playwright
+from PIL import Image
+D = os.path.dirname(os.path.abspath(__file__))
+b64 = lambda f: base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()
+R = random.Random(4)
+P = lambda d, f, x='': f'<path d="{d}" fill="{f}" {x}/>'
+L = lambda d, c, w, x='': f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" {x}/>'
+C = lambda x, y, r, f, e='': f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}" {e}/>'
+G = lambda s, x, y, k=1, r=0: f'<g transform="translate({x} {y}) rotate({r}) scale({k})">{s}</g>'
+estrelas = lambda n, c='#cfe0ff': ''.join(C(R.randint(0, 1280), R.randint(0, 560), round(R.uniform(.8, 2.4), 1), c, f'opacity="{R.uniform(.3, .9):.2f}"') for _ in range(n))
+
+# ---------- desenhos ----------
+sat = '<rect x="-20" y="-26" width="40" height="52" rx="7" fill="#e9eefb"/><rect x="-86" y="-17" width="58" height="34" rx="3" fill="#3f7bf0"/><rect x="28" y="-17" width="58" height="34" rx="3" fill="#3f7bf0"/>' + L('M-67-17V17M-47-17V17M47-17V17M67-17V17M-28 0H-20M20 0H28', '#cfe0ff', 3) + P('M-16 26 A16 16 0 0 0 16 26Z', '#9fb4dc') + C(0, 44, 5, '#ff5a5a')
+globo = C(0, 0, 300, '#12479c') + ''.join(f'<ellipse cx="0" cy="0" rx="{r}" ry="300" fill="none" stroke="#6fb0ff" stroke-width="3" opacity=".5"/>' for r in (75, 150, 230)) + ''.join(L(f'M{-math.sqrt(300**2-y*y):.0f} {y} H{math.sqrt(300**2-y*y):.0f}', '#6fb0ff', 3, 'opacity=".5"') for y in (-200, -100, 0, 100, 200)) + C(0, 0, 300, 'none', 'stroke="#8fc4ff" stroke-width="6"')
+pino = P('M0 0 C-14 -34 -46 -56 -46 -92 A46 46 0 0 1 46 -92 C46 -56 14 -34 0 0Z', '#ff4242', 'stroke="#fff" stroke-width="5"') + C(0, -92, 18, '#fff')
+def cacto(c='#2f8a5b'):
+    return L('M0 0V-190', c, 34) + L('M0 -70 H-46 V-130', c, 24) + L('M0 -96 H48 V-160', c, 24) + ''.join(L(f'M{x} {a}V{b}', '#8fd6ae', 2.5, 'opacity=".5"') for x, a, b in ((-6, -6, -186), (6, -6, -186), (-46, -76, -128), (48, -102, -158))) + C(0, -208, 8, '#ff7aa2') + C(48, -174, 6, '#ff7aa2')
+taipa = P('M-90 0V-80H90V0Z', '#b5623c') + ''.join(L(f'M{x} 0V-80', '#8a4427', 3) for x in range(-70, 90, 28)) + L('M-90 -28H90M-90 -54H90', '#8a4427', 3) + P('M-112 -74 L-70 -132 H70 L112 -74Z', '#5d3a2e') + '<rect x="-18" y="-54" width="36" height="54" fill="#3a2019"/><rect x="42" y="-58" width="28" height="26" fill="#3a2019"/>'
+def casa(c, t): return f'<rect x="-56" y="-86" width="112" height="120" fill="{c}"/>' + P('M-70 -82 L0 -136 L70 -82Z', t) + '<rect x="-38" y="-62" width="28" height="28" rx="2" fill="#ffe9b8"/><rect x="12" y="-62" width="28" height="28" rx="2" fill="#24334d"/>'
+termo = '<rect x="-24" y="-230" width="48" height="220" rx="24" fill="#f4f7ff"/>' + C(0, 10, 44, '#f4f7ff') + C(0, 10, 31, '#f03a3a') + '<rect x="-10" y="-186" width="20" height="190" rx="10" fill="#f03a3a"/>' + L('M34 -190H54M34 -150H48M34 -110H54M34 -70H48', '#f4f7ff', 6)
+nuvem = lambda c: C(-70, 0, 46, c) + C(-14, -28, 62, c) + C(56, -8, 50, c) + f'<rect x="-114" y="-4" width="218" height="50" rx="25" fill="{c}"/>'
+caravela = P('M-110 0 H110 L78 52 H-80Z', '#6b3b22') + L('M-96 18H98', '#a8683f', 5) + L('M0 0V-170M-66 0V-116M62 0V-120', '#4a2817', 7) + P('M-44 -150 Q12 -112 -44 -52 H52 Q92 -104 52 -150Z', '#f2ead8') + P('M-98 -106 Q-64 -78 -98 -36 H-42 Q-18 -72 -42 -106Z', '#e3d8c0') + P('M38 -110 Q66 -80 38 -34 H90 Q112 -72 90 -110Z', '#e3d8c0') + L('M4 -140V-62M-26 -102H36', '#c8322f', 11) + P('M0 -170 L40 -182 L0 -194Z', '#c8322f')
+oca = P('M-110 0 Q-104 -118 0 -126 Q104 -118 110 0Z', '#8d6a3b') + ''.join(L(f'M{x} 0 Q{x*.9:.0f} -80 0 -126', '#5f4524', 3) for x in range(-90, 100, 22)) + P('M-24 0 Q-24 -56 0 -58 Q24 -56 24 0Z', '#2b1c0e')
+flecha = L('M0 0H170', '#d9c39a', 6) + P('M168 -13 L204 0 L168 13Z', '#e7ecf5') + P('M0 0 L-24 -15 H10 L30 0 L10 15 H-24Z', '#e0483e')
+def palmeira(c='#0f5a3c'): return L('M0 0 Q10 -90 -4 -180', '#3c2a1b', 13) + ''.join(L(f'M-4 -180 Q{x*.6:.0f} {-180-40} {x} {y}', c, 15) for x, y in ((-96, -140), (-74, -196), (70, -200), (92, -142), (-52, -110), (50, -108)))
+mic = '<g>' + '<rect x="-17" y="0" width="34" height="150" rx="14" fill="#20283f"/><rect x="-24" y="-8" width="48" height="20" rx="8" fill="#8b97b8"/>' + C(0, -44, 46, '#c9d2e8') + ''.join(L(f'M{x} -84V-4', '#7584a8', 3) for x in (-24, -12, 0, 12, 24)) + ''.join(L(f'M-40 {y}H40', '#7584a8', 3) for y in (-68, -56, -44, -32, -20)) + '</g>'
+piram = ''.join(f'<rect x="{-130+i*22}" y="{-26*(i+1)}" width="{260-44*i}" height="27" fill="{c}"/>' for i, c in enumerate(('#7c5a8f', '#8a679d', '#9975ac', '#a884ba', '#b793c8'))) + '<rect x="-24" y="-164" width="48" height="36" fill="#6b4a7e"/><rect x="-8" y="-150" width="16" height="22" fill="#2b1638"/><rect x="-14" y="-130" width="28" height="130" fill="#d7bfe3" opacity=".55"/>'
+def bandeirinhas(y0, cs):
+    s = L(f'M-10 {y0} Q640 {y0+70} 1290 {y0-6}', '#e8ecff', 3)
+    for i in range(20):
+        x = 20 + i * 66; t = (x + 10) / 1300; y = (1-t)**2*y0 + 2*t*(1-t)*(y0+70) + t*t*(y0-6); s += P(f'M{x} {y:.0f} h44 v36 l-22 -13 l-22 13Z', cs[i % len(cs)])
+    return s
+def chuva(n): return ''.join(L(f'M{x} {y} l-9 30', '#b9d4ff', 3, 'opacity=".45"') for x, y in ((R.randint(0, 1290), R.randint(60, 620)) for _ in range(n)))
+onda = lambda y, c, a=12, w=90, f=0: P(f'M{-w+f} {y} ' + ''.join(f'q{w/4} {-a} {w/2} 0 t{w/2} 0 ' for _ in range(int(1500 / w) + 1)) + 'V740 H-100Z', c)
+
+OBRAS = {
+ 'america-latina': dict(t=['AMÉRICA', 'LATINA'], z=150, sub='FABIO BRAZZA', cor='#37e0c0', bg='radial-gradient(70% 90% at 78% 20%,#7a2f8f,transparent 75%),linear-gradient(#1b1444,#0b3a57)',
+  tras=lambda: estrelas(70) + P('M-20 470 L60 330 L200 470 L420 380 L600 560 L700 330 L860 520 L1000 400 L1180 300 L1300 420 V740 H-20Z', '#4a3a8c') + P('M700 330 L738 375 L712 368 L694 384 L679 372Z', '#eef2ff') + P('M-20 640 Q260 480 560 600 T1300 540 V740 H-20Z', '#16606a') + bandeirinhas(-4, ('#ff5f7e', '#37e0c0', '#5aa2ff', '#ff9ad5')) + G(piram, 1130, 640, .8),
+  frente=lambda: P('M-20 640 Q120 612 330 676 T760 700 T1300 660 V740 H-20Z', '#0a2f3d')),
+ 'guerras-do-brasil': dict(t=['GUERRAS', 'DO BRASIL'], z=128, sub='AS GUERRAS DE CONQUISTA', cor='#ff7a6b', bg='radial-gradient(75% 80% at 72% 30%,#8f2430,transparent 78%),linear-gradient(#1c1020,#3a1622)',
+  tras=lambda: estrelas(40, '#ffd9d2') + onda(520, '#174a63') + G(caravela, 566, 560, .92) + onda(560, '#0f3a50', 10, 120, 20) + G(palmeira('#12633f'), 60, 520, 1.5, -6) + G(flecha, 560, 70, .8, 14) + G(flecha, 610, 128, .6, 12),
+  frente=lambda: P('M-20 632 Q160 600 380 672 T800 694 T1300 690 V740 H-20Z', '#0b2a1d') + ''.join(L(f'M{x} 720 q-6 -30 {-14 if x%2 else 14} -56', '#14573a', 7) for x in range(5, 360, 23))),
+ 'gps': dict(t=['GPS'], z=250, sub='COMO FUNCIONA', cor='#7cc4ff', bg='radial-gradient(70% 90% at 30% 60%,#12408c,transparent 75%),linear-gradient(#050a1f,#0a1536)',
+  tras=lambda: estrelas(150) + G(globo, 330, 520, 1.28) + '<ellipse cx="560" cy="430" rx="700" ry="240" fill="none" stroke="#7cc4ff" stroke-width="3" stroke-dasharray="4 14" transform="rotate(-20 560 430)"/>' + G(sat, 90, 120, 1.05, -28) + G(sat, 1190, 215, .85, 24) + G(pino, 610, 640, .95) + L('M150 160 L600 540M1150 250L625 540', '#7cc4ff', 3, 'stroke-dasharray="3 13" opacity=".8"'),
+  frente=lambda: P('M-20 636 Q150 612 360 676 T820 704 T1300 700 V740 H-20Z', '#061130')),
+ 'clima-de-risco': dict(t=['CLIMA', 'DE RISCO'], z=150, sub='EDUARDO RAJABALLY', cor='#8fd0ff', bg='radial-gradient(70% 80% at 80% 20%,#35597f,transparent 78%),linear-gradient(#101a2c,#1c3a52)',
+  tras=lambda: G(nuvem('#5b6f8c'), 560, 70, 1.5) + G(nuvem('#465a77'), 110, 90, 1.7) + G(nuvem('#51668a'), 1180, 60, 1.3) + P('M548 130 L506 236 H546 L522 330 L604 204 H562 L590 130Z', '#eaf4ff') + G(casa('#a4493f', '#5b2a2a'), 700, 610, .95) + G(casa('#3f7f8d', '#274a57'), 1150, 600, 1.05) + G(casa('#77558f', '#40305a'), 36, 560, 1.2) + G(termo, 1222, 420, .72) + chuva(110) + onda(612, '#2f78a0', 9, 110),
+  frente=lambda: onda(640, '#1f5a80', 11, 130, 30) + onda(676, '#154463', 9, 100)),
+ 'nego-bispo': dict(t=['NEGO', 'BISPO'], z=156, sub='SÉRIE TRAJETÓRIAS', cor='#8fe3b4', bg='radial-gradient(70% 85% at 76% 25%,#2c6b78,transparent 78%),linear-gradient(#17223f,#3c3350)',
+  tras=lambda: estrelas(60) + P('M-20 520 Q220 400 470 500 T900 470 T1300 500 V740 H-20Z', '#4b3550') + P('M-20 610 Q300 500 640 580 T1300 560 V740 H-20Z', '#7c3f35') + G(taipa, 1165, 632, .85) + G(cacto(), 70, 470, 1.5) + G(cacto('#27774e'), 596, 610, 1.05) + G(cacto('#27774e'), 1030, 560, .5),
+  frente=lambda: P('M-20 636 Q140 604 350 672 T780 700 T1300 690 V740 H-20Z', '#3a1d1d') + ''.join(L(f'M{x} 716 v-34 M{x} 700 q-14 -4 -16 -18 M{x} 692 q14 -4 16 -18', '#5fbf86', 5) for x in range(30, 340, 62))),
+}
+
+def html(o):
+    tit = ''.join(f'<div style="font-size:{o["z"]}px">{l}</div>' for l in o['t'])
+    svg = lambda s, z: f'<svg style="z-index:{z}" viewBox="0 0 1280 720" width="1280" height="720">{s}</svg>'
+    return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1280px;height:720px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
+svg,.f{{position:absolute;left:0;top:0}}.f{{z-index:2;left:-62px;top:34px;height:726px;filter:drop-shadow(0 0 20px rgba(2,4,14,.75)) drop-shadow(0 8px 14px rgba(2,4,14,.6))}}
+.sb{{position:absolute;inset:0;z-index:1;background:radial-gradient(48% 62% at 74% 50%,rgba(4,6,18,.62),transparent)}}
+.t{{position:absolute;z-index:4;left:640px;right:26px;top:26px;bottom:20px;display:flex;flex-direction:column;align-items:center}}
+.s{{display:flex;align-items:center;gap:12px;font:400 44px/1 Anton}}.s i{{width:86px;height:86px;border-radius:50%;border:3px solid #fff;background:#fff url(data:image/png;base64,{b64("logo_unb.png")}) no-repeat;background-size:107px 103px;background-position:-13px -8px}}
+.s p{{display:flex;border-radius:12px;overflow:hidden;border:4px solid #080a18}}.s span{{padding:11px 18px 13px;background:#6a3df0;white-space:nowrap}}.s span:first-child{{background:#F9D23C;color:#080a18}}
+.n{{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font-family:Anton;line-height:1.12;white-space:nowrap;-webkit-text-stroke:14px #080a18;paint-order:stroke fill;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}}
+.n small{{font-size:{54 if len(o["sub"]) < 20 else 47}px;color:{o["cor"]};-webkit-text-stroke:10px #080a18;paint-order:stroke fill;margin-top:4px}}
+.x{{align-self:flex-start;margin-left:14px;font:400 46px/1 Anton;padding:14px 30px 17px;background:#080a18;border-top:6px solid {o["cor"]};transform:skewX(-8deg)}}.x b{{font-weight:400;display:block;transform:skewX(8deg)}}
+.d{{align-self:flex-start;margin:12px 0 0 14px;font-size:17px;font-weight:500;color:#dfe6fa;text-shadow:0 1px 4px #000}}</style>
+{svg(o["tras"](), 0)}<div class="sb"></div><img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}">{svg(o["frente"](), 3)}
+<div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>ANÁLISE COMPLETA</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
+
+if __name__ == '__main__':
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    with sync_playwright() as p:
+        g = p.chromium.launch().new_page(viewport={'width': 1280, 'height': 720})
+        for k in sys.argv[2:] or OBRAS:
+            g.set_content(html(OBRAS[k])); g.wait_for_timeout(300); g.screenshot(path=f'{out}/{k}.png')
+            im = Image.open(f'{out}/{k}.png').convert('RGB'); im.save(f'{out}/{k}.jpg', quality=93); im.resize((640, 360), Image.LANCZOS).save(f'{out}/{k}.webp', quality=84); os.remove(f'{out}/{k}.png')

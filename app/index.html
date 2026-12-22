@@ -224,17 +224,17 @@ body.entrada .app{padding-bottom:24px}
 .ob .cp{position:relative;display:block;width:100%;aspect-ratio:16/9;flex:none;overflow:hidden;background:radial-gradient(90% 120% at 100% 0%,rgba(249,210,60,.2),transparent 65%),#141828}
 .ob .cp .yt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ob .cp{container-type:inline-size}
-.ob .cm{position:absolute;inset:0;display:flex;align-items:center;gap:4cqw;padding:0 4cqw;background:radial-gradient(60% 95% at 22% 55%,rgba(232,112,32,.6),transparent 72%),radial-gradient(60% 90% at 85% 25%,rgba(40,84,190,.5),transparent 72%),#0A0E1E}
-.ob .cm .ft{flex:none;width:38cqw;height:38cqw;border-radius:50%;overflow:hidden;border:.9cqw solid #F9D23C;box-shadow:0 0 7cqw rgba(249,160,50,.6)}
-.ob .cm .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.ob .cm{position:absolute;inset:0;display:flex;align-items:center;padding:0 3cqw 0 50cqw;background:radial-gradient(75% 100% at 75% 20%,rgba(58,84,190,.6),transparent 75%),#0A0E1E}
+.ob .cm .ft{position:absolute;left:-4cqw;bottom:-3.5cqw;width:54cqw;height:auto;display:block}
+.ob .cm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:13cqw;background:linear-gradient(transparent,#0A0E1E 85%)}
 .ob .cm .tt{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2cqw;padding-bottom:5cqw}
 .ob .cm small{font-size:4.4cqw;font-weight:800;line-height:1;padding:1.2cqw 2.2cqw;border-radius:9cqw;background:#F9D23C;color:#070A14;white-space:nowrap}
 .ob .cm b{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.12;text-transform:uppercase;color:#fff;letter-spacing:.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;text-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.6)}
 .ob.tem .cm .tt{align-self:flex-start;padding:4.5cqw 0 0}.ob.tem .cm b{-webkit-line-clamp:3}
-.app .ob .cp .go{width:16cqw;height:16cqw;right:3cqw;bottom:3.6cqw}
+.app .ob .cp .go{width:13cqw;height:13cqw;right:3cqw;bottom:3.6cqw}
 .ob.off .cm{filter:saturate(.35) brightness(.72)}
 .ob .cp .go{position:absolute;right:8px;bottom:10px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F9D23C;color:#070A14;box-shadow:0 2px 12px rgba(0,0,0,.5)}
-.ob .go svg{width:15px;height:15px;fill:currentColor;margin-left:2px}.ob.fim .go svg{fill:none;margin:0;stroke-width:3}
+.ob .go svg{width:46%;height:46%;fill:currentColor;margin-left:2px}.ob.fim .go svg{fill:none;margin:0;stroke-width:3}
 .ob .pr{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(7,10,20,.65)}.ob .pr i{display:block;height:100%;background:#F9D23C}
 .ob .tx{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:100%;padding:11px 12px 12px}
 .ob .tx>b{font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -284,7 +284,7 @@ nav.tabs a.on{font-size:17px;padding:0 26px;gap:11px}
 .gr>.empty:only-child{grid-column:1/-1}
 .gr>.card:has(.donut){display:flex;flex-direction:column;justify-content:space-between}
 .ob-top p{font-size:17px!important}.ob-top{margin-bottom:24px}
-.ob-list{margin-top:16px;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.app .ob{font-size:17px;border-radius:22px}.ob .tx{padding:13px 15px 15px;gap:8px}.ob .st{font-size:14px}.ob .cp .go{width:44px;height:44px;right:10px;bottom:13px}.ob .go svg{width:19px;height:19px}.ob .pr{height:5px}
+.ob-list{margin-top:16px;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.app .ob{font-size:17px;border-radius:22px}.ob .tx{padding:13px 15px 15px;gap:8px}.ob .st{font-size:14px}.ob .cp .go{width:44px;height:44px;right:10px;bottom:13px}.ob .go svg{width:46%;height:46%}.ob .pr{height:5px}
 /* vídeo aberto: cabe inteiro entre o topo e a barra */
 .app.watch .ob-top{display:none}.app.watch .pv{width:min(100%,calc((100dvh - 262px - env(safe-area-inset-top))*16/9))}
 /* questões e simulado */
@@ -466,9 +466,12 @@ const modsOf=list=>{const u=[...new Set(list.map(a=>a.modulo||'Outras'))];return
 const temVideo=a=>!!ytId(a.video_url);
 /* capas com a foto do professor. COM_FOTO: vídeos cuja miniatura do YouTube já tem a foto dele (mostra a miniatura); as outras obras ganham a capa montada aqui */
 const COM_FOTO=['KRdjo9xpUfI','h_QhMI0eJ90'];
+/* capas próprias, feitas com ferramentas/capas_obras.py: id do vídeo -> capas/<nome>.webp */
+const CAPAS={'Vz21JPWl_6c':'america-latina','yCnXCP2pzZs':'guerras-do-brasil','p78HJeUdwRg':'gps','mEeJqF1YuD8':'clima-de-risco','LSHaB5hlLz0':'nego-bispo'};
 window.MPCapa=(im,erro)=>{if(!erro&&im.naturalWidth>120)return;if(im.dataset.r){im.remove();return}im.dataset.r=1;im.src=im.src.replace('maxresdefault','hqdefault')};
-const capaObra=a=>{const y=ytId(a.video_url),t=String(a.titulo),n=t.length,w=Math.max(...t.split(/\s+/).map(x=>x.length)),z=Math.min(n<=14?(y?10.4:12.5):n<=24?(y?9.6:10):n<=45?7.6:n<=75?6.2:5.2,50/(w*.5));
-  return `<span class="cm" aria-hidden="true"><span class="ft"><img src="${PHOTO}" alt=""></span><span class="tt"><small>${esc(a.etapa)} · UnB</small><b style="font-size:${z.toFixed(1)}cqw">${esc(t)}</b></span></span>${COM_FOTO.includes(y)?`<img class="yt" src="https://i.ytimg.com/vi/${y}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`:''}`};
+const capaObra=a=>{const y=ytId(a.video_url),t=String(a.titulo),n=t.length,w=Math.max(...t.split(/\s+/).map(x=>x.length)),z=Math.min(n<=14?(y?10.4:12.5):n<=24?(y?9.6:10):n<=45?7.6:n<=75?6.2:5.2,43/(w*.48));
+  if(CAPAS[y])return `<img class="yt" src="%%MPBASE%%capas/${CAPAS[y]}.webp" alt="" loading="lazy" decoding="async">`;
+  return `<span class="cm" aria-hidden="true"><img class="ft" src="%%MPBASE%%capas/professor.webp" alt="" loading="lazy"><span class="tt"><small>${esc(a.etapa)} · UnB</small><b style="font-size:${z.toFixed(1)}cqw">${esc(t)}</b></span></span>${COM_FOTO.includes(y)?`<img class="yt" src="https://i.ytimg.com/vi/${y}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`:''}`};
 const esfera=(n,sub,cls='')=>`<div class="esf ${cls}" role="img" aria-label="${n} ${sub}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="57" fill="none" stroke="rgba(249,210,60,.35)" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg><div><b>${n}</b><span>${sub}</span></div></div>`;
 V.aulas=()=>{const et=['PAS 1','PAS 2','PAS 3'];const cur=S.aulaEtapa||S.perfil?.etapa||'PAS 1';const doEt=S.aulas.filter(a=>a.etapa===cur);
   const mods=modsOf(doEt);const m=mods.includes(S.aulaMod)?S.aulaMod:(mods.find(x=>doEt.some(a=>(a.modulo||'Outras')===x&&temVideo(a)))||mods[0]);
