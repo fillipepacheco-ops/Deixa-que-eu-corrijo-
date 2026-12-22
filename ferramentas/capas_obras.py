@@ -74,7 +74,33 @@ def tolda_(dentro):
     return '<rect x="-270" y="-480" width="540" height="480" fill="#462a1e"/><rect x="-236" y="-432" width="472" height="252" fill="#241632"/>' + dentro + '<rect x="-270" y="-196" width="540" height="196" fill="#c4283c"/>' + ch + '<rect x="-284" y="-212" width="568" height="26" rx="6" fill="#e8b23e"/>' + P('M-270 -470H-230L-204 -320L-240 -212H-270ZM270 -470H230L204 -320L240 -212H270Z', '#a02034') + '<rect x="-270" y="-500" width="540" height="76" fill="#cf4138"/>' + ''.join(flor_(-225 + 90 * i, -464, 23, ('#ffce40', '#fff', '#ff96b4')[i % 3]) for i in range(6)) + ''.join(f'<ellipse cx="{-236+67.5*k}" cy="-424" rx="34" ry="17" fill="{("#ffce40", "#54c878")[k % 2]}"/>' for k in range(8)) + P('M-294 -496H294L0 -590Z', '#932030') + C(0, -596, 14, '#e8b23e')
 def cortina_(w=150): return ''.join(f'<rect x="{x+w/7*k:.1f}" y="-20" width="{w/14+1:.1f}" height="780" fill="#7a1626"/><rect x="{x+w/7*k+w/14:.1f}" y="-20" width="{w/14+1:.1f}" height="780" fill="#b01c2c"/>' for x in (-20, 1300 - w) for k in range(7)) 
 
+# cristal poroso (MOF), frasco, medalha e moléculas originais (Nobel de Química 2025)
+_DEF = '<defs>' + ''.join(f'<radialGradient id="{i}" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="{a}"/><stop offset=".45" stop-color="{b}"/><stop offset="1" stop-color="{c}"/></radialGradient>' for i, a, b, c in (('bm', '#d8ecff', '#4fa0f5', '#1c4f9c'), ('by', '#fff6c8', '#ffce40', '#a87410'), ('bv', '#f3dcff', '#b06af0', '#5a2496'), ('br', '#ffc9c4', '#ee4248', '#8a1620'), ('bw', '#fff', '#e6ebf5', '#96a2ba'), ('bc', '#aeb8d0', '#5c6888', '#2a3148'))) + '</defs>'
+def mof_(s=120, ry=28, rx=-20, n=2, cheio=True):
+    def pj(x, y, z):
+        a, b = math.radians(ry), math.radians(rx); x, z = x*math.cos(a)+z*math.sin(a), -x*math.sin(a)+z*math.cos(a); y, z = y*math.cos(b)-z*math.sin(b), y*math.sin(b)+z*math.cos(b); k = 1/(1-.1*z); return x*s*k, y*s*k, z, k
+    it = []; o = n/2; N = range(n+1)
+    for i in N:
+        for j in N:
+            for k in N:
+                p = pj(i-o, j-o, k-o); it.append((p[2], C(round(p[0]), round(p[1]), round(s*.17*p[3], 1), 'url(#bm)')))
+                for d in ((1,0,0),(0,1,0),(0,0,1)):
+                    if i+d[0] <= n and j+d[1] <= n and k+d[2] <= n:
+                        q = pj(i-o+d[0], j-o+d[1], k-o+d[2]); m = ((p[0]+q[0])/2, (p[1]+q[1])/2); hx = 'M' + 'L'.join('%.0f %.0f' % pj(i-o+d[0]*(.5+.15*math.cos(g))+(0 if d[0] else .15*math.sin(g)), j-o+d[1]*(.5+.15*math.cos(g))+(.15*math.sin(g) if d[0] else 0), k-o+d[2]*(.5+.15*math.cos(g)))[:2] for g in [math.pi/3*h for h in range(6)]) + 'Z'
+                        it.append(((p[2]+q[2])/2-.02, L(f'M{p[0]:.0f} {p[1]:.0f}L{q[0]:.0f} {q[1]:.0f}', '#7d89ab', round(s*.08, 1)) + f'<path d="{hx}" fill="#3a4464" stroke="#aab5d2" stroke-width="{s*.03:.1f}"/>'))
+                if cheio and i < n and j < n and k < n: q = pj(i-o+.5, j-o+.5, k-o+.5); it.append((q[2], C(round(q[0]), round(q[1]), round(s*.27*q[3], 1), 'url(#bv)')))
+    return _DEF + ''.join(v for _, v in sorted(it, key=lambda t: t[0]))
+medalha_ = P('M-70 -230H-10L26 -90H-26Z', '#3080dc') + P('M70 -230H10L-26 -90H26Z', '#7db2f0') + C(0, 0, 122, 'url(#by)') + C(0, 0, 100, 'none', 'stroke="#9a6a12" stroke-width="6"') + P('M-40 40L-12 -14V-52H12V-14L40 40Z', '#ff7a30') + L('M-14 -54V-14L-44 42H44L14 -14V-54M-20 -56H20', '#fff', 7)
+agua_ = C(-27, 21, 16, 'url(#bw)') + C(27, 21, 16, 'url(#bw)') + C(0, 0, 25, 'url(#br)')
+co2_ = C(-36, 0, 21, 'url(#br)') + C(36, 0, 21, 'url(#br)') + C(0, 0, 25, 'url(#bc)')
+o2_ = C(-15, 0, 23, 'url(#br)') + C(15, 0, 23, 'url(#br)'); h2_ = C(-12, 0, 17, 'url(#bw)') + C(12, 0, 17, 'url(#bw)')
+def malha_(c='#8fb4ff'): return ''.join(L(f'M{x} {y}l104 60M{x} {y}l-104 60M{x} {y}v-120', c, 2, 'opacity=".16"') for x in range(0, 1400, 208) for y in range(60, 800, 240)) + ''.join(L(f'M{x} {y}l104 60M{x} {y}l-104 60M{x} {y}v-120', c, 2, 'opacity=".16"') for x in range(104, 1400, 208) for y in range(180, 800, 240))
+
 OBRAS = {
+ 'nobel-quimica': dict(t=['NOBEL DE', 'QUÍMICA 2025'], z=112, zv=172, lh=1.12, sub='MOFs · COMIC PATHSALA', cor='#7fe0ff', bg='radial-gradient(70% 85% at 76% 22%,#2f4fb8,transparent 78%),linear-gradient(#0c102e,#0e4a5c)',
+  trasv=lambda: malha_() + G(mof_(105), 330, 250, 1.12) + G(mof_(105, 52), 960, 250, 1.12),
+  tras=lambda: malha_() + G(mof_(100), 1140, 600, .92) + G(mof_(100, 50), 90, 200, .95) + G(medalha_, 585, 590, .5) + G(agua_, 610, 70, 1.15, -15),
+  frente=lambda: P('M-20 640 Q150 612 360 676 T820 706 T1300 702 V740 H-20Z', '#0b1030') + L('M-20 646 Q150 618 360 682 T820 712', '#4fa0f5', 4, 'opacity=".6"')),
  'auto-da-virtude': dict(t=['AUTO DA', 'VIRTUDE DA', 'ESPERANÇA'], z=106, zv=132, lh=1.1, sub='A PENA E A LEI · SUASSUNA', cor='#ffce40', bg='radial-gradient(70% 85% at 76% 22%,#8a3a7a,transparent 78%),linear-gradient(#1c1040,#7a3030)',
   trasv=lambda: estrelas(120, '#ffe2c8') + bandeirinhas(-150, ('#ee4248', '#ffce40', '#54c878', '#40c4e0')) + G(tolda_(G(cheiroso_, -100, -240, .62) + G(marieta_, 110, -240, .62)), 330, 560, .84) + G(tolda_(G(benedito_, -100, -240, .62) + G(marieta_, 110, -240, .62)), 950, 560, .84),
   tras=lambda: estrelas(110, '#ffe2c8') + P('M-20 520 L200 450 L330 450 L420 540 L700 560 L860 480 L1040 480 L1140 560 L1300 530 V740 H-20Z', '#46243c') + P('M-20 620 Q300 560 640 620 T1300 610 V740 H-20Z', '#683632') + bandeirinhas(-6, ('#ee4248', '#ffce40', '#54c878', '#40c4e0')) + G(tolda_(G(cheiroso_, -100, -240, .62) + G(marieta_, 110, -240, .62)), 1130, 716, .52) + G(benedito_, 585, 560, .62, 6),

@@ -7,9 +7,9 @@ W, H, FPS = 1920, 1080, 30
 GF = '/usr/share/fonts/truetype/google-fonts/'
 FONTS = {'bold': GF + 'Poppins-Bold.ttf', 'med': GF + 'Poppins-Medium.ttf', 'reg': GF + 'Poppins-Regular.ttf', 'anton': GF + 'ofl/anton/Anton-Regular.ttf', 'it': GF + 'Poppins-Italic.ttf'}
 # paleta "calor e tempestade"
-BG = (8, 22, 34); BG2 = (52, 20, 34)
+BG = (12, 16, 46); BG2 = (14, 66, 82)
 PURPLE = (92, 80, 200); LILAC = (190, 184, 240); ORANGE = (255, 122, 48); CYAN = (64, 196, 224); YELLOW = (255, 206, 64)
-RED = (238, 66, 72); GREEN = (84, 200, 120); WHITE = (248, 248, 250); GREY = (160, 172, 188); DARK = (18, 42, 60); MID = (56, 86, 108)
+RED = (238, 66, 72); GREEN = (84, 200, 120); WHITE = (248, 248, 250); GREY = (160, 172, 188); DARK = (24, 32, 74); MID = (72, 86, 142)
 BLUE = (48, 128, 220); INK = (10, 20, 30); SILVER = (204, 214, 224); GOLD = (232, 178, 62); BROWN = (122, 82, 52); LEAF = (52, 150, 84); SKINS = [(122, 78, 52), (196, 140, 100), (92, 58, 40), (224, 176, 136), (158, 104, 70)]
 AA = cv2.LINE_AA; SH = 4; SF = 16
 def clamp(x, a=0.0, b=1.0): return a if x < a else b if x > b else x
@@ -124,19 +124,14 @@ def panel(fr, x0, y0, x1, y1, color=DARK, alpha=1.0, r=24, border=None, bw=3):
     layer(fr, alpha, fn)
 @lru_cache(4)
 def starbg(w=W, h=H):
-    """fundo de carta meteorológica: degradê frio-quente com isóbaras"""
+    """fundo de laboratório: degradê anil-petróleo com malha cristalina em perspectiva isométrica"""
     y = np.linspace(0, 1, h)[:, None, None]; x = np.linspace(0, 1, w)[None, :, None]; c1, c2 = np.array(BG, np.float32), np.array(BG2, np.float32)
-    g = c1 + (c2 - c1) * (.55 * y + .45 * x); d = np.sqrt((x - .5) ** 2 + ((y - .42) * h / w) ** 2); g = g + np.clip(.45 - d, 0, None) * 45 * np.array([.5, .9, 1.1], np.float32)
-    img = np.ascontiguousarray(np.clip(g + np.random.RandomState(1).uniform(-.5, .5, (h, w, 1)), 0, 255).astype(np.uint8)); n = np.random.RandomState(11).rand(5, 8).astype(np.float32); f = cv2.resize(n, (w // 4, h // 4), interpolation=cv2.INTER_CUBIC)
-    lay = img.copy()
-    for lv in np.arange(.1, 1, .09):
-        cs, _ = cv2.findContours((f > lv).astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-        for c in cs:
-            p = c[:, 0, :].astype(np.float32) * 4; k = 9
-            if len(p) < 30: continue
-            for a, b in zip(p[:-k:k], p[k::k]):
-                if min(a[0], b[0]) > 4 and max(a[0], b[0]) < w - 8 and min(a[1], b[1]) > 4 and max(a[1], b[1]) < h - 8: line(lay, a, b, (90, 130, 150), 2)
-    return cv2.addWeighted(lay, .22, img, .78, 0)
+    g = c1 + (c2 - c1) * (.6 * y + .4 * x); d = np.sqrt((x - .5) ** 2 + ((y - .42) * h / w) ** 2); g = g + np.clip(.45 - d, 0, None) * 55 * np.array([.75, .7, 1.2], np.float32)
+    img = np.ascontiguousarray(np.clip(g + np.random.RandomState(1).uniform(-.5, .5, (h, w, 1)), 0, 255).astype(np.uint8)); lay = img.copy(); L = 120; a, b = L * math.cos(math.radians(30)), L / 2; c = (120, 150, 220)
+    for i in range(-1, int(w / a) + 2):
+        for j in range(-1, int(h / L) + 2):
+            p = (i * a, j * L + (b if i % 2 else 0)); [line(lay, p, q, c, 2) for q in ((p[0], p[1] + L), (p[0] + a, p[1] + b), (p[0] + a, p[1] - b))]; circ(lay, p, 7, c)
+    return cv2.addWeighted(lay, .13, img, .87, 0)
 def background(): return starbg()
 # ---------------- globo 3D ----------------
 @lru_cache(3)
@@ -676,3 +671,114 @@ def reu(im, x, y, s=1.0, lab='RÉU', c=(128, 78, 48)):
     rrect(im, x - 230 * s, y - 170 * s, x + 230 * s, y, 6 * s, c); rrect(im, x - 250 * s, y - 194 * s, x + 250 * s, y - 160 * s, 8 * s, mix(c, WHITE, .22)); [rrect(im, x + (-206 + 142 * k) * s, y - 136 * s, x + (-78 + 142 * k) * s, y - 20 * s, 5 * s, mix(c, INK, .22)) for k in range(3)]; rrect(im, x - 96 * s, y - 122 * s, x + 96 * s, y - 40 * s, 8 * s, GOLD); T(im, lab, x, y - 82 * s, int(56 * s), INK, 'anton')
 def tribuna(im, x, y, s=1.0, c=(94, 56, 40)): rrect(im, x - 210 * s, y - 210 * s, x + 210 * s, y, 6 * s, c); rrect(im, x - 236 * s, y - 240 * s, x + 236 * s, y - 200 * s, 8 * s, mix(c, WHITE, .25)); scale_(im, x, y - 60 * s, .5 * s)
 def trilho(im, a, b, q, c=RED, th=10): arrow(im, a, lp2(a, b, max(.02, q)), c, th, 34) if q > .03 else None
+
+# ---------------- objetos novos (MOFs: cristal 3D, moléculas, laboratório, deserto) ----------------
+COBRE = (232, 128, 70); METAL = (90, 170, 255); CARB = (100, 110, 138); NITR = (70, 110, 240); MADEIRA = (206, 154, 98)
+@lru_cache(2048)
+def _ball(r, c):
+    n = 2 * r + 5; g = (np.arange(n) - r - 2) / r; X, Y = np.meshgrid(g, g); d = np.sqrt(X * X + Y * Y); Z = np.sqrt(np.clip(1 - d * d, 0, 1)); k = np.clip(.38 + .75 * np.clip(-.45 * X - .55 * Y + .7 * Z, 0, 1), 0, 1.1)[..., None]; sp = (np.clip(1 - np.sqrt((X + .36) ** 2 + (Y + .4) ** 2) / .3, 0, 1) ** 1.5 * 150)[..., None]
+    o = np.zeros((n, n, 4), np.uint8); o[..., :3] = np.clip(np.array(c) * k + sp, 0, 255); o[..., 3] = np.clip((1 - d) * r + .5, 0, 1) * 255; return o
+def ball(im, p, r, c, a=1.0):
+    r = int(round(r))
+    if r >= 2: blit(im, _ball(r, tuple(int(v) for v in c)), p[0], p[1], a)
+def rod(im, a, b, w, c): line(im, a, b, mix(c, INK, .35), w); d = max(1, math.hypot(b[0] - a[0], b[1] - a[1])); n = ((b[1] - a[1]) / d * w * .16, -(b[0] - a[0]) / d * w * .16); n = n if n[1] < 0 else (-n[0], -n[1]); line(im, (a[0] + n[0], a[1] + n[1]), (b[0] + n[0], b[1] + n[1]), mix(c, WHITE, .12), max(1, w * .55))
+def pj(p, cx, cy, s, ry, rx, persp=.10):
+    x, y, z = p; a, b = math.radians(ry), math.radians(rx); x, z = x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a); y, z = y * math.cos(b) - z * math.sin(b), y * math.sin(b) + z * math.cos(b); k = 1 / (1 - persp * z); return (cx + x * s * k, cy + y * s * k, z, k)
+def mof(im, cx, cy, s, ry=28, rx=-20, n=(2, 2, 2), grow=1.0, guests=0.0, gk='ball', cm=METAL, co=CARB, flex=0.0, t=0.0, fog=BG, r=.17, gc=YELLOW, hx=True, tr=None):
+    """cristal original: nós de metal + barras orgânicas (com anel). grow monta aos poucos; guests enche os poros; flex inclina (pulmão)."""
+    nx, ny, nz = n; off = lambda i, j, k: (i - nx / 2 + flex * (j - ny / 2) * -1, (j - ny / 2) * math.sqrt(max(.1, 1 - flex * flex)), k - nz / 2); items = []; N = [(i, j, k) for i in range(nx + 1) for j in range(ny + 1) for k in range(nz + 1)]; tot = len(N); zr = math.sqrt(nx * nx + ny * ny + nz * nz) / 2
+    order = {v: q for q, v in enumerate(sorted(N, key=lambda v: (sum(v), v)))}
+    vis = lambda v: clamp(grow * (tot + 2) - order[v])
+    for v in N:
+        a = vis(v)
+        if a <= 0: continue
+        p = pj(off(*v), cx, cy, s, ry, rx); items.append((p[2], 0, p, a))
+        for d in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+            u = tuple(v[q] + d[q] for q in range(3))
+            if u in order and vis(u) > 0: b = vis(u); p2 = pj(off(*u), cx, cy, s, ry, rx); items.append(((p[2] + p2[2]) / 2 - .02, 1, p, p2, b, d, v))
+    if guests > 0:
+        C_ = [(i + .5, j + .5, k + .5) for k in range(nz) for j in range(ny) for i in range(nx)]
+        for q, c in enumerate(C_):
+            a = clamp(guests * len(C_) - q)
+            if a > 0: e = eo(a); o = off(*c); w = .07 * math.sin(t * 2 + q); p = pj((o[0] + w, o[1] + .05 * math.cos(t * 1.7 + q) - (1 - e) * 2.2, o[2]), cx, cy, s, ry, rx); items.append((p[2], 2, p, a, q))
+    f = lambda z: clamp((zr - z) / (2 * zr)) * .55
+    for it in sorted(items, key=lambda v: v[0]):
+        z = f(it[0])
+        if it[1] == 0: ball(im, it[2], s * r * it[2][3] * back(it[3]), mix(cm, fog, z))
+        elif it[1] == 1:
+            _, _, a, b, q, d, v = it; e = lp2(a, b, q); w = s * .075 * a[3]; rod(im, a, e, w, mix(co, fog, z * .8))
+            if hx and q > .9:   # anel orgânico no meio da barra
+                ax = [pj((off(*v)[0] + d[0] * (.5 + .15 * math.cos(g)) + (0 if d[0] else .15 * math.sin(g)), off(*v)[1] + d[1] * (.5 + .15 * math.cos(g)) + (.15 * math.sin(g) if d[0] else 0), off(*v)[2] + d[2] * (.5 + .15 * math.cos(g))), cx, cy, s, ry, rx) for g in np.linspace(0, 2 * math.pi, 7)[:-1]] if not flex else None
+                if ax: poly(im, [(p[0], p[1]) for p in ax], mix(mix(co, INK, .3), fog, z)); poly(im, [(p[0], p[1]) for p in ax], mix(mix(co, WHITE, .45), fog, z), max(2, s * .028))
+        else:
+            if gk == 'ball': layer(im, .82 * it[3] if s * r > 24 else it[3], lambda v: ball(v, it[2], s * .27 * it[2][3], mix(gc, fog, z * .35)))
+            else: mol(im, it[2][0], it[2][1], gk if isinstance(gk, str) else gk[it[4] % len(gk)], s / 190 * it[2][3], t * 25 + it[4] * 47)
+MOL = {'agua': [((0, 0), 25, RED), ((-27, 21), 16, WHITE), ((27, 21), 16, WHITE)], 'ch4': [((-27, -17), 15, WHITE), ((27, -17), 15, WHITE), ((0, 0), 25, CARB), ((0, 31), 15, WHITE)], 'n2': [((-15, 0), 23, NITR), ((15, 0), 23, NITR)], 'o2': [((-15, 0), 23, RED), ((15, 0), 23, RED)], 'h2': [((-12, 0), 17, WHITE), ((12, 0), 17, WHITE)], 'co2': [((-36, 0), 21, RED), ((36, 0), 21, RED), ((0, 0), 25, CARB)], 'eti': [((-40, -22), 14, WHITE), ((-40, 22), 14, WHITE), ((40, -22), 14, WHITE), ((40, 22), 14, WHITE), ((-18, 0), 23, CARB), ((18, 0), 23, CARB)], 'tox': [((-26, 12), 20, GREEN), ((26, 12), 20, GREEN), ((0, -10), 24, (160, 120, 210))], 'pol': [((-44, 0), 19, (190, 110, 230)), ((44, 0), 19, (190, 110, 230)), ((-16, 14), 20, CARB), ((16, -12), 20, CARB)]}
+def mol(im, x, y, k, s=1.0, a=0.0): [ball(im, xf([p], x, y, s, a)[0], r * s, c) for p, r, c in MOL[k]]
+TETRA = [(0, -1, 0), (.943, .333, 0), (-.471, .333, .816), (-.471, .333, -.816)]
+def tetra(im, cx, cy, s, ry=0, rx=-12, cc=CARB, ca=CARB, r0=.26, r1=.2, q=1.0, faces=False, rods=(190, 200, 216)):
+    p = [pj(v, cx, cy, s, ry, rx) for v in TETRA]; o = (cx, cy, 0, 1)
+    if faces: layer(im, .16, lambda v: poly(v, [x[:2] for x in p[1:]] , CYAN)); [line(im, p[i], p[j], mix(CYAN, BG, .35), 4) for i in range(4) for j in range(i)]
+    back_ = [x for x in p if x[2] < 0]; fr_ = [x for x in p if x[2] >= 0]
+    for g in (back_, None, fr_):
+        if g is None: ball(im, o, s * r0, cc); continue
+        for x in sorted(g, key=lambda v: v[2]): e = lp2(o, x, q); rod(im, o, e, s * .09, rods); ball(im, e, s * r1 * x[3] * q, ca)
+    ball(im, o, s * r0, cc)
+@lru_cache(2)
+def _dia():
+    A = set()
+    for i in range(-1, 2):
+        for j in range(-1, 2):
+            for k in range(-1, 2):
+                for b in ((0, 0, 0), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)):
+                    for o in (0, .25): v = (i + b[0] + o, j + b[1] + o, k + b[2] + o); A.add(v)
+    A = [v for v in A if max(abs(q - .25) for q in v) <= .52]; B = [(i, j) for i in range(len(A)) for j in range(i) if abs(math.dist(A[i], A[j]) - .433) < .01]; return [tuple((q - .25) * 2 for q in v) for v in A], B
+def diamante(im, cx, cy, s, ry, rx=-18, cs=(CARB, CARB), rodc=(170, 180, 200), r=.13, grow=1.0):
+    A, B = _dia(); P_ = [pj(v, cx, cy, s, ry, rx) for v in A]; n = int(len(A) * grow + .001); it = [(P_[i][2], 0, i) for i in range(n)] + [((P_[i][2] + P_[j][2]) / 2 - .02, 1, i, j) for i, j in B if i < n and j < n]
+    for v in sorted(it):
+        z = clamp((1.3 - v[0]) / 2.6) * .55
+        if v[1] == 0: ev = round(sum(A[v[2]][q] / 2 + .25 for q in range(3)) * 4) % 4 == 0; ball(im, P_[v[2]], s * r * P_[v[2]][3], mix(cs[0 if ev else 1], BG, z))
+        else: rod(im, P_[v[2]], P_[v[3]], s * .045, mix(rodc, BG, z))
+def grafite(im, cx, cy, s, ry=20):
+    for L in range(3):
+        y = (L - 1) * .62; pts = [(i * 1.5 - 1.5, (math.sqrt(3) * (j + (i % 2) * .5)) - 1.3) for i in range(3) for j in range(2)]
+        for hx_, hz in pts: q = [pj((( hx_ + math.cos(g)) * .5, y, (hz + math.sin(g)) * .5), cx, cy, s, ry, -22) for g in np.linspace(0, 2 * math.pi, 7)[:-1]]; poly(im, [v[:2] for v in q], (150, 160, 182), max(2, s * .035)); [ball(im, v, s * .085, CARB) for v in q]
+def madeira(im, x, y, r, furos=()):
+    ball(im, (x, y), r, MADEIRA); [arc(im, (x, y), r * k, r * .9, 20, 160, mix(MADEIRA, BROWN, .4), 3) for k in (.35, .65)]
+    for a in furos: p = (x + r * .62 * math.cos(math.radians(a)), y + r * .62 * math.sin(math.radians(a))); circ(im, p, r * .17, (66, 40, 24))
+def vareta(im, a, b, w=16): rod(im, a, b, w, (232, 200, 150))
+def frasco(im, x, y, s=1.0, c=CYAN, u=0.0, nivel=.55):
+    w = lambda h: 24 + (h > 0) * 0 if h > 130 else lerp(110, 24, h / 130); n = lerp(8, 120, nivel); poly(im, [(x - w(0) * s + 8 * s, y - 6 * s), (x + w(0) * s - 8 * s, y - 6 * s), (x + (w(n) - 6) * s, y - n * s), (x - (w(n) - 6) * s, y - n * s)], c); [circ(im, (x + (40 * math.sin(k * 2.3)) * s * (1 - q * .6), y - (10 + q * (n - 16)) * s), (4 + k % 3 * 2) * s, mix(c, WHITE, .55)) for k in range(7) for q in [(u * .5 + k / 7) % 1]]
+    pline(im, [(x - 32 * s, y - 214 * s), (x - 24 * s, y - 206 * s), (x - 24 * s, y - 130 * s), (x - 110 * s, y - 8 * s), (x - 98 * s, y), (x + 98 * s, y), (x + 110 * s, y - 8 * s), (x + 24 * s, y - 130 * s), (x + 24 * s, y - 206 * s), (x + 32 * s, y - 214 * s)], (220, 236, 250), max(3, 9 * s)); line(im, (x - 70 * s, y - 30 * s), (x - 44 * s, y - 72 * s), WHITE, 6 * s)
+def medalha(im, x, y, s=1.0, tx='2025', t=0.0):
+    poly(im, [(x - 70 * s, y - 230 * s), (x - 10 * s, y - 230 * s), (x + 26 * s, y - 90 * s), (x - 26 * s, y - 90 * s)], BLUE); poly(im, [(x + 70 * s, y - 230 * s), (x + 10 * s, y - 230 * s), (x - 26 * s, y - 90 * s), (x + 26 * s, y - 90 * s)], mix(BLUE, WHITE, .25)); ball(im, (x, y), 122 * s, GOLD); circ(im, (x, y), 100 * s, mix(GOLD, BROWN, .35), 6 * s); frasco(im, x, y + 34 * s, .42 * s, ORANGE, t); T(im, tx, x, y + 64 * s, int(42 * s), INK, 'anton')
+def cubo(im, x, y, s=1.0, c=(246, 246, 250)):
+    a, b = 86.6 * s, 50 * s; poly(im, [(x, y - 2 * b), (x + a, y - b), (x, y), (x - a, y - b)], c); poly(im, [(x - a, y - b), (x, y), (x, y + 2 * b), (x - a, y + b)], mix(c, INK, .16)); poly(im, [(x + a, y - b), (x, y), (x, y + 2 * b), (x + a, y + b)], mix(c, INK, .3)); r = np.random.RandomState(3)
+    for k in range(26): p, q = r.rand(2); circ(im, (x - a + a * p, y - b + b * p + 2 * b * q), 3 * s, mix(c, INK, .3)); circ(im, (x + a * p, y - b * p + 2 * b * q), 3 * s, mix(c, INK, .1))
+def campo(im, x, y, s=1.0):
+    f = lambda u, v: (x + lerp(-300, 300, u) * s * lerp(.66, 1, v), y + lerp(-150, 110, v ** 1.15) * s)
+    for k in range(8): poly(im, [f(k / 8, 0), f((k + 1) / 8, 0), f((k + 1) / 8, 1), f(k / 8, 1)], (60, 160, 84) if k % 2 else (48, 140, 74))
+    w = max(2, 6 * s); L_ = lambda *p: pline(im, [f(*q) for q in p], WHITE, w); L_((.03, .04), (.97, .04), (.97, .96), (.03, .96), (.03, .04)); L_((.5, .04), (.5, .96)); L_(*[(.5 + .1 * math.cos(a), .48 + .2 * math.sin(a)) for a in np.linspace(0, 6.29, 30)]); L_((.03, .25), (.16, .25), (.16, .75), (.03, .75)); L_((.97, .25), (.84, .25), (.84, .75), (.97, .75))
+def bolsa(im, x, y, s=1.0, ab=1.0, c=(150, 70, 190)):
+    if ab > 0: poly(im, [(x - 66 * s, y - 96 * s), (x + 66 * s, y - 96 * s), (x + (66 + 150 * ab) * s, y - (96 + 230 * ab) * s), (x - (66 + 150 * ab) * s, y - (96 + 230 * ab) * s)], mix(YELLOW, BG, .72)) if 0 else layer(im, .3, lambda v: poly(v, [(x - 66 * s, y - 96 * s), (x + 66 * s, y - 96 * s), (x + (66 + 150 * ab) * s, y - (96 + 230 * ab) * s), (x - (66 + 150 * ab) * s, y - (96 + 230 * ab) * s)], YELLOW))
+    poly(im, [(x - 70 * s, y - 92 * s), (x + 70 * s, y - 92 * s), (x + 120 * s, y - 10 * s), (x + 104 * s, y + 60 * s), (x - 104 * s, y + 60 * s), (x - 120 * s, y - 10 * s)], c); [poly(im, [(x + d * s - 9 * s, y - 88 * s), (x + d * s + 9 * s, y - 88 * s), (x + d * 1.5 * s, y - 14 * s)], mix(c, INK, .3)) for d in (-44, -15, 15, 44)]; rrect(im, x - 82 * s, y - 106 * s, x + 82 * s, y - 84 * s, 11 * s, GOLD); [circ(im, (x + d * 86 * s, y - 60 * s), 13 * s, GOLD) for d in (-1, 1)]
+@lru_cache(12)
+def _des(k): q = k / 10; return grad_(mix((14, 18, 58), (90, 160, 220), q), mix((66, 44, 104), (252, 196, 130), q))
+def deserto(im, u, dia=0.0, y=640):
+    im[:] = _des(int(round(clamp(dia) * 10)))
+    if dia < .6: layer(im, 1 - dia / .6, lambda v: (estrelas_(v, u, 80, y - 80), circ(v, (1650, 190), 62, (236, 236, 214)), circ(v, (1624, 176), 54, _des(int(round(clamp(dia) * 10)))[176, 0].tolist())))
+    if dia > .02: sun(im, 1650, lerp(y + 80, 210, eo(dia)), 74, u)
+    A = mix((92, 62, 96), (222, 150, 86), dia); poly(im, [(0, H), (0, y + 10)] + [(x, y + 26 * math.sin(x * .0052 + 1)) for x in range(0, W + 40, 40)] + [(W, H)], A); poly(im, [(0, H)] + [(x, y + 110 + 34 * math.sin(x * .0041 + 3)) for x in range(0, W + 40, 40)] + [(W, H)], mix(A, INK, .2))
+def pulmao(im, x, y, s=1.0, q=0.0, c=(236, 130, 150)):
+    k = 1 + .2 * q; line(im, (x, y - 170 * s), (x, y - 70 * s), mix(c, WHITE, .4), 22 * s)
+    for d in (-1, 1): line(im, (x, y - 76 * s), (x + d * 46 * s, y - 40 * s), mix(c, WHITE, .4), 16 * s); poly(im, [(x + d * px * s * k, y + py * s * (1 + .08 * q)) for px, py in ((20, -40), (44, -104), (84, -96), (122, -20), (136, 70), (112, 112), (60, 96), (26, 74))], c); poly(im, [(x + d * px * s * k, y + py * s * (1 + .08 * q)) for px, py in ((20, -40), (44, -104), (84, -96), (122, -20), (136, 70), (112, 112), (60, 96), (26, 74))], mix(c, INK, .25), 7 * s)
+def bloco(im, x, y, s=1.0, c=RED, n=2):
+    w = 50 * n * s; rrect(im, x - w, y - 44 * s, x + w, y + 44 * s, 6 * s, c); [rrect(im, x - w + (100 * k + 24) * s, y - 62 * s, x - w + (100 * k + 76) * s, y - 40 * s, 4 * s, mix(c, WHITE, .18)) for k in range(n)]; rrect(im, x - w, y + 26 * s, x + w, y + 44 * s, 5 * s, mix(c, INK, .2))
+def porta(im, x, y, s, c, q, num='1'):
+    """porta de sala que abre (q 0..1)"""
+    rrect(im, x - 128 * s, y - 330 * s, x + 128 * s, y + 6 * s, 10 * s, mix(c, INK, .45)); rrect(im, x - 106 * s, y - 308 * s, x + 106 * s, y, 4, mix(YELLOW, WHITE, .35)); w = 212 * s * (1 - .8 * q); poly(im, [(x - 106 * s, y - 308 * s), (x - 106 * s + w, y - (308 + 26 * q) * s), (x - 106 * s + w, y + 26 * q * s), (x - 106 * s, y)], c)
+    if q < .55: circ(im, (x - 106 * s + w - 26 * s, y - 150 * s), 10 * s, GOLD); T(im, num, x - 106 * s + w / 2, y - 220 * s, max(8, int(90 * s)), WHITE, 'anton', 1 - q / .55)
+def maca(im, x, y, s=1.0, c=RED): [circ(im, (x + d * 26 * s, y), 44 * s, c) for d in (-1, 1)]; ell(im, (x, y + 20 * s), 46 * s, 34 * s, c); line(im, (x, y - 30 * s), (x + 8 * s, y - 66 * s), BROWN, 8 * s); ell(im, (x + 30 * s, y - 60 * s), 24 * s, 11 * s, LEAF, -25); ell(im, (x - 38 * s, y - 14 * s), 9 * s, 15 * s, mix(c, WHITE, .5), 25)
+def chip_(im, x, y, s=1.0): [rrect(im, x + (d - 6) * s, y - 118 * s, x + (d + 6) * s, y + 118 * s, 2, SILVER) for d in (-60, -30, 0, 30, 60)]; [rrect(im, x - 118 * s, y + (d - 6) * s, x + 118 * s, y + (d + 6) * s, 2, SILVER) for d in (-60, -30, 0, 30, 60)]; rrect(im, x - 90 * s, y - 90 * s, x + 90 * s, y + 90 * s, 10 * s, (40, 52, 66)); rrect(im, x - 46 * s, y - 46 * s, x + 46 * s, y + 46 * s, 6 * s, GREEN); T(im, 'CHIP', x, y, int(34 * s), INK, 'anton')
+def quadro_hq(im, x0, y0, x1, y1, c, fn): rrect(im, x0, y0, x1, y1, 6, WHITE); im2 = im[int(y0) + 10:int(y1) - 10, int(x0) + 10:int(x1) - 10]; im2[:] = c; fn(im2, (x1 - x0 - 20) / 2, (y1 - y0 - 20) / 2)
+def pontos(im, x0, y0, x1, y1, c, st=28, r=7): [circ(im, (x + (st / 2 if j % 2 else 0), y), r, c) for j, y in enumerate(range(int(y0), int(y1), st)) for x in range(int(x0), int(x1), st)]
