@@ -39,7 +39,13 @@ def bandeirinhas(y0, cs):
 def chuva(n): return ''.join(L(f'M{x} {y} l-9 30', '#b9d4ff', 3, 'opacity=".45"') for x, y in ((R.randint(0, 1290), R.randint(60, 620)) for _ in range(n)))
 onda = lambda y, c, a=12, w=90, f=0: P(f'M{-w+f} {y} ' + ''.join(f'q{w/4} {-a} {w/2} 0 t{w/2} 0 ' for _ in range(int(1500 / w) + 1)) + 'V740 H-100Z', c)
 
+disco_plano = P('M-330 0 A330 300 0 0 1 330 0 A330 96 0 0 0 -330 0Z', '#9fd0ff', 'opacity=".2"') + L('M-330 0 A330 300 0 0 1 330 0', '#cfe8ff', 5) + P('M-300 40 L-190 150 L-30 190 L130 160 L300 40Z', '#5b4236') + '<ellipse cx="0" cy="16" rx="330" ry="98" fill="#a9bfdc"/><ellipse cx="0" cy="0" rx="330" ry="98" fill="#eef5ff"/><ellipse cx="0" cy="0" rx="296" ry="84" fill="#1f63b4"/>' + P('M-60 -40 Q10 -74 60 -44 Q96 -20 40 -6 Q-10 8 -48 -8 Q-90 -20 -60 -40Z', '#46b173') + P('M-230 -6 Q-180 -46 -130 -22 Q-110 10 -160 34 Q-210 40 -230 -6Z', '#46b173') + P('M90 26 Q160 -4 226 8 Q240 34 170 52 Q100 60 90 26Z', '#46b173') + C(-250, -96, 24, '#ffd34d')
+balao_fake = P('M-100 -52 H100 Q124 -52 124 -28 V28 Q124 52 100 52 H-30 L-70 92 L-66 52 H-100 Q-124 52 -124 28 V-28 Q-124 -52 -100 -52Z', '#fff') + '<text x="0" y="24" text-anchor="middle" font-family="Anton" font-size="66" fill="#e5323e">FATO?</text>'
+
 OBRAS = {
+ 'terraplanismo': dict(t=['TERRAPLANISMO', 'E PÓS-VERDADE'], z=94, zv=146, lh=1.18, trasv=lambda: estrelas(150) + G(disco_plano, 350, 520, 1.25) + G(globo, 960, 200, .42), sub='MARIANA ALVIM', cor='#7fe0ff', bg='radial-gradient(70% 85% at 76% 22%,#5b34b8,transparent 78%),linear-gradient(#0a0c2a,#2a1450)',
+  tras=lambda: estrelas(150) + G(globo, 1195, 130, .42) + G(disco_plano, 350, 520, 1.25) + G(balao_fake, 565, 92, .9, -6),
+  frente=lambda: P('M-20 636 Q150 610 360 676 T820 704 T1300 700 V740 H-20Z', '#0c0e30')),
  'america-latina': dict(t=['AMÉRICA', 'LATINA'], z=150, sub='FABIO BRAZZA', cor='#37e0c0', bg='radial-gradient(70% 90% at 78% 20%,#7a2f8f,transparent 75%),linear-gradient(#1b1444,#0b3a57)',
   tras=lambda: estrelas(70) + P('M-20 470 L60 330 L200 470 L420 380 L600 560 L700 330 L860 520 L1000 400 L1180 300 L1300 420 V740 H-20Z', '#4a3a8c') + P('M700 330 L738 375 L712 368 L694 384 L679 372Z', '#eef2ff') + P('M-20 640 Q260 480 560 600 T1300 540 V740 H-20Z', '#16606a') + bandeirinhas(-4, ('#ff5f7e', '#37e0c0', '#5aa2ff', '#ff9ad5')) + G(piram, 1130, 640, .8),
   frente=lambda: P('M-20 640 Q120 612 330 676 T760 700 T1300 660 V740 H-20Z', '#0a2f3d')),
@@ -77,17 +83,17 @@ svg,.f{{position:absolute;left:0;top:0}}.f{{z-index:2;left:-62px;top:34px;height
 <div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>ANÁLISE COMPLETA</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
 
 def html_v(o, faixa):
-    k = 1080 / 1280; tit = ''.join(f'<div style="font-size:{min(o["z"] * 1.28, 300):.0f}px">{l}</div>' for l in o['t'])
+    k = 1080 / 1280; tit = ''.join(f'<div style="font-size:{o.get("zv") or min(o["z"] * 1.28, 300):.0f}px">{l}</div>' for l in o['t'])
     svg = lambda s, z: f'<svg style="position:absolute;left:-330px;top:800px;z-index:{z}" viewBox="0 0 1280 720" width="1740" height="979" overflow="visible">{s}</svg>'
     return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1080px;height:1920px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
 .f{{position:absolute;z-index:2;left:75px;top:900px;width:930px;filter:drop-shadow(0 0 26px rgba(2,4,14,.8))}}.g{{position:absolute;z-index:3;left:0;right:0;top:1380px;bottom:0;background:linear-gradient(transparent,#060918 62%)}}
 .t{{position:absolute;z-index:4;left:40px;right:40px;top:262px;display:flex;flex-direction:column;align-items:center}}
 .s{{display:flex;align-items:center;gap:16px;font:400 62px/1 Anton}}.s i{{width:122px;height:122px;border-radius:50%;border:4px solid #fff;background:#fff url(data:image/png;base64,{b64("logo_unb.png")}) no-repeat;background-size:151px 146px;background-position:-18px -11px}}
 .s p{{display:flex;border-radius:16px;overflow:hidden;border:5px solid #080a18}}.s span{{padding:16px 25px 19px;background:#6a3df0;white-space:nowrap}}.s span:first-child{{background:#F9D23C;color:#080a18}}
-.n{{margin-top:26px;text-align:center;font-family:Anton;line-height:1.04;white-space:nowrap;-webkit-text-stroke:18px #080a18;paint-order:stroke fill;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}}.n small{{display:block;font-size:66px;margin-top:6px;color:{o["cor"]};-webkit-text-stroke:13px #080a18;paint-order:stroke fill}}
+.n{{margin-top:26px;text-align:center;font-family:Anton;line-height:{o.get("lh", 1.04)};white-space:nowrap;-webkit-text-stroke:18px #080a18;paint-order:stroke fill;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}}.n small{{display:block;font-size:66px;margin-top:6px;color:{o["cor"]};-webkit-text-stroke:13px #080a18;paint-order:stroke fill}}
 .x{{position:absolute;z-index:4;left:90px;right:90px;top:1478px;text-align:center;font:400 80px/1 Anton;padding:20px 0 26px;background:#080a18;border-top:9px solid {o["cor"]};transform:skewX(-8deg)}}.x b{{font-weight:400;display:block;transform:skewX(8deg)}}
 .d{{position:absolute;z-index:4;left:0;right:0;top:1632px;text-align:center;font-size:27px;font-weight:500;color:#dfe6fa}}</style>
-{svg(o["tras"](), 0)}<img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}"><div class="g"></div>
+{svg(o.get("trasv", o["tras"])(), 0)}<img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}"><div class="g"></div>
 <div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div>'''
 
 if __name__ == '__main__':
