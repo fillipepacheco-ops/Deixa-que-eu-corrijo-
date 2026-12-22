@@ -466,11 +466,13 @@ const modsOf=list=>{const u=[...new Set(list.map(a=>a.modulo||'Outras'))];return
 const temVideo=a=>!!ytId(a.video_url);
 /* capas com a foto do professor. COM_FOTO: vídeos cuja miniatura do YouTube já tem a foto dele (mostra a miniatura); as outras obras ganham a capa montada aqui */
 const COM_FOTO=['KRdjo9xpUfI','h_QhMI0eJ90'];
-/* capas próprias, feitas com ferramentas/capas_obras.py: id do vídeo -> capas/<nome>.webp */
-const CAPAS={'Vz21JPWl_6c':'america-latina','yCnXCP2pzZs':'guerras-do-brasil','p78HJeUdwRg':'gps','mEeJqF1YuD8':'clima-de-risco','LSHaB5hlLz0':'nego-bispo'};
+/* capas próprias, feitas com ferramentas/capas_obras.py: id do vídeo -> capas/<nome>.webp. Obra nova: só acrescentar em capas/capas.json no ramo; não precisa publicar o app */
+let CAPAS={'Vz21JPWl_6c':'america-latina','yCnXCP2pzZs':'guerras-do-brasil','p78HJeUdwRg':'gps','mEeJqF1YuD8':'clima-de-risco','LSHaB5hlLz0':'nego-bispo'};
+const CAPA_RAIZ='https://raw.githubusercontent.com/fillipepacheco-ops/Deixa-que-eu-corrijo-/mentoria-apostilas/capas/';
+fetch(CAPA_RAIZ+'capas.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){CAPAS={...CAPAS,...j};if(S.route==='aulas'&&!S.aulaOpen)render()}}).catch(()=>{});
 window.MPCapa=(im,erro)=>{if(!erro&&im.naturalWidth>120)return;if(im.dataset.r){im.remove();return}im.dataset.r=1;im.src=im.src.replace('maxresdefault','hqdefault')};
 const capaObra=a=>{const y=ytId(a.video_url),t=String(a.titulo),n=t.length,w=Math.max(...t.split(/\s+/).map(x=>x.length)),z=Math.min(n<=14?(y?10.4:12.5):n<=24?(y?9.6:10):n<=45?7.6:n<=75?6.2:5.2,43/(w*.48));
-  if(CAPAS[y])return `<img class="yt" src="%%MPBASE%%capas/${CAPAS[y]}.webp" alt="" loading="lazy" decoding="async">`;
+  if(/^[a-z0-9-]+$/.test(CAPAS[y]||''))return `<img class="yt" src="${CAPA_RAIZ}${CAPAS[y]}.webp" alt="" loading="lazy" decoding="async">`;
   return `<span class="cm" aria-hidden="true"><img class="ft" src="%%MPBASE%%capas/professor.webp" alt="" loading="lazy"><span class="tt"><small>${esc(a.etapa)} · UnB</small><b style="font-size:${z.toFixed(1)}cqw">${esc(t)}</b></span></span>${COM_FOTO.includes(y)?`<img class="yt" src="https://i.ytimg.com/vi/${y}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`:''}`};
 const esfera=(n,sub,cls='')=>`<div class="esf ${cls}" role="img" aria-label="${n} ${sub}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="57" fill="none" stroke="rgba(249,210,60,.35)" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg><div><b>${n}</b><span>${sub}</span></div></div>`;
 V.aulas=()=>{const et=['PAS 1','PAS 2','PAS 3'];const cur=S.aulaEtapa||S.perfil?.etapa||'PAS 1';const doEt=S.aulas.filter(a=>a.etapa===cur);

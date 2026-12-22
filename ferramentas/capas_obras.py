@@ -1,5 +1,5 @@
 # Capas 16:9 das obras com a foto do professor (sem fundo e sem amarelo atrás dele).
-# Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) e <chave>.webp (640x360, app)
+# Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) <chave>.webp (640x360, app) e <chave>-tiktok.jpg (1080x1920; faixa pela variável FAIXA)
 # Obra nova: acrescentar em OBRAS (título em linhas, subtítulo, fundo, cenário SVG atrás e chão SVG na frente).
 # O chão (frente) precisa cobrir o canto inferior esquerdo, onde a foto original era cortada em círculo.
 import sys, os, math, random, base64
@@ -72,6 +72,20 @@ svg,.f{{position:absolute;left:0;top:0}}.f{{z-index:2;left:-62px;top:34px;height
 {svg(o["tras"](), 0)}<div class="sb"></div><img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}">{svg(o["frente"](), 3)}
 <div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>ANÁLISE COMPLETA</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
 
+def html_v(o, faixa):
+    k = 1080 / 1280; tit = ''.join(f'<div style="font-size:{min(o["z"] * 1.28, 300):.0f}px">{l}</div>' for l in o['t'])
+    svg = lambda s, z: f'<svg style="position:absolute;left:-330px;top:800px;z-index:{z}" viewBox="0 0 1280 720" width="1740" height="979" overflow="visible">{s}</svg>'
+    return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1080px;height:1920px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
+.f{{position:absolute;z-index:2;left:75px;top:900px;width:930px;filter:drop-shadow(0 0 26px rgba(2,4,14,.8))}}.g{{position:absolute;z-index:3;left:0;right:0;top:1380px;bottom:0;background:linear-gradient(transparent,#060918 62%)}}
+.t{{position:absolute;z-index:4;left:40px;right:40px;top:262px;display:flex;flex-direction:column;align-items:center}}
+.s{{display:flex;align-items:center;gap:16px;font:400 62px/1 Anton}}.s i{{width:122px;height:122px;border-radius:50%;border:4px solid #fff;background:#fff url(data:image/png;base64,{b64("logo_unb.png")}) no-repeat;background-size:151px 146px;background-position:-18px -11px}}
+.s p{{display:flex;border-radius:16px;overflow:hidden;border:5px solid #080a18}}.s span{{padding:16px 25px 19px;background:#6a3df0;white-space:nowrap}}.s span:first-child{{background:#F9D23C;color:#080a18}}
+.n{{margin-top:26px;text-align:center;font-family:Anton;line-height:1.04;white-space:nowrap;-webkit-text-stroke:18px #080a18;paint-order:stroke fill;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}}.n small{{display:block;font-size:66px;margin-top:6px;color:{o["cor"]};-webkit-text-stroke:13px #080a18;paint-order:stroke fill}}
+.x{{position:absolute;z-index:4;left:90px;right:90px;top:1478px;text-align:center;font:400 80px/1 Anton;padding:20px 0 26px;background:#080a18;border-top:9px solid {o["cor"]};transform:skewX(-8deg)}}.x b{{font-weight:400;display:block;transform:skewX(8deg)}}
+.d{{position:absolute;z-index:4;left:0;right:0;top:1632px;text-align:center;font-size:27px;font-weight:500;color:#dfe6fa}}</style>
+{svg(o["tras"](), 0)}<img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}"><div class="g"></div>
+<div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div>'''
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     with sync_playwright() as p:
@@ -79,3 +93,4 @@ if __name__ == '__main__':
         for k in sys.argv[2:] or OBRAS:
             g.set_content(html(OBRAS[k])); g.wait_for_timeout(300); g.screenshot(path=f'{out}/{k}.png')
             im = Image.open(f'{out}/{k}.png').convert('RGB'); im.save(f'{out}/{k}.jpg', quality=93); im.resize((640, 360), Image.LANCZOS).save(f'{out}/{k}.webp', quality=84); os.remove(f'{out}/{k}.png')
+            g.set_viewport_size({'width': 1080, 'height': 1920}); g.set_content(html_v(OBRAS[k], os.environ.get('FAIXA', 'EXPLICADA EM 4 MINUTOS'))); g.wait_for_timeout(300); g.screenshot(path=f'{out}/{k}-tiktok.jpg', type='jpeg', quality=93); g.set_viewport_size({'width': 1280, 'height': 720})
