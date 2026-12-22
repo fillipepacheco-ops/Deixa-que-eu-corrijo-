@@ -28,6 +28,7 @@ caravela = P('M-110 0 H110 L78 52 H-80Z', '#6b3b22') + L('M-96 18H98', '#a8683f'
 oca = P('M-110 0 Q-104 -118 0 -126 Q104 -118 110 0Z', '#8d6a3b') + ''.join(L(f'M{x} 0 Q{x*.9:.0f} -80 0 -126', '#5f4524', 3) for x in range(-90, 100, 22)) + P('M-24 0 Q-24 -56 0 -58 Q24 -56 24 0Z', '#2b1c0e')
 flecha = L('M0 0H170', '#d9c39a', 6) + P('M168 -13 L204 0 L168 13Z', '#e7ecf5') + P('M0 0 L-24 -15 H10 L30 0 L10 15 H-24Z', '#e0483e')
 def palmeira(c='#0f5a3c'): return L('M0 0 Q10 -90 -4 -180', '#3c2a1b', 13) + ''.join(L(f'M-4 -180 Q{x*.6:.0f} {-180-40} {x} {y}', c, 15) for x, y in ((-96, -140), (-74, -196), (70, -200), (92, -142), (-52, -110), (50, -108)))
+def arvore(c='#1f6b48'): return L('M0 0V-110', '#3c2219', 18) + C(-46, -130, 58, c) + C(46, -132, 60, c) + C(0, -186, 68, c)
 mic = '<g>' + '<rect x="-17" y="0" width="34" height="150" rx="14" fill="#20283f"/><rect x="-24" y="-8" width="48" height="20" rx="8" fill="#8b97b8"/>' + C(0, -44, 46, '#c9d2e8') + ''.join(L(f'M{x} -84V-4', '#7584a8', 3) for x in (-24, -12, 0, 12, 24)) + ''.join(L(f'M-40 {y}H40', '#7584a8', 3) for y in (-68, -56, -44, -32, -20)) + '</g>'
 piram = ''.join(f'<rect x="{-130+i*22}" y="{-26*(i+1)}" width="{260-44*i}" height="27" fill="{c}"/>' for i, c in enumerate(('#7c5a8f', '#8a679d', '#9975ac', '#a884ba', '#b793c8'))) + '<rect x="-24" y="-164" width="48" height="36" fill="#6b4a7e"/><rect x="-8" y="-150" width="16" height="22" fill="#2b1638"/><rect x="-14" y="-130" width="28" height="130" fill="#d7bfe3" opacity=".55"/>'
 def bandeirinhas(y0, cs):
@@ -54,6 +55,9 @@ OBRAS = {
  'nego-bispo': dict(t=['NEGO', 'BISPO'], z=156, sub='SÉRIE TRAJETÓRIAS', cor='#8fe3b4', bg='radial-gradient(70% 85% at 76% 25%,#2c6b78,transparent 78%),linear-gradient(#17223f,#3c3350)',
   tras=lambda: estrelas(60) + P('M-20 520 Q220 400 470 500 T900 470 T1300 500 V740 H-20Z', '#4b3550') + P('M-20 610 Q300 500 640 580 T1300 560 V740 H-20Z', '#7c3f35') + G(taipa, 1165, 632, .85) + G(cacto(), 70, 470, 1.5) + G(cacto('#27774e'), 596, 610, 1.05) + G(cacto('#27774e'), 1030, 560, .5),
   frente=lambda: P('M-20 636 Q140 604 350 672 T780 700 T1300 690 V740 H-20Z', '#3a1d1d') + ''.join(L(f'M{x} 716 v-34 M{x} 700 q-14 -4 -16 -18 M{x} 692 q14 -4 16 -18', '#5fbf86', 5) for x in range(30, 340, 62))),
+ 'falas-da-terra': dict(t=['FALAS', 'DA TERRA'], z=150, sub='ANTONIA PRADO E EQUIPE', cor='#ffb27a', bg='radial-gradient(70% 85% at 76% 22%,#b4532c,transparent 78%),linear-gradient(#2a1420,#5a2618)',
+  tras=lambda: C(1180, 170, 120, '#ff9a4d', 'opacity=".55"') + C(1180, 170, 92, '#ffb872', 'opacity=".8"') + P('M-20 470 Q220 380 470 460 T900 430 T1300 470 V740 H-20Z', '#5b2a24') + ''.join(G(arvore(c), x, y, k) for x, y, k, c in ((40, 520, 1.2, '#1f6b48'), (560, 540, 1.1, '#1a5a3d'), (1235, 600, 1.0, '#1f6b48'), (1010, 560, .7, '#1a5a3d'))) + P('M-20 590 Q300 510 640 570 T1300 560 V740 H-20Z', '#7a3520') + G(oca, 1140, 640, .72) + G(mic, 585, 500, 1.15, 6) + ''.join(L(f'M{640+34*j} {395-26*j} Q{672+40*j} 450 {640+34*j} {505+26*j}', '#ffd9a8', 9, f'opacity="{.95-.25*j}"') for j in range(3)),
+  frente=lambda: P('M-20 636 Q140 604 350 672 T780 700 T1300 690 V740 H-20Z', '#2c1210') + ''.join(L(f'M{x} 720 q-6 -30 {-14 if x % 2 else 14} -56', '#2f7a4c', 7) for x in range(5, 360, 23))),
 }
 
 def html(o):
