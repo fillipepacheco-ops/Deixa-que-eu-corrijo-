@@ -402,14 +402,21 @@ function stats(){const a=S.minhas,n=a.length,ok=a.filter(x=>x.acertou).length,by
   return{n,ok,pct:pct(ok,n),by,streak,hoje:hoje.length,hojeOk:hoje.filter(x=>x.acertou).length,weeks,wn,dias}}
 const META=20;
 
+/* ---------- área SEDF (particular): só existe para quem tem linha em sedf_acesso; para os outros, nada muda ---------- */
+let SEDF=null;
+function fechaSedf(){SEDF?.sair();SEDF=null;delete V.sedf}
+async function ligaSedf(){try{const {data}=await sb.from('sedf_acesso').select('chave').eq('user_id',S.user.id).maybeSingle();if(!data)return;
+  const m=await import('%%MPBASE%%sedf.js');fechaSedf();SEDF=m.default({sb,app,base:'%%MPBASE%%',chave:data.chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC});V.sedf=SEDF.tela}catch(e){console.warn(e)}}
+
 /* ---------- dados do usuário ---------- */
-async function loadUser(){const uid=S.user.id;
+async function loadUser(){fechaSedf();const uid=S.user.id;
   const [p,r,s,pl,au]=await Promise.all([sb.from('perfis').select('*').eq('id',uid).maybeSingle(),Promise.resolve(null),sb.from('simulados').select('*').eq('user_id',uid).order('criado_em',{ascending:false}).limit(50),sb.from('plano_conteudos').select('*').order('criado_em'),sb.from('aulas').select('*').order('etapa').order('ordem')]);
   const vv=await sb.from('aulas_vistas').select('aula_id,pct,trechos,posicao,concluida').eq('user_id',uid);S.vistas={};S.vinfo={};(vv.data||[]).forEach(v=>{S.vistas[v.aula_id]=v.pct;S.vinfo[v.aula_id]={t:v.trechos||'',pos:Number(v.posicao)||0,ok:!!v.concluida}});
   S.perfil=p.data;if(!S.perfil){await new Promise(r=>setTimeout(r,800));S.perfil=(await sb.from('perfis').select('*').eq('id',uid).maybeSingle()).data}S.simulados=s.data||[];S.plano=pl.data||[];S.aulas=au.data||[];
   let q=sb.from('respostas').select('questao,prova,disciplina,conteudo,assunto,acertou,origem,criado_em').eq('user_id',uid).order('criado_em',{ascending:false}).limit(5000);
   if(S.perfil?.zerado_em)q=q.gt('criado_em',S.perfil.zerado_em);
   S.minhas=(await q).data||[];
+  if(isProf())await ligaSedf();
   sb.from('perfis').update({ultimo_acesso:new Date().toISOString()}).eq('id',uid).then(()=>{})}
 
 /* ---------- telas ---------- */
@@ -442,7 +449,8 @@ V.inicio=()=>{const s=stats(),nome=(S.perfil?.nome||'').split(' ')[0],o=obrasPro
 <div class="top"><div class="logo">Mentoria <b>PAS</b></div><div class="row" style="gap:8px"><span class="seq" title="Dias seguidos estudando">${IC.f}${s.streak}</span><button class="pill ibt" data-act="sair" aria-label="Sair">${IC.out}</button></div></div>
 <div class="ini"><div class="hero"><div class="hj"><div><div class="dt">${hojeTxt()}</div><div class="oi">${saud()}${nome?',':'!'}</div>${nome?`<h1 style="${nome.length>12?'font-size:24px':nome.length>8?'font-size:29px':''}">${esc(nome)}</h1>`:''}<div class="mt">Meta do dia: ${META} questões</div></div>${esfera(s.hoje,'de '+META,'g')}</div>
 <a href="#questoes" class="pill yel cta">Começar treino ${SETA}</a></div>
-<div class="vts">
+<div class="vts">${V.sedf?`
+ <a href="#sedf" class="vt l"><span class="ci">${IC.b}</span><span class="tt"><b>Estudo SEDF</b><small>Apostilas, banco da Quadrix e simulados</small></span>${SETA}</a>`:''}
  <a href="#questoes" class="vt o"><span class="ci">${IC.q}</span>${DIAG}<span><b>Questões</b><small>${s.hojeOk}/${s.hoje} acertos hoje</small></span></a>
  <a href="#aulas" class="vt"><span class="ci">${IC.v}</span>${DIAG}<span><b>Obras</b><small>${o.done}/${o.tot} concluídas</small></span></a>
  <a href="#biblioteca" class="vt l"><span class="tt"><b>Apostilas</b><small>Livros para folhear, com as questões de cada tema</small></span><span class="caps" aria-hidden="true"><i>PAS<b>1</b></i><i>PAS<b>2</b></i><i>PAS<b>3</b></i></span></a>
@@ -676,7 +684,7 @@ V.professor=()=>{if(!isProf())return `<div class="card empty" style="max-width:4
   if(S.painel==null){loadPainel();}
   const L=Array.isArray(S.painel)?S.painel:[];const tab=S.ptab||'turma';
   const side=`<aside class="card dark pside"><div class="logo" style="color:#fff;padding:0 8px 12px">Mentoria <b style="background:var(--y);color:var(--n)">PAS</b></div>
-<div class="pnav">${[['turma','Desempenho da turma'],['plano','Plano da semana'],['aulas','Obras']].map(([k,l])=>`<button data-ptab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<a href="#questoes" data-mode="livre">Banco de questões</a><a href="#simulado">Simulados</a><a href="#biblioteca">Apostilas</a></div>
+<div class="pnav">${V.sedf?'<a href="#sedf">Estudo SEDF</a>':''}${[['turma','Desempenho da turma'],['plano','Plano da semana'],['aulas','Obras']].map(([k,l])=>`<button data-ptab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<a href="#questoes" data-mode="livre">Banco de questões</a><a href="#simulado">Simulados</a><a href="#biblioteca">Apostilas</a></div>
 <div class="pacts"><a href="#inicio" class="pill yel" style="margin-top:12px;width:100%;box-shadow:none">Ver como aluno</a><button class="pill" data-act="sair" style="margin-top:8px;width:100%;background:transparent;">Sair</button></div></aside>`;
   const head=`<div class="row" style="gap:16px;margin-bottom:16px"><div class="ava" style="width:64px;height:64px"><img src="${PHOTO}" alt="Professor"></div><div><div class="eyebrow">Painel do mentor</div><h1 style="font-size:clamp(28px,4vw,42px)">${tab==='turma'?'Desempenho da turma':tab==='plano'?'Plano da semana':'Obras'}</h1></div></div>`;
   let body='';
@@ -817,7 +825,7 @@ addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 /* ---------- sessão ---------- */
 let booted=false;
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY')S.recovery=true;const u=session?.user||null;const changed=(u?.id)!==(S.user?.id);S.user=u;
-  if(!u){S.perfil=null;S.minhas=[];render();return}
+  if(!u){fechaSedf();S.perfil=null;S.minhas=[];render();return}
   if(changed||!booted){booted=true;setTimeout(async()=>{await loadUser();if(isProf()&&!location.hash)location.hash='professor';render()},0)}});
 sb.auth.getSession().then(({data})=>{if(!data.session)render()});
 </script>

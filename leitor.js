@@ -24,6 +24,9 @@ let ETAPA=(()=>{try{return localStorage.getItem('mpas_bib_etapa')||'pas1'}catch(
 const PRAT=['Linguagens','Humanidades','Matemática e Natureza'];
 const BASE=(document.currentScript&&document.currentScript.src)?new URL('.',document.currentScript.src).href:'';
 const CAPA=e=>BASE+'capa-'+e+'.webp';
+/* Livros particulares (área SEDF): o conteúdo vem na memória, e não entram na estante das etapas. */
+const PRIV=[];
+function registrar(ls){PRIV.splice(0,PRIV.length,...ls.map(l=>({p:'',c:'#F9D23C',ok:true,...l})));for(const k in CACHE)if(!LIVROS.some(l=>k.startsWith(l.k+'|')))delete CACHE[k]}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={get(k){try{return JSON.parse(localStorage.getItem('mpas_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('mpas_'+k,JSON.stringify(v))}catch(e){}}};
 
@@ -169,15 +172,17 @@ function css(){if(cssOk)return;cssOk=true;const s=document.createElement('style'
  const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap';document.head.appendChild(l)}
 const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I={fita:SVG('<path d="M6 3h12v18l-6-4-6 4z"/>'),zoom:SVG('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/>'),sum:SVG('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),x:SVG('<path d="M18 6 6 18M6 6l12 12"/>'),p:SVG('<path d="m15 18-6-6 6-6"/>'),n:SVG('<path d="m9 18 6-6-6-6"/>')};
-const capa=(l,w)=>`<div class="cv" style="--c:${l.c};--cw:${w}px"><img src="${CAPA(l.e)}" alt=""><div class="ct"><b>${esc(l.t.toUpperCase())}</b><span>${esc(l.a)}</span></div></div>`;
+const capa=(l,w)=>`<div class="cv" style="--c:${l.c};--cw:${w}px"><img src="${l.capa||CAPA(l.e)}" alt=""><div class="ct"><b>${esc(l.t.toUpperCase())}</b><span>${esc(l.a)}</span></div></div>`;
 
 /* ---------- estante ---------- */
+const botao=l=>`<button class="lv ${l.ok?'':'off'}" data-livro="${l.k}" style="--c:${l.c}" aria-label="${esc(l.t)}${l.ok?'':', em produção'}"><div class="b3"><div class="fd"></div><div class="fo"></div><div class="lb"><span>${esc(l.t.toUpperCase())} · ${l.en}</span></div><div class="cp">${capa(l,118)}</div></div><div class="et"><b>${esc(l.t)}</b><span class="${l.ok?'ok':''}">${l.ok?'Disponível':'Em produção'}</span></div></button>`;
+function prateleira(){css();return `<div class="bib"><div class="fila">${PRIV.map(botao).join('')}</div><div class="tab"></div></div>`}
 function estante(){css();const LS=LIVROS.filter(l=>l.e===ETAPA),en=ETAPAS.find(x=>x[0]===ETAPA)[1],prontas=LS.filter(l=>l.ok).length;
  return `<div class="bib"><div class="top"><div class="logo">Mentoria <b>PAS</b></div><a class="pill" href="#inicio">Voltar</a></div>
 <h1>Estante <b>${en}</b></h1><p class="sub">Toque num livro para abrir e folhear. Cada capítulo termina com as questões do PAS sobre o tema, direto no banco de questões.</p>
 <div class="et-tabs" role="group" aria-label="Etapa">${ETAPAS.map(([e,n])=>{const k=LIVROS.filter(l=>l.e===e&&l.ok).length;return `<button data-bib-etapa="${e}" aria-pressed="${e===ETAPA}">${n}<small>${k?k+' prontas':'em breve'}</small></button>`}).join('')}</div>
 <div class="prog"><b style="font-size:22px;font-weight:800">${prontas}/${LS.length}</b> <span style="color:#A5ABBD;font-size:13px">apostilas prontas do ${en}</span><div class="bar"><i style="width:${100*prontas/LS.length}%"></i></div></div>
-${PRAT.map(p=>{const ls=LS.filter(l=>l.p===p);return `<section class="pr"><h2>${esc(p)}</h2><div class="fila">${ls.map(l=>`<button class="lv ${l.ok?'':'off'}" data-livro="${l.k}" style="--c:${l.c}" aria-label="${esc(l.t)}${l.ok?'':', em produção'}"><div class="b3"><div class="fd"></div><div class="fo"></div><div class="lb"><span>${esc(l.t.toUpperCase())} · ${l.en}</span></div><div class="cp">${capa(l,118)}</div></div><div class="et"><b>${esc(l.t)}</b><span class="${l.ok?'ok':''}">${l.ok?'Disponível':'Em produção'}</span></div></button>`).join('')}</div><div class="tab"></div></section>`}).join('')}</div>`}
+${PRAT.map(p=>{const ls=LS.filter(l=>l.p===p);return `<section class="pr"><h2>${esc(p)}</h2><div class="fila">${ls.map(botao).join('')}</div><div class="tab"></div></section>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bib-etapa]');if(!b)return;ETAPA=b.dataset.bibEtapa;try{localStorage.setItem('mpas_bib_etapa',ETAPA)}catch(x){}const el=document.querySelector('.bib');if(el)el.outerHTML=estante()});
 
 /* ---------- paginação ---------- */
@@ -185,7 +190,7 @@ const CACHE={};
 function dims(mode){return mode==='p'?{W:430,H:Math.round(430*Math.min(1.75,Math.max(1.42,(innerHeight-170)/(innerWidth-12)))),PX:24,PY:24}:{W:560,H:792,PX:38,PY:34}}
 async function fonts(){try{await Promise.all(['400 14px Inter','700 14px Inter','800 14px Inter','400 20px Anton','700 12px Poppins','400 16px "MP Math"'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}}
 async function paginar(l,mode){const key=l.k+'|'+mode;if(CACHE[key])return CACHE[key];
- const html=await fetch(BASE+'livros/'+l.k+'.html').then(r=>{if(!r.ok)throw new Error('Não foi possível abrir a apostila.');return r.text()});
+ const html=l.html!=null?l.html:await fetch(BASE+'livros/'+l.k+'.html').then(r=>{if(!r.ok)throw new Error('Não foi possível abrir a apostila.');return r.text()});
  await fonts();
  const d=dims(mode),PIH=d.H-d.PY-44;
  const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;--pw:${d.W}px;--ph:${d.H}px;--px:${d.PX}px;--py:${d.PY}px;--pih:${PIH}px`;document.body.appendChild(host);
@@ -206,6 +211,9 @@ async function paginar(l,mode){const key=l.k+'|'+mode;if(CACHE[key])return CACHE
   const pp=dividir(el);if(pp){pp.forEach(por);return}
   cur.appendChild(el);const h=el.offsetHeight;if(h>PIH){el.style.zoom=(PIH/h*0.98).toFixed(3)}};
  const flat=el=>{if(el.matches('.treino,.cols'))return [...el.children].flatMap(flat);return [el]};
+ /* livros particulares: fórmula ou tabela mais larga que a página encolhe até caber */
+ if(l.html!=null){const m=document.createElement('div');m.className='pg';m.innerHTML='<div class="pgin"></div>';host.appendChild(m);const z=m.firstChild;z.appendChild(src);
+  src.querySelectorAll('.fm,table').forEach(e=>{const w=e.tagName==='TABLE'?e.parentElement.clientWidth-(parseFloat(getComputedStyle(e.parentElement).paddingLeft)||0)*2:e.clientWidth,s=e.scrollWidth>e.offsetWidth?e.scrollWidth:e.offsetWidth;if(s>w+1)e.style.zoom=Math.max(.5,w/s*.98).toFixed(3)});m.remove()}
  [...src.children].forEach((sec,i)=>{novo();if(sec.dataset.t)caps.push({t:sec.dataset.t,p:pages.length-1});
   [...sec.children].flatMap(flat).forEach(b=>{if(b.matches('.treino>h2,h2')&&b.parentElement&&b.parentElement.classList.contains('treino'))b.classList.add('treino-h');por(b)})});
  /* limpa páginas vazias */
@@ -272,7 +280,7 @@ function vai(alvo,anim=true){alvo=Math.max(0,Math.min(nSpreads()-1,alvo));if(alv
   if(fwd){S.innerHTML=pagHtml(nw[0]);p=fase(0,'left center',pagHtml(old[0]),0,-90,'ease-in')}
   else{p=fase(0,'left center',pagHtml(nw[0]),-90,0,'ease-out')}}
  p.then(fim,fim)}
-async function abrir(id,pagina){const l=LIVROS.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;css();fechar(true);
+async function abrir(id,pagina){const l=LIVROS.find(x=>x.k===id)||PRIV.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;css();fechar(true);
  const el=document.createElement('div');el.className='ld';el.setAttribute('role','dialog');el.setAttribute('aria-label','Apostila de '+l.t);
  el.innerHTML=`<div class="ld-top"><div class="tt"><small>${esc(l.t)} · ${l.en}</small><b>Abrindo…</b></div>
 <button class="ld-bt" data-a="fita">${I.fita}<span class="lt">Marcar página</span></button><button class="ld-bt" data-a="zoom">${I.zoom}<span class="lt">Ampliar</span></button><button class="ld-bt" data-a="sum">${I.sum}<span class="lt">Sumário</span></button><button class="ld-bt x" data-a="x" aria-label="Fechar">${I.x}</button></div>
@@ -290,6 +298,7 @@ async function montar(pagina){const el=R.el,st0=el.querySelector('.ld-st');const
  const bk=el.querySelector('.ld-bk');bk.style.setProperty('--pw',R.d.W+'px');bk.style.setProperty('--ph',R.d.H+'px');bk.style.setProperty('--px',R.d.PX+'px');bk.style.setProperty('--py',R.d.PY+'px');bk.style.setProperty('--pih',(R.d.H-R.d.PY-44)+'px');
  el.querySelector('.ld-sum ol').innerHTML=caps.map((c,k)=>`<li><button data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>pág. ${c.p+1}</em></button></li>`).join('');
  el.querySelector('.ld-load').remove();
+ if(typeof pagina==='string'){const c=caps.find(x=>x.t===pagina);pagina=c?c.p:null}
  const ini=pagina!=null?pagina:(st.get('pos_'+R.l.k)||0);R.s=spreadOf(Math.min(ini,R.all.length-1));layout();desenha()}
 function bind(el){
  el.addEventListener('click',e=>{const t=e.target;
@@ -300,7 +309,7 @@ function bind(el){
   if(a==='zoom'){R.zoom=!R.zoom;el.querySelector('.ld-st').classList.toggle('zoom',R.zoom);el.querySelector('[data-a=zoom] .lt').textContent=R.zoom?'Reduzir':'Ampliar';layout();return}
   if(a==='fita'){const ps=pagesOf(R.s).filter(i=>i>=0&&i<R.all.length);if(ps.includes(R.fita)){R.fita=null}else{R.fita=ps[ps.length-1]}st.set('fita_'+R.l.k,R.fita);desenha();return}
   const go=t.closest('[data-go]');if(go){el.querySelector('.ld-sum').classList.remove('on');vai(spreadOf(+go.dataset.go),false);return}
-  const chip=t.closest('.bq-r i');if(chip){const bx=chip.closest('.bq');treinar(bx,+chip.closest('.bq-r').dataset.y,+chip.textContent);return}
+  const chip=t.closest('.bq-r i');if(chip){const bx=chip.closest('.bq');treinar(bx,+chip.closest('.bq-r').dataset.y,+chip.textContent,chip.dataset.q);return}
   const go2=t.closest('.bq-go');if(go2){treinar(go2.closest('.bq'));return}
   if(el.querySelector('.ld-sum.on')&&!t.closest('.ld-sum'))el.querySelector('.ld-sum').classList.remove('on')});
  el.querySelector('.ld-bot input').addEventListener('input',e=>vai(+e.target.value,false));
@@ -309,11 +318,12 @@ function bind(el){
  sg.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))vai(R.s+(dx<0?1:-1))},{passive:true});
  R.onkey=e=>{if(!R)return;if(e.key==='ArrowRight')vai(R.s+1);if(e.key==='ArrowLeft')vai(R.s-1);if(e.key==='Escape')fechar()};document.addEventListener('keydown',R.onkey);
  R.onrs=()=>{if(!R||!R.all)return;layout()};addEventListener('resize',R.onrs)}
-function treinar(bx,y,n){let f=[],ids=null;try{f=JSON.parse(bx.dataset.f)}catch(e){}try{if(bx.dataset.i)ids=JSON.parse(bx.dataset.i)}catch(e){}
+function treinar(bx,y,n,q){if(R.l.treinar){const f=R.l.treinar,o={lista:bx.dataset.s,sim:bx.dataset.sim,q,volta:{id:R.l.k,p:pagesOf(R.s).filter(i=>i>=0)[0]}};fechar();f(o);return}
+ let f=[],ids=null;try{f=JSON.parse(bx.dataset.f)}catch(e){}try{if(bx.dataset.i)ids=JSON.parse(bx.dataset.i)}catch(e){}
  if(!ids)ids=[...bx.querySelectorAll('.bq-r')].flatMap(rw=>[...rw.querySelectorAll('i')].map(i=>[+rw.dataset.y,+i.textContent]));
  const nome=bx.dataset.nome||(bx.querySelector('p strong')||{}).textContent||'';const pr=bx.dataset.p||R.l.e;
  const volta={id:R.l.k,p:pagesOf(R.s).filter(i=>i>=0)[0]};fechar();
  if(window.MPTreinar)window.MPTreinar({f,y,n,p:pr,volta,ids,nome})}
 function fechar(silencioso){if(!R)return;document.removeEventListener('keydown',R.onkey);removeEventListener('resize',R.onrs);R.el.remove();R=null;document.body.style.overflow=''}
-window.MPLivros={estante,abrir,fechar,LIVROS};
+window.MPLivros={estante,abrir,fechar,LIVROS,registrar,prateleira};
 })();
