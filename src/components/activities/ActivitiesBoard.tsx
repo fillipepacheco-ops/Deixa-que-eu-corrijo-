@@ -1,8 +1,13 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Check, Loader2, Minus, Pencil, Plus, Table2, Trash2, X } from "lucide-react";
+import { Check, FileSpreadsheet, Loader2, Minus, Pencil, Plus, Table2, Trash2, X } from "lucide-react";
 import { activityScore, valuePerActivity } from "@/lib/activities/score";
+import { gradeRows, gradesToCopy, gradesToCsv } from "@/lib/activities/export";
+import { columnText, formatRaw } from "@/lib/results/diary";
+import { fileTitle } from "@/lib/assessment/header";
+import { CopyButton } from "@/components/results/CopyButton";
+import { canShareFiles, download, share } from "@/components/assessments/FileButton";
 import { addActivity, createControl, deleteActivity, deleteControl, renameActivity, setDeliveries, updateControl } from "@/services/activities";
 import type { ControlData } from "@/services/activities-data";
 
@@ -79,6 +84,7 @@ export function ActivitiesBoard({
         <ControlView
           key={ctrl.id}
           ctrl={ctrl}
+          termLabel={termLabel}
           students={students}
           onError={setError}
           onChange={(p) => patchCtrl(ctrl.id, p)}
@@ -145,12 +151,14 @@ function ControlForm({
 
 function ControlView({
   ctrl,
+  termLabel,
   students,
   onChange,
   onError,
   onDeleted,
 }: {
   ctrl: ControlData;
+  termLabel: string;
   students: Student[];
   onChange: (p: (c: ControlData) => ControlData) => void;
   onError: (m: string) => void;
@@ -233,8 +241,10 @@ function ControlView({
             <div className="min-w-0 flex-1">
               <p className="text-[19px] font-extrabold">{ctrl.title}</p>
               <p className="text-[13px] text-brand-100/90">
-                Vale {num(ctrl.points)} pontos · {total} {total === 1 ? "atividade" : "atividades"}
-                {total > 0 && ` · cada uma vale ${num(valuePerActivity(ctrl.points, total))}`}
+                {num(ctrl.points)} {ctrl.points === 1 ? "ponto" : "pontos"} no total
+                {total === 0 && ", divididos entre as atividades que você lançar"}
+                {total === 1 && ` · 1 atividade até agora. Ao lançar a 2ª, cada uma passa a valer ${num(valuePerActivity(ctrl.points, 2))}`}
+                {total > 1 && ` ÷ ${total} atividades = ${num(valuePerActivity(ctrl.points, total))} cada uma`}
               </p>
             </div>
             <button type="button" onClick={() => setEditing(true)} className="grid h-9 w-9 place-items-center rounded-xl bg-white/15" aria-label="Editar">
@@ -298,7 +308,10 @@ function ControlView({
           Nenhuma atividade ainda. Toque em <b>Nova atividade</b> sempre que passar uma atividade para a turma.
         </div>
       ) : view === "tabela" ? (
-        <TableView ctrl={ctrl} students={students} scoreOf={scoreOf} onMark={mark} />
+        <>
+          <ExportGrades ctrl={ctrl} termLabel={termLabel} students={students} scoreOf={scoreOf} />
+          <TableView ctrl={ctrl} students={students} scoreOf={scoreOf} onMark={mark} />
+        </>
       ) : act ? (
         <>
           <ActivityHeader
@@ -416,6 +429,35 @@ function ActivityHeader({
   );
 }
 
+/** Nome completo e nota para lançar em outro sistema (EducaDF, sistema da escola...). */
+function ExportGrades({ ctrl, termLabel, students, scoreOf }: { ctrl: ControlData; termLabel: string; students: Student[]; scoreOf: (sid: string) => number | null }) {
+  const score = (s: Student) => scoreOf(s.id);
+  const saveSheet = () => {
+    const file = new File([gradesToCsv(students, score)], `${fileTitle(ctrl.title, termLabel, "Notas")}.csv`, { type: "text/csv" });
+    if (window.matchMedia("(pointer: coarse)").matches && canShareFiles(file)) void share(file);
+    else download(file);
+  };
+  return (
+    <div className="mb-3 rounded-2xl border border-line bg-white p-3">
+      <p className="text-[15px] font-extrabold text-brand-900">Lançar em outro sistema</p>
+      <p className="mb-2.5 text-[12px] text-muted">Nome completo e nota de {students.length} {students.length === 1 ? "aluno" : "alunos"}, na ordem da lista. Decimal com ponto (8.2).</p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <CopyButton primary text={() => gradesToCopy(students, score)} label="Copiar nome e nota" hint="Um aluno por linha" />
+        <CopyButton text={() => columnText(gradeRows(students, score).map((r) => r[1]))} label="Copiar só as notas" hint="Uma nota por linha" />
+        <button type="button" onClick={saveSheet} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-3.5 text-left text-brand-900 transition hover:border-brand-200 active:scale-[0.98]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-brand-700 to-brand-900 text-white">
+            <FileSpreadsheet size={22} />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-bold">Planilha (Excel)</span>
+            <span className="block text-[12px] text-muted">Colunas Aluno e Nota</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function TableView({
   ctrl,
   students,
@@ -448,8 +490,8 @@ function TableView({
             const sc = scoreOf(s.id);
             return (
               <tr key={s.id} className="border-t border-line">
-                <td className="sticky left-0 z-10 max-w-[180px] truncate bg-white px-3 py-1.5 font-semibold text-brand-900">
-                  <span className="mr-1.5 text-muted">{s.roll_number ?? ""}</span>
+                <td className="sticky left-0 z-10 min-w-[150px] max-w-[190px] break-words bg-white leading-tight px-3 py-1.5 font-semibold text-brand-900">
+                  {s.roll_number != null && <span className="mr-1.5 text-muted">{s.roll_number}</span>}
                   {s.name}
                 </td>
                 {ctrl.activities.map((a) => {
@@ -467,7 +509,7 @@ function TableView({
                     </td>
                   );
                 })}
-                <td className="px-3 py-1.5 text-right text-[15px] font-extrabold tabular-nums text-brand-900">{sc === null ? "—" : num(sc)}</td>
+                <td className="px-3 py-1.5 text-right text-[15px] font-extrabold tabular-nums text-brand-900">{sc === null ? "—" : formatRaw(sc, ".")}</td>
               </tr>
             );
           })}
