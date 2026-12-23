@@ -9,6 +9,7 @@ import { signOut } from "@/services/auth";
 import { NAV, type NavItem } from "./nav";
 import { SchoolSwitcher } from "./SchoolSwitcher";
 import { Presence } from "./Presence";
+import { PullToRefresh } from "./PullToRefresh";
 
 function NavLink({ item, active, onClick }: { item: NavItem; active: boolean; onClick?: () => void }) {
   const Icon = item.icon;
@@ -116,6 +117,7 @@ export function AppShell({
         </div>
       )}
 
+      <PullToRefresh />
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
         {banner}
         {children}
