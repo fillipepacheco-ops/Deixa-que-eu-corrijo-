@@ -2,10 +2,10 @@
    Este arquivo é só a tela. O conteúdo fica em sedf/*.bin, cifrado, e a chave vem do banco, onde a regra de acesso (RLS)
    só entrega a linha do próprio usuário. Gerado por ferramentas/sedf_build.mjs. */
 export default function abrirSedf(ctx){
-const {sb,app,base,chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC}=ctx;
+const {retorno,sb,app,base,chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC}=ctx;
 const fimEscuta=new AbortController();
 let B=null,Q=new Map(),carga=null,erro=false,vivo=true;
-let resp=[],sims=[],tela='home',M=store.get('sedf_sim',null),L=store.get('sedf_lista',null),relogio=null;
+let resp=[],sims=[],tela=retorno?.sedf||'home',M=store.get('sedf_sim',null),L=store.get('sedf_lista',null),relogio=null;
 const F=Object.assign({o:'todas',s:'todas'},store.get('sedf_filtro',{}));
 const META=30;
 const vale=q=>q.h||q.g;                       /* a lei mudou depois de algumas provas: corrige pela regra de hoje */
@@ -21,17 +21,20 @@ async function arquivo(nome,k){
   const b=await pega(u).catch(()=>pega(reserva));
   const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
   return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
+/* arrastar para atualizar: busca de novo só as respostas e os simulados feitos */
+async function atualizar(){if(!B)return;await enviar();const [r,s]=await Promise.all(MEUS());resp=[...fila(),...r];sims=s}
+const MEUS=()=>[todas('sedf_respostas','questao,marcou,acertou,criado_em'),todas('sedf_simulados','simulado,certos,errados,brancos,duracao_seg,criado_em')];
 async function todas(tabela,campos){const r=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tabela).select(campos).order('criado_em',{ascending:false}).order('id',{ascending:false}).range(i,i+999);if(error)throw error;r.push(...data);if(data.length<1000)return r}}
 function carregar(){if(carga)return;erro=false;
   carga=(async()=>{const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chave),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
     await enviar();
-    const [b,mat,dem,r,s]=await Promise.all([arquivo('banco',k),arquivo('mat',k),arquivo('demais',k),todas('sedf_respostas','questao,marcou,acertou,criado_em'),todas('sedf_simulados','simulado,certos,errados,brancos,duracao_seg,criado_em')]);
+    const [b,mat,dem,r,s]=await Promise.all([arquivo('banco',k),arquivo('mat',k),arquivo('demais',k),...MEUS()]);
     if(!vivo)return;
     B=b;Q=new Map(b.qs.map(q=>[q.i,q]));resp=[...fila(),...r];sims=s;
     if(L&&!L.ids.every(i=>Q.has(i))){L=null;salvaL()}
     if(M&&!(B.sims.some(x=>x.id===M.id)&&Object.keys(M.r).every(i=>Q.has(i)))){M=null;salvaM()}
     window.MPLivros.registrar([mat,dem].map(l=>({k:'sedf-'+l.k,e:'sedf',en:'SEDF 2027',t:l.t,a:l.a,html:l.html,capa:l.capa,c:l.k==='mat'?'#1BA65E':'#E72F77',treinar})));
-    render()})().catch(e=>{console.warn(e);carga=null;erro=true;if(vivo)render()})}
+    render();if(retorno?.livro?.startsWith('sedf-')){window.MPLivros.abrir(retorno.livro);retorno.livro=null}})().catch(e=>{console.warn(e);carga=null;erro=true;if(vivo)render()})}
 
 /* ---------- respostas: guarda no aparelho e envia; se a internet cair, envia depois ---------- */
 const fila=()=>store.get('sedf_pend',[]).slice().reverse();
@@ -173,5 +176,5 @@ function tela_(){clearInterval(relogio);
   if(!B){if(!erro)carregar();return `<div class="top"><div class="logo">Estudo <b>SEDF</b></div><a class="pill" href="#inicio">Voltar</a></div>`+(erro?'<div class="card empty"><h2 style="font-size:24px">Não foi possível abrir sua área</h2><p class="mut">Confira a internet.</p><button class="pill dark" data-sd="tentar">Tentar de novo</button></div>':'<div class="card empty"><p style="font-weight:800">Abrindo sua área de estudo…</p></div>')}
   if(tela==='sim'&&M&&!M.fim)relogio=setInterval(()=>{const c=document.getElementById('sdClock');if(c)c.textContent=clock(Date.now()-M.ini);else clearInterval(relogio)},1000);
   return T[tela]()}
-return {tela:tela_,sair(){vivo=false;clearInterval(relogio);fimEscuta.abort();css.remove();window.MPLivros?.fechar();window.MPLivros?.registrar([])}};
+return {tela:tela_,atualizar,onde:()=>tela,sair(){vivo=false;clearInterval(relogio);fimEscuta.abort();css.remove();window.MPLivros?.fechar();window.MPLivros?.registrar([])}};
 }

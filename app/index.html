@@ -195,6 +195,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pv:-webkit-full-screen{border-radius:0;width:100vw;height:100vh;aspect-ratio:auto;border:0;box-shadow:none}
 .pv.pv-full{position:fixed;inset:0;z-index:9999;border-radius:0;aspect-ratio:auto;width:100vw;height:100dvh;border:0;box-shadow:none}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#141A2C;color:#fff;padding:12px 18px;border-radius:18px;font-weight:700;z-index:10000;max-width:90vw;text-align:center;border:var(--ouroB);box-shadow:0 0 30px rgba(249,210,60,.25)}
+/* arrastar para atualizar */
+html{overscroll-behavior-y:contain}
+.puxa{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-70px);opacity:0;z-index:10001;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:92vw;padding:9px 16px 9px 12px;border-radius:999px;background:#141A2C;border:var(--ouroB);box-shadow:0 0 24px rgba(249,210,60,.25);color:#fff;font-size:14px;font-weight:700}
+.puxa svg{width:20px;height:20px;flex:none;color:var(--y);transition:transform .2s}.puxa.vira svg{transform:rotate(180deg)}.puxa.gira svg{animation:puxa .8s linear infinite}
+@keyframes puxa{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.puxa.gira svg{animation-duration:3s}}
 /* Boas-vindas */
 body.entrada::before{background:radial-gradient(110% 30% at 0% 0%,rgba(249,210,60,.85),rgba(249,210,60,.5) 30%,rgba(249,210,60,.16) 65%,transparent),radial-gradient(100% 46% at 50% 0%,rgba(249,210,60,.95),rgba(249,210,60,.42) 42%,transparent 100%),var(--bg)}
 body.entrada .app{padding-bottom:24px}
@@ -406,17 +411,18 @@ const META=20;
 let SEDF=null;
 function fechaSedf(){SEDF?.sair();SEDF=null;delete V.sedf}
 async function ligaSedf(){try{const {data}=await sb.from('sedf_acesso').select('chave').eq('user_id',S.user.id).maybeSingle();if(!data)return;
-  const m=await import('%%MPBASE%%sedf.js');fechaSedf();SEDF=m.default({sb,app,base:'%%MPBASE%%',chave:data.chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC});V.sedf=SEDF.tela}catch(e){console.warn(e)}}
+  const m=await import('%%MPBASE%%sedf.js');fechaSedf();SEDF=m.default({retorno:VOLTA,sb,app,base:'%%MPBASE%%',chave:data.chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC});V.sedf=SEDF.tela}catch(e){console.warn(e)}}
 
 /* ---------- dados do usuário ---------- */
-async function loadUser(){fechaSedf();const uid=S.user.id;
+/* de_novo: atualização pedida na tela. Se a internet falhar, mantém o que já estava carregado. */
+async function loadUser(de_novo){if(!de_novo)fechaSedf();const uid=S.user.id;
   const [p,r,s,pl,au]=await Promise.all([sb.from('perfis').select('*').eq('id',uid).maybeSingle(),Promise.resolve(null),sb.from('simulados').select('*').eq('user_id',uid).order('criado_em',{ascending:false}).limit(50),sb.from('plano_conteudos').select('*').order('criado_em'),sb.from('aulas').select('*').order('etapa').order('ordem')]);
-  const vv=await sb.from('aulas_vistas').select('aula_id,pct,trechos,posicao,concluida').eq('user_id',uid);S.vistas={};S.vinfo={};(vv.data||[]).forEach(v=>{S.vistas[v.aula_id]=v.pct;S.vinfo[v.aula_id]={t:v.trechos||'',pos:Number(v.posicao)||0,ok:!!v.concluida}});
+  const vv=await sb.from('aulas_vistas').select('aula_id,pct,trechos,posicao,concluida').eq('user_id',uid);if(de_novo){const f=[p,s,pl,au,vv].find(x=>x.error);if(f)throw f.error;if(!p.data)throw new Error('perfil')}S.vistas={};S.vinfo={};(vv.data||[]).forEach(v=>{S.vistas[v.aula_id]=v.pct;S.vinfo[v.aula_id]={t:v.trechos||'',pos:Number(v.posicao)||0,ok:!!v.concluida}});
   S.perfil=p.data;if(!S.perfil){await new Promise(r=>setTimeout(r,800));S.perfil=(await sb.from('perfis').select('*').eq('id',uid).maybeSingle()).data}S.simulados=s.data||[];S.plano=pl.data||[];S.aulas=au.data||[];
   let q=sb.from('respostas').select('questao,prova,disciplina,conteudo,assunto,acertou,origem,criado_em').eq('user_id',uid).order('criado_em',{ascending:false}).limit(5000);
   if(S.perfil?.zerado_em)q=q.gt('criado_em',S.perfil.zerado_em);
-  S.minhas=(await q).data||[];
-  if(isProf())await ligaSedf();
+  const mm=await q;if(de_novo&&mm.error)throw mm.error;S.minhas=mm.data||[];
+  if(isProf()){if(de_novo&&SEDF)await SEDF.atualizar();else await ligaSedf()}
   sb.from('perfis').update({ultimo_acesso:new Date().toISOString()}).eq('id',uid).then(()=>{})}
 
 /* ---------- telas ---------- */
@@ -678,7 +684,7 @@ ${obras}
 <button class="pill flat" data-act="zerar" style="width:100%;margin-top:10px">Zerar meus números</button><p class="small" style="text-align:center;margin-top:2px">Zera só a sua tela. Seu professor continua vendo o seu histórico.</p></div></div>`};
 
 /* ---------- painel do professor ---------- */
-async function loadPainel(){const [a,c,v]=await Promise.all([sb.rpc('painel_alunos'),sb.rpc('painel_conteudos'),sb.from('aulas_vistas').select('aula_id,concluida')]);S.vistasTurma={};(v.data||[]).forEach(x=>{if(x.concluida)S.vistasTurma[x.aula_id]=(S.vistasTurma[x.aula_id]||0)+1});S.painel=a.error?{err:a.error.message}:a.data;S.conteudos=c.data||[];if(S.route==='professor')render()}
+async function loadPainel(semTela){const [a,c,v]=await Promise.all([sb.rpc('painel_alunos'),sb.rpc('painel_conteudos'),sb.from('aulas_vistas').select('aula_id,concluida')]);S.vistasTurma={};(v.data||[]).forEach(x=>{if(x.concluida)S.vistasTurma[x.aula_id]=(S.vistasTurma[x.aula_id]||0)+1});S.painel=a.error?{err:a.error.message}:a.data;S.conteudos=c.data||[];if(S.route==='professor'&&!semTela)render()}
 const SITC={'Em dia':'#F9D23C','Atenção':'#8FA3D9','Parado':'#C2334B'};
 V.professor=()=>{if(!isProf())return `<div class="card empty" style="max-width:480px;margin:40px auto"><h2 style="font-size:26px">Área do professor</h2><p>Só o professor vê o desempenho da turma.</p><a class="pill dark" href="#inicio">Voltar</a></div>`;
   if(S.painel==null){loadPainel();}
@@ -734,6 +740,9 @@ V.biblioteca=()=>window.MPLivros?window.MPLivros.estante():'<div class="card emp
 window.MPTreinar=({f,y,n,p,volta,ids,nome})=>{S.volta=volta||S.volta;const g=(f&&f[0])||['','',''];const pv=p||'pas1';if(ids&&ids.length)Object.assign(QF,{mode:'lista',p:pv,lista:{nome:nome||'',ids,res:{},fim:false}});else Object.assign(QF,{mode:'livre',p:pv,d:g[0]||'',t:g[1]||'',u:g[2]||''});saveQF();S.forceQ=y&&n?{y,n,p:pv,f:f||[]}:null;QCUR=null;QPICK=null;if(location.hash==='#questoes')render();else location.hash='questoes'};
 
 /* ---------- roteador ---------- */
+/* volta ao mesmo lugar depois de recarregar para uma versão nova */
+const VOLTA=(()=>{try{const v=JSON.parse(sessionStorage.getItem('mpas_volta'));sessionStorage.removeItem('mpas_volta');return v}catch(e){return null}})();
+if(VOLTA)for(const k of ['ptab','aulaEtapa','aulaMod'])if(VOLTA[k])S[k]=VOLTA[k];
 const ICON={professor:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',aulas:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',plano:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',questoes:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',simulado:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'};
 const TABS=[['inicio','Início'],['aulas','Obras'],['plano','Plano'],['questoes','Questões'],['simulado','Simulado']];
 const tema=()=>document.body.classList.toggle('entrada',S.route==='entrar');
@@ -822,11 +831,42 @@ app.addEventListener('click',async e=>{const t=e.target.closest('button,a[data-s
 app.addEventListener('change',e=>{const id=e.target.id;if(PV&&id==='pvSeek'){const d=PV.p.getDuration()||0;PV.p.seekTo(pvClamp(d*e.target.value/1000),true);PV.last=null;PV.drag=false;return}if(PV&&id==='pvRate'){PV.p.setPlaybackRate(+e.target.value);return}if(id==='qD'||id==='qT'||id==='qU'){if(id==='qD'){QF.d=e.target.value;QF.t='';QF.u=''}if(id==='qT'){QF.t=e.target.value;QF.u=''}if(id==='qU')QF.u=e.target.value;saveQF();nextQ();render()}});
 addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
+/* ---------- arrastar para baixo para atualizar ---------- */
+/* Busca os dados de novo sem sair da tela. Se houver versão nova do app, recarrega e volta para o mesmo lugar.
+   Com vídeo aberto ou texto digitado, não redesenha a tela, para nada se perder. */
+const digitando=()=>[...app.querySelectorAll('textarea:not([disabled]),input:not([type=range])')].some(e=>e.value!==e.defaultValue);
+async function temVersaoNova(){const eu=(/@([0-9a-f]{40})\//.exec('%%MPBASE%%')||[])[1];if(!eu)return false;
+  const h=await fetch(location.origin+'/',{cache:'no-store'}).then(r=>r.ok?r.text():''),v=(/V='([0-9a-f]{40})'/.exec(h)||[])[1];return !!v&&v!==eu}
+async function atualizarTudo(){const nova=await temVersaoNova();
+  if(nova&&!PV&&!digitando()){sessionStorage.setItem('mpas_volta',JSON.stringify({q:S.route==='questoes'?QCUR?.i:null,pick:QPICK,ptab:S.ptab,aulaEtapa:S.aulaEtapa,aulaMod:S.aulaMod,sedf:S.route==='sedf'?SEDF?.onde():null,livro:window.MPLivros?.aberto()}));location.reload();return 'Abrindo a versão nova…'}
+  if(S.user&&!S.recovery){await loadUser(true);if(S.route==='professor')await loadPainel(true);else S.painel=null;if(S.loadErr)S.loadErr=false;
+    if(!PV&&!digitando())render()}
+  return nova?'Há uma versão nova. Termine aqui e arraste de novo.':'Atualizado'}
+(()=>{const el=document.createElement('div');el.className='puxa';el.setAttribute('role','status');document.body.appendChild(el);
+  const ALVO=60;let y0=null,x0=0,puxando=false,d=0,ocupado=false;
+  const pinta=(t,cls)=>{el.className='puxa '+(cls||'');const h=SVG(cls==='ok'?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':cls==='gira'?'<path d="M21 12a9 9 0 1 1-6.2-8.6"/>':'<path d="M12 5v14M6 13l6 6 6-6"/>')+'<span>'+esc(t)+'</span>';if(el.innerHTML!==h)el.innerHTML=h};
+  const poe=(v,solta)=>{el.style.transition=solta?'transform .25s,opacity .25s':'none';el.style.transform=`translate(-50%,${v-70}px)`;el.style.opacity=v>4?1:0};
+  const serve=t=>{if(ocupado||!t.closest||t.closest('input[type=range],textarea,select,.pv-full,.ld-sum,.ld-st.zoom')||document.fullscreenElement||document.webkitFullscreenElement)return false;
+    if(!t.closest('.ld')&&(document.scrollingElement||document.documentElement).scrollTop>0)return false;
+    for(let e=t;e&&e!==document.body;e=e.parentElement)if(e.scrollTop>0)return false;return true};
+  const larga=()=>{y0=null;puxando=false;d=0};
+  document.addEventListener('touchstart',e=>{larga();if(e.touches.length!==1||!serve(e.target))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0==null)return;if(e.touches.length!==1){larga();poe(0,true);return}
+    const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(!puxando){if(Math.abs(dy)<8&&dx<8)return;if(dy<=0||dx>dy*.7||!e.cancelable){y0=null;return}puxando=true}
+    if(e.cancelable)e.preventDefault();d=Math.max(0,Math.min(96,dy*.5));pinta(d>=ALVO?'Solte para atualizar':'Arraste para atualizar',d>=ALVO?'vira':'');poe(d)},{passive:false});
+  document.addEventListener('touchcancel',()=>{if(puxando)poe(0,true);larga()});
+  document.addEventListener('touchend',async()=>{if(!puxando){larga();return}const vai=d>=ALVO;larga();if(!vai){poe(0,true);return}
+    ocupado=true;pinta('Atualizando…','gira');poe(ALVO+14,true);let msg,cls='ok';
+    try{[msg]=await Promise.all([Promise.race([atualizarTudo(),new Promise((_,n)=>setTimeout(()=>n(new Error('demorou')),15000))]),new Promise(r=>setTimeout(r,500))])}
+    catch(e){console.warn(e);msg='Não deu para atualizar. Confira a internet.';cls=''}
+    pinta(msg,cls);await new Promise(r=>setTimeout(r,msg==='Atualizado'?700:2200));poe(0,true);ocupado=false})})();
+
 /* ---------- sessão ---------- */
 let booted=false;
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY')S.recovery=true;const u=session?.user||null;const changed=(u?.id)!==(S.user?.id);S.user=u;
   if(!u){fechaSedf();S.perfil=null;S.minhas=[];render();return}
-  if(changed||!booted){booted=true;setTimeout(async()=>{await loadUser();if(isProf()&&!location.hash)location.hash='professor';render()},0)}});
+  if(changed||!booted){booted=true;setTimeout(async()=>{await loadUser();if(isProf()&&!location.hash)location.hash='professor';if(VOLTA?.q&&!S.banco){loadBanco();S.loading?.then(()=>{const q=S.banco?.find(x=>x.i===VOLTA.q);if(q){QCUR=q;QPICK=VOLTA.pick??null;render()}})}render();if(VOLTA?.livro&&!VOLTA.livro.startsWith('sedf-'))window.MPLivros?.abrir(VOLTA.livro)},0)}});
 sb.auth.getSession().then(({data})=>{if(!data.session)render()});
 </script>
 </body>
