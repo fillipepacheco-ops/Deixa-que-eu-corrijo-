@@ -39,7 +39,10 @@ const tex = (m, bloco) => katex.renderToString(bloco ? m : m.replace(/\\frac/g, 
   .replace(/<annotation[\s\S]*?<\/annotation>/, '').replace(/<\/?semantics>/g, '').replace(' xmlns="http://www.w3.org/1998/Math/MathML"', '')
   /* espaço em volta de sen, cos, log...: o navegador não põe sozinho */
   .replace(/<mi(?: mathvariant="normal")?>([a-zA-Zç]{2,})<\/mi>/g, '<mspace width=".14em"/><mi>$1</mi>').replace(/<mo>\u2061<\/mo>/g, '<mspace width=".14em"/>')
-  .replace(/<(msup|msub|msubsup|munder)><mspace width="[^"]+"\/>/g, '<mspace width=".14em"/><$1>');
+  .replace(/<(msup|msub|msubsup|munder)><mspace width="[^"]+"\/>/g, '<mspace width=".14em"/><$1>')
+  /* barras de determinante: a fonte não estica o traço, então viram borda da tabela */
+  .replace(/<mo [^>]*>[∣|]<\/mo>(<mtable)([^>]*>(?:(?!<\/?mtable)[\s\S])*<\/mtable>)<mo [^>]*>[∣|]<\/mo>/g,
+    (_, a, b) => `<mspace width=".15em"/>${a} style="border-left:1.4px solid;border-right:1.4px solid;padding:0 .25em"${b}<mspace width=".15em"/>`);
 /* As fórmulas saem antes do Markdown e voltam depois, para o Markdown não mexer nelas. */
 function comFormulas(s, usa, f) {
   if (!usa) return f(s);
