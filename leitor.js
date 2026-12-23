@@ -239,6 +239,9 @@ function sumarioPags(caps,d){const PIH=d.H-d.PY-44;
 function spreadOf(i){return R.two?(i===0?0:Math.floor((i+1)/2)):i}
 function pagesOf(s){if(!R.two)return [s];if(s===0)return [-1,0];return [2*s-1,2*s]}
 function nSpreads(){const n=R.all.length;return R.two?Math.floor(n/2)+1:n}
+/* Livros particulares mudam de tamanho a cada atualização: a posição fica guardada como capítulo + página dentro dele. */
+function ref(i){const c=R.l.html!=null&&i!=null?capOf(i):null;return c?{t:c.t,o:i-c.p}:i}
+function acha(x){if(!x||typeof x!=='object')return x;const k=R.caps.findIndex(c=>c.t===x.t);return k<0?0:Math.min(R.caps[k].p+x.o,(R.caps[k+1]?.p??R.all.length)-1)}
 function capOf(i){let c=null;R.caps.forEach(x=>{if(x.p<=i)c=x});return c}
 function layout(){const st=R.el.querySelector('.ld-st'),bk=R.el.querySelector('.ld-bk');const d=R.d;
  const W=st.clientWidth-(R.two?140:(innerWidth<700?16:120)),H=st.clientHeight-20;const bw=R.two?2*d.W:d.W;
@@ -257,7 +260,7 @@ function desenha(){const bk=R.el.querySelector('.ld-bk'),d=R.d;const [a,b]=pages
  R.el.querySelectorAll('.ld-ar.p').forEach(b=>b.disabled=R.s<=0);R.el.querySelectorAll('.ld-ar.n').forEach(b=>b.disabled=R.s>=nSpreads()-1);
  const fb=R.el.querySelector('[data-a=fita]');const tem=ps.includes(R.fita);fb.classList.toggle('on',tem);fb.querySelector('.lt').textContent=tem?'Tirar a fita':'Marcar página';
  R.el.querySelectorAll('.ld-sum button').forEach(x=>x.classList.toggle('cur',capOf(ps[0]??0)?.p===+x.dataset.go));
- st.set('pos_'+R.l.k,ps[0]??0)}
+ st.set('pos_'+R.l.k,ref(ps[0]??0))}
 function vai(alvo,anim=true){alvo=Math.max(0,Math.min(nSpreads()-1,alvo));if(alvo===R.s||R.busy)return;
  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!anim||red||Math.abs(alvo-R.s)>1){R.s=alvo;desenha();return}
@@ -299,7 +302,7 @@ async function montar(pagina){const el=R.el,st0=el.querySelector('.ld-st');const
  el.querySelector('.ld-sum ol').innerHTML=caps.map((c,k)=>`<li><button data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>pág. ${c.p+1}</em></button></li>`).join('');
  el.querySelector('.ld-load').remove();
  if(typeof pagina==='string'){const c=caps.find(x=>x.t===pagina);pagina=c?c.p:null}
- const ini=pagina!=null?pagina:(st.get('pos_'+R.l.k)||0);R.s=spreadOf(Math.min(ini,R.all.length-1));layout();desenha()}
+ R.fita=acha(R.fita);const ini=acha(pagina!=null?pagina:st.get('pos_'+R.l.k))||0;R.s=spreadOf(Math.min(ini,R.all.length-1));layout();desenha()}
 function bind(el){
  el.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('[data-a]')?.dataset.a;
@@ -307,7 +310,7 @@ function bind(el){
   if(a==='p'){vai(R.s-1);return}if(a==='n'){vai(R.s+1);return}
   if(a==='sum'){el.querySelector('.ld-sum').classList.toggle('on');return}
   if(a==='zoom'){R.zoom=!R.zoom;el.querySelector('.ld-st').classList.toggle('zoom',R.zoom);el.querySelector('[data-a=zoom] .lt').textContent=R.zoom?'Reduzir':'Ampliar';layout();return}
-  if(a==='fita'){const ps=pagesOf(R.s).filter(i=>i>=0&&i<R.all.length);if(ps.includes(R.fita)){R.fita=null}else{R.fita=ps[ps.length-1]}st.set('fita_'+R.l.k,R.fita);desenha();return}
+  if(a==='fita'){const ps=pagesOf(R.s).filter(i=>i>=0&&i<R.all.length);if(ps.includes(R.fita)){R.fita=null}else{R.fita=ps[ps.length-1]}st.set('fita_'+R.l.k,ref(R.fita));desenha();return}
   const go=t.closest('[data-go]');if(go){el.querySelector('.ld-sum').classList.remove('on');vai(spreadOf(+go.dataset.go),false);return}
   const chip=t.closest('.bq-r i');if(chip){const bx=chip.closest('.bq');treinar(bx,+chip.closest('.bq-r').dataset.y,+chip.textContent,chip.dataset.q);return}
   const go2=t.closest('.bq-go');if(go2){treinar(go2.closest('.bq'));return}
@@ -318,7 +321,7 @@ function bind(el){
  sg.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))vai(R.s+(dx<0?1:-1))},{passive:true});
  R.onkey=e=>{if(!R)return;if(e.key==='ArrowRight')vai(R.s+1);if(e.key==='ArrowLeft')vai(R.s-1);if(e.key==='Escape')fechar()};document.addEventListener('keydown',R.onkey);
  R.onrs=()=>{if(!R||!R.all)return;layout()};addEventListener('resize',R.onrs)}
-function treinar(bx,y,n,q){if(R.l.treinar){const f=R.l.treinar,o={lista:bx.dataset.s,sim:bx.dataset.sim,q,volta:{id:R.l.k,p:pagesOf(R.s).filter(i=>i>=0)[0]}};fechar();f(o);return}
+function treinar(bx,y,n,q){if(R.l.treinar){const f=R.l.treinar,o={lista:bx.dataset.s,sim:bx.dataset.sim,q,volta:{id:R.l.k,p:ref(pagesOf(R.s).filter(i=>i>=0)[0])}};fechar();f(o);return}
  let f=[],ids=null;try{f=JSON.parse(bx.dataset.f)}catch(e){}try{if(bx.dataset.i)ids=JSON.parse(bx.dataset.i)}catch(e){}
  if(!ids)ids=[...bx.querySelectorAll('.bq-r')].flatMap(rw=>[...rw.querySelectorAll('i')].map(i=>[+rw.dataset.y,+i.textContent]));
  const nome=bx.dataset.nome||(bx.querySelector('p strong')||{}).textContent||'';const pr=bx.dataset.p||R.l.e;

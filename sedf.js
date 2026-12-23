@@ -49,7 +49,7 @@ function ultimas(){const m=new Map();for(const r of resp)if(!m.has(r.questao))m.
 const erradas=u=>[...u].filter(([i,ok])=>!ok&&Q.has(i)).map(([i])=>i);
 const doSimulado=()=>new Set(B.sims.filter(s=>s.tipo==='inedito').flatMap(s=>s.ids));
 function doBanco(){const fora=doSimulado(),u=ultimas();
-  return B.qs.filter(q=>!fora.has(q.i)&&(F.o==='todas'||(F.o==='provas'?q.y:F.o==='ineditas'?!q.y:q.y===+F.o))&&(F.s==='todas'||(F.s==='novas'?!u.has(q.i):u.get(q.i)===false)))}
+  return B.qs.filter(q=>!fora.has(q.i)&&(F.o==='todas'||(F.o==='provas'?q.y:F.o==='outras'?q.f:F.o==='ineditas'?!q.y&&!q.f:q.y===+F.o))&&(F.s==='todas'||(F.s==='novas'?!u.has(q.i):u.get(q.i)===false)))}
 const temas=qs=>{const m=new Map();qs.forEach(q=>{const k=q.a+'|'+q.tm;if(!m.has(k))m.set(k,[]);m.get(k).push(q)});return m};
 const dias=()=>Math.max(0,Math.ceil((new Date(B.prova+'T00:00:00')-new Date(new Date().toDateString()))/864e5));
 
@@ -66,8 +66,8 @@ function ir(t){tela=t;if(location.hash==='#sedf')render();else location.hash='se
 function embaralha(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function cartao(q,pick,attr,mostra){const g=vale(q),cls=v=>!mostra?(pick===v?'good':''):v===g?'good':v===pick?'bad':'dim';
-  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="tag" style="color:var(--y)">${q.y?`Quadrix · ${q.y} · item ${q.n}`:'Inédita · estilo Quadrix'}</span><span class="small mut" style="font-weight:700">${esc(q.tm)}</span></div>
-${q.x?`<div class="sd-base">${q.x}</div>`:''}<div class="q-st sd-q">${q.s}</div>
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="tag" style="color:var(--y)">${q.y?`Quadrix · SEDF ${q.y} · item ${q.n}`:q.f?`Quadrix · ${esc(q.f)} · item ${q.n}`:'Inédita · estilo Quadrix'}</span><span class="small mut" style="font-weight:700">${esc(q.tm)}</span></div>
+${q.f?`<div class="small mut" style="margin-top:8px;text-align:left">${q.f.startsWith('SEDF')?'Prova da SEDF para outro cargo.':'Questão de outro concurso da Quadrix, fora da SEDF.'}</div>`:''}${q.x?`<div class="sd-base">${q.x}</div>`:''}<div class="q-st sd-q">${q.s}</div>
 <div class="ce">${['C','E'].map(v=>`<button data-sd="${attr}" data-v="${v}" class="${cls(v)}" ${mostra?'disabled':''} aria-pressed="${pick===v}">${CE[v].toUpperCase()}</button>`).join('')}</div></div>`}
 function comentario(q){const mudou=q.h&&q.h!==q.g;return `<div class="card sd-com" style="margin-top:12px"><b style="color:var(--y)">Gabarito: ${CE[vale(q)].toLowerCase()}</b>${mudou?`<div class="aviso" style="margin:10px 0 0">Na prova de ${q.y}, a resposta era <b>${CE[q.g].toLowerCase()}</b>. A regra mudou e hoje é <b>${CE[q.h].toLowerCase()}</b>.</div>`:''}<div class="sd-c">${q.c}</div>
 <button class="pill" data-sd="teoria" data-q="${q.i}" style="width:100%;margin-top:12px">${IC.b.replace('<svg','<svg style="width:18px;height:18px"')}Rever na apostila</button></div>`}
@@ -92,7 +92,7 @@ ${aberta>=0?`<button class="vt l" data-sd="lista"><span class="ci">${SVG('<path 
 <div class="card">${n?`<div class="row" style="gap:16px;flex-wrap:wrap">${donutMulti([{v:ok,c:'#F9D23C'},{v:n-ok,c:'#C2334B'}],120,11,`<b style="font-weight:800;font-size:28px">${pct(ok,n)}%</b>`)}<div style="flex:1 1 150px">${legend([{l:'Acertos',v:ok,c:'#F9D23C'},{l:'Erros',v:n-ok,c:'#C2334B'}])}<p class="small" style="margin:8px 0 0;text-align:left">Saldo no critério da prova: <b>${sinal(2*ok-n)}</b> (cada erro tira um ponto).</p></div></div>${fracos.length?`<h3 style="margin:18px 0 10px;font-size:16px">Onde você mais erra</h3><div class="stack">${hbars(fracos.map(x=>[...x,'#F9D23C']))}</div>`:''}`:'<p class="small mut" style="margin:0;text-align:left">Resolva as primeiras questões e seus números aparecem aqui. Eles ficam separados do seu desempenho no PAS.</p>'}</div>`};
 
 T.banco=()=>{const qs=doBanco(),u=ultimas(),g=temas(qs),chip=(k,v,l)=>`<button class="pill ${F[k]===v?'on':''}" data-sd="filtro" data-k="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`;
-  return topo('Banco Quadrix')+`<div class="chips">${[['todas','Todas'],['provas','Só de provas'],['2025','2025'],['2022','2022'],['2021','2021'],['2018','2018'],['ineditas','Inéditas']].map(x=>chip('o',...x)).join('')}</div>
+  return topo('Banco Quadrix')+`<div class="chips">${[['todas','Todas'],['provas','Provas da SEDF'],['2025','2025'],['2022','2022'],['2021','2021'],['2018','2018'],['outras','Outras provas da Quadrix'],['ineditas','Inéditas']].map(x=>chip('o',...x)).join('')}</div>
 <div class="chips">${[['todas','Feitas ou não'],['novas','Ainda não fiz'],['erradas','Errei por último']].map(x=>chip('s',...x)).join('')}</div>
 ${qs.length?`<button class="pill yel cta" data-sd="todas" style="margin-top:8px">Resolver ${qs.length===1?'1 questão':`as ${qs.length} questões`}</button>`:'<div class="card empty small" style="margin-top:8px">Nenhuma questão com esse filtro.</div>'}
 ${['Matemática','Demais disciplinas'].map(a=>{const l=[...g].filter(([k])=>k.startsWith(a+'|'));return l.length?`<h2 class="sec">${a}</h2><div class="stack gr">${l.map(([k,x])=>{const f=x.filter(q=>u.has(q.i)),ok=f.filter(q=>u.get(q.i)).length;return `<button class="card press sd-tema" data-sd="tema" data-k="${esc(k)}"><span class="row" style="justify-content:space-between"><b>${esc(k.split('|')[1])}</b><span class="tag">${x.length}</span></span><span class="bar"><i style="width:${pct(f.length,x.length)}%"></i></span><small class="mut">${f.length?`${f.length} resolvidas · ${pct(ok,f.length)}% de acerto`:'Nenhuma resolvida ainda'}</small></button>`}).join('')}</div>`:''}).join('')}
@@ -107,7 +107,7 @@ T.lista=()=>{if(!L)return T.home();const n=L.ids.length,feitas=Object.keys(L.r).
 ${cartao(q,r,'marca',mostra)}
 ${mostra?`<div class="fb" style="background:${ok?'var(--y)':'var(--r)'};color:${ok?'var(--n)':'#fff'}"><div style="flex:1"><div style="font-weight:800;font-size:26px;letter-spacing:-.03em">${ok?'ACERTOU!':'ERROU'}</div><div class="small" style="font-weight:700">${ok?'+1 ponto':'−1 ponto'} na prova</div></div><button class="pill ${ok?'dark':'yel'}" data-sd="proxima" style="min-height:52px;font-size:16px">${ultima?'Ver resultado →':'Próxima →'}</button></div>${comentario(q)}`:'<button class="pill flat" data-sd="pula" style="width:100%;margin-top:10px">Deixar em branco</button>'}`};
 function placar(nome,ok,er,br,extra=''){const p=ok-er;return `<div class="card yel" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px">${donutMulti([{v:ok,c:'#F9D23C'},{v:er,c:'#C2334B'},{v:br,c:'#5A6480'}],130,12,`<b style="font-weight:800;font-size:34px;letter-spacing:-.03em">${sinal(p)}</b><div style="font-size:12px;font-weight:600;color:var(--mut)">ponto${Math.abs(p)===1?'':'s'}</div>`)}<div style="flex:1 1 160px"><b style="font-size:20px">${esc(nome)}</b><div style="margin-top:8px">${legend([{l:'Certos',v:ok,c:'#F9D23C'},{l:'Errados',v:er,c:'#C2334B'},{l:'Em branco',v:br,c:'#5A6480'}])}</div><div class="small" style="margin-top:8px;font-weight:600">Pontos = certos − errados, como na prova da Quadrix.${extra}</div></div></div>`}
-const itens=x=>`<h2 class="sec">Item por item</h2><div class="stack" style="gap:8px">${x.map(([q,r],k)=>{const v=r&&r!=='-',ok=v&&r===vale(q);return `<details class="txt sd-it" style="margin:0"><summary><span>${q.y?`${q.y} · ${q.n}`:k+1}</span><span class="tag" style="${v?`background:${ok?'var(--y)':'var(--r)'};color:${ok?'var(--n)':'#fff'}`:''}">${v?(ok?'Acertou':'Errou'):'Em branco'}</span></summary>${q.x?`<div class="sd-base">${q.x}</div>`:''}<div class="sd-q" style="margin:10px 0">${q.s}</div>${comentario(q)}</details>`}).join('')}</div>`;
+const itens=x=>`<h2 class="sec">Item por item</h2><div class="stack" style="gap:8px">${x.map(([q,r],k)=>{const v=r&&r!=='-',ok=v&&r===vale(q);return `<details class="txt sd-it" style="margin:0"><summary><span>${q.y?`${q.y} · ${q.n}`:q.f?`${esc(q.f)} · ${q.n}`:k+1}</span><span class="tag" style="${v?`background:${ok?'var(--y)':'var(--r)'};color:${ok?'var(--n)':'#fff'}`:''}">${v?(ok?'Acertou':'Errou'):'Em branco'}</span></summary>${q.x?`<div class="sd-base">${q.x}</div>`:''}<div class="sd-q" style="margin:10px 0">${q.s}</div>${comentario(q)}</details>`}).join('')}</div>`;
 
 /* ---------- simulados ---------- */
 const simDe=id=>B.sims.find(s=>s.id===id);
@@ -166,7 +166,7 @@ const css=document.createElement('style');css.textContent=`
 .sd-it summary{display:flex;justify-content:space-between;align-items:center;gap:10px}.sd-it .sd-com{padding:12px}
 button.vt{font:inherit;text-align:left;cursor:pointer}button.vt[disabled]{opacity:.55;cursor:default}
 .ce button[aria-pressed=true]:not(.bad){background:var(--y);color:var(--n)}
-.pg .fig{text-align:center;margin:8px 0}.pg .bq-r b{min-width:52px}`;
+.pg .fig{text-align:center;margin:8px 0}.pg .bq-r b{min-width:52px}.pg .bq-r.fora b{white-space:nowrap}`;
 document.head.appendChild(css);
 
 function tela_(){clearInterval(relogio);

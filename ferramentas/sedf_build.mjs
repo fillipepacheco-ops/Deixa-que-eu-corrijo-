@@ -28,9 +28,9 @@ function definicoes(arq, ate, nomes) {
   const s = ler(arq);
   const fim = s.indexOf(ate);
   if (fim < 0) throw Error(`não achei "${ate}" em ${arq}`);
-  const corpo = s.slice(0, fim).replace(/^import .*$/gm, '').replace("fs.readFileSync('itens.json')", 'ITENS');
-  return new Function('katex', 'ITENS', 'console', `${corpo};return {${nomes}}`)(
-    katex, arq.includes('demais') ? ler('apostila-demais-disciplinas/fontes/itens.json') : '', { log() {} });
+  const corpo = s.slice(0, fim).replace(/^import .*$/gm, '').replace(/fs\.readFileSync\('(\w+\.json)'\)/g, "LER('$1')");
+  return new Function('katex', 'LER', 'console', `${corpo};return {${nomes}}`)(
+    katex, f => ler(path.join(path.dirname(arq), f)), { log() {} });
 }
 
 /* ---------- texto ---------- */
@@ -69,13 +69,18 @@ function caixa(id, sim) {
   const n = qs.length, itens = `${n} ${n === 1 ? 'questão' : 'questões'}`;
   if (sim) return `<div class="box bq" data-sim="${sim}"><b class="t">SIMULADO NO APP</b><p><strong>${L.nome}</strong>: ${itens}, com relógio e folha de respostas. O gabarito comentado aparece quando você entregar.</p><button class="bq-go">Começar o simulado</button></div>`;
   const g = new Map();
-  qs.forEach(q => { const k = q.y || 'Inéditas'; if (!g.has(k)) g.set(k, []); g.get(k).push(q); });
+  qs.forEach(q => { const k = q.y || q.f || 'Inéditas'; if (!g.has(k)) g.set(k, []); g.get(k).push(q); });
   let k = 0;
-  const linhas = [...g].sort((a, b) => (b[0] === 'Inéditas' ? -1 : b[0]) - (a[0] === 'Inéditas' ? -1 : a[0]))
-    .map(([y, l]) => `<div class="bq-r" data-y="${y}"><b>${y}</b><span>${l.map(q => `<i data-q="${q.i}">${q.n || ++k}</i>`).join('')}</span></div>`).join('');
-  const txt = g.has('Inéditas') && g.size === 1 ? 'Itens inéditos, no estilo da banca' : 'Itens das provas da Quadrix para a SEDF';
+  /* SEDF da mais nova para a mais antiga, depois as outras provas da Quadrix e, por fim, as inéditas */
+  const ordem = y => typeof y === 'number' ? y + 1e4 : y === 'Inéditas' ? -1 : +y.slice(-4);
+  const linhas = [...g].sort((a, b) => ordem(b[0]) - ordem(a[0]))
+    .map(([y, l]) => `<div class="bq-r${l[0].f ? ' fora' : ''}" data-y="${y}"><b>${y}</b><span>${l.map(q => `<i data-q="${q.i}">${q.n || ++k}</i>`).join('')}</span></div>`).join('');
+  const txt = g.has('Inéditas') && g.size === 1 ? 'Itens inéditos, no estilo da banca' : qs.some(q => q.f) ? 'Itens das provas da SEDF e de outras provas da Quadrix' : 'Itens das provas da Quadrix para a SEDF';
   return `<div class="box bq" data-s="${id}"><b class="t">PRATIQUE NO BANCO DE QUESTÕES</b><p>${txt} sobre <strong>${L.nome}</strong> (${itens}). Toque num número para resolver.</p>${linhas}<button class="bq-go">Resolver ${n === 1 ? 'esta questão' : `as ${n} questões`}</button></div>`;
 }
+
+/* Provas em que só o gabarito preliminar foi encontrado. */
+const PRELIMINAR = ['CRESS-PR 2025'];
 
 /* Itens do simulado de Matemática que não dependem do texto do bloco anterior. */
 const AVULSOS = ['Um polígono regular cujo', 'Em um grupo de 50', 'A elipse ', 'A equação $\\log_3', 'O sólido gerado', 'No desenvolvimento de',
@@ -95,12 +100,18 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
   const blk = s => comFormulas(s, usaTex, x => marked.parse(x));
   const secoes = [];
   let parte = '', cap = null, ncap = -1, nl = 0;
-  const reais = new Set();
+  const reais = new Set(), textoSedf = {};
   const lista = (nome, ids, extra) => { const id = `${k}-${cap.n}-${++nl}`; listas[id] = { nome, ids, cap: cap.t, livro: k, ...extra }; return id; };
   const real = (y, n, g, st, com, base, hoje, bloco) => {
     if (D.key(y, n) !== g) throw Error(`gabarito ${y}/${n}: apostila ${g}, banca ${D.key(y, n)}`);
     reais.add(`${y}-${n}`);
     return questao({ i: `${y}-${n}`, a: area, l: k, y, n, tm: cap.t, b: bloco || '', s: inl(st), g, ...(hoje ? { h: hoje } : {}), c: comentario(com), ...(base ? { x: inl(base) } : {}) });
+  };
+  /* outras provas da Quadrix: "CRO-ES 2024 · 7" */
+  const outra = (f, n, g, st, com, base, bloco) => {
+    if (D.QX?.[f]?.[n] !== g) throw Error(`gabarito ${f}/${n}: apostila ${g}, banca ${D.QX?.[f]?.[n]}`);
+    const pre = PRELIMINAR.includes(f) && !/preliminar/i.test(com) ? ' (Gabarito preliminar.)' : '';
+    return questao({ i: `q-${f.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${n}`, a: area, l: k, y: 0, f, n, tm: cap.t, b: bloco || '', s: inl(st), g, c: comentario(com + pre), ...(base ? { x: inl(base) } : {}) });
   };
   const inedita = (g, st, com, base, bloco) => questao({ i: idTexto(st), a: area, l: k, y: 0, n: 0, tm: cap.t, b: bloco || '', s: inl(st), g, c: comentario(com), ...(base ? { x: inl(base) } : {}) });
   const comentario = c => { const f = []; c = c.replace(/%%SVG_(\w+)%%\s*/g, (_, z) => { f.push(`<div class="fig">${D.fig[z]}</div>`); return ''; }); return f.join('') + inl(c); };
@@ -125,13 +136,15 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
       if (tp === 'nota' || tp === 'alerta') return put(`<div class="box ${tp === 'nota' ? 'dica' : 'pega'}"><b class="t">${tp === 'nota' ? 'ANOTE' : 'ATENÇÃO'}</b><h3>${inl(a)}</h3>${blk(b)}</div>`);
       if (tp === 'base') return put(`<div class="texto-base">${blk(b)}</div>`);
       if (!['provas', 'treino', 'sim'].includes(tp)) throw Error('bloco desconhecido: ' + tp);
-      const nome = a.replace(/^(Questões das provas|Treino inédito): /, '').replace(/^Treino avançado: (.+)$/, '$1 (treino avançado)');
+      const nome = a.replace(/^(Questões das provas|Treino inédito|Treino): /, '').replace(/^Treino avançado: (.+)$/, '$1 (treino avançado)');
       const sim = tp === 'sim' || cap.t.startsWith('Simulado');
       let F = null; const ids = [];
       for (const x of b.split('\n')) {
         if (!x.trim()) continue;
-        if (x.startsWith('B|')) { const t = x.slice(2).trim(); F = /^\*\*[^*]+\*\*$/.test(t) || t.startsWith('Nesta seção') ? null : faixas(t); continue; }
-        if (tp === 'provas') {
+        if (x.startsWith('B|')) { const t = x.slice(2).trim(), y = t.match(/^\*\*SEDF (\d{4})\.\*\*/); if (y) textoSedf[y[1]] = inl(t); F = /^\*\*[^*]+\*\*$/.test(t) || /^(Nesta seção|Itens da SEDF e de outros)/.test(t) ? null : faixas(t); continue; }
+        const q = tp === 'provas' && x.match(/^([CE])\| ([A-Z].+? \d{4}) · (\d+) \| (.+?) \|\| (.+)$/);
+        if (q) ids.push(outra(q[2], +q[3], q[1], q[4], q[5], F ? baseDe(F, +q[3]) : '', nome));
+        else if (tp === 'provas') {
           let z = x.match(/^([CE])(>[CE])? (\d{4})-(\d+)\| (.+)$/), m;
           if (z) m = [z[1], z[2], +z[3], +z[4], '', z[5]];
           else { z = x.match(/^([CE])(>[CE])?\| (\d{4}) · (\d+) \| (.+?) \|\| (.+)$/); if (!z) throw Error('linha: ' + x); m = [z[1], z[2], +z[3], +z[4], z[5], z[6]]; }
@@ -150,7 +163,7 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
     for (const [n, v] of Object.entries(tabelas)) s = s.replace(`%%${n}%%`, () => put(v));
     let o = blk(s);
     for (let z = 0; z < 3; z++) o = o.replace(/<div>##(\d+)##<\/div>/g, (_, i) => B[i]);
-    const sobra = o.replace(/%%(NREAL|NIN|NOLD)%%/g, '').match(/.{0,40}(@@|##\d|%%).{0,30}/s);
+    const sobra = o.replace(/%%(NREAL|NQX|NIN|NOLD)%%/g, '').match(/.{0,40}(@@|##\d|%%).{0,30}/s);
     if (sobra) throw Error('sobrou marcador em ' + cap.t + ': ' + sobra[0]);
     return `<div class="cap-topo"><span class="num">CAPÍTULO ${pad(cap.n)}</span><h1 style="padding-right:34px">${cap.h}</h1><p>${(resumo || parte).replace(/ \| /g, ' · ')}</p><div class="quad"><i style="background:#EFE61F"></i><i style="background:#1BA65E"></i><i style="background:#5DC5E2"></i><i style="background:#E72F77"></i></div></div>` + o;
   }
@@ -167,15 +180,17 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
       secoes.push(`<section class="cap" data-t="${cap.t.replace(/"/g, '&quot;')}">${capitulo(m[3])}</section>`);
     }
   }
-  const meus = banco.filter(q => q.l === k), nr = meus.filter(q => q.y).length;
-  const html = secoes.join('').replace(/%%NREAL%%/g, nr).replace(/%%NIN%%/g, meus.length - nr).replace(/%%NOLD%%/g, meus.filter(q => q.h && q.h !== q.g).length)
+  /* Português: o resumo do texto da prova só aparece no primeiro capítulo; aqui ele acompanha todos os itens daquele texto (o 10 de 2021 usa um ofício) */
+  banco.forEach(q => { if (q.l === k && q.y && !q.x && q.tm.startsWith('Português') && textoSedf[q.y] && q.i !== '2021-10') q.x = textoSedf[q.y]; });
+  const meus = banco.filter(q => q.l === k), nr = meus.filter(q => q.y).length, nq = meus.filter(q => q.f).length;
+  const html = secoes.join('').replace(/%%NREAL%%/g, nr).replace(/%%NQX%%/g, nq).replace(/%%NIN%%/g, meus.length - nr - nq).replace(/%%NOLD%%/g, meus.filter(q => q.h && q.h !== q.g).length)
     .replace(/\s*\n\s*/g, ' ').replace(/>\s+<(?=\/?(?:div|p|h\d|ul|ol|li|table|t[rdh]|thead|tbody|section))/g, '><');
   return { k, t: titulo, a: sub, html, reais };
 }
 
 /* ---------- monta tudo ---------- */
 const DM = definicoes('apostila/fontes/build.mjs', 'const md=', 'K,key,TAB,CE,GABS,fig');
-const DD = definicoes('apostila-demais-disciplinas/fontes/build.mjs', 'const md=', 'K,key,TAB,CE,TX');
+const DD = definicoes('apostila-demais-disciplinas/fontes/build.mjs', 'const md=', 'K,key,TAB,CE,TX,QX');
 const limpa = t => t.replace(/ class="h"/g, ' class="n"');
 const mat = livro({ k: 'mat', area: 'Matemática', titulo: 'Matemática', sub: 'No estilo Quadrix', pasta: 'apostila/fontes', usaTex: true,
   D: DM, tabelas: { TABELA: limpa(DM.TAB), CE: DM.CE, GABS: DM.GABS } });
@@ -212,5 +227,5 @@ for (const [nome, obj] of Object.entries({ banco: B, mat: { k: mat.k, t: mat.t, 
   console.log(nome + '.bin', out.length, 'bytes');
 }
 const conta = f => banco.filter(f).length;
-console.log({ total: banco.length, reais: conta(q => q.y), ineditas: conta(q => !q.y), mat: conta(q => q.l === 'mat'), demais: conta(q => q.l === 'demais'), listas: Object.keys(listas).length, fora });
+console.log({ total: banco.length, reais: conta(q => q.y), outras: conta(q => q.f), ineditas: conta(q => !q.y && !q.f), mat: conta(q => q.l === 'mat'), demais: conta(q => q.l === 'demais'), listas: Object.keys(listas).length, fora });
 console.log(sims.map(s => `${s.id}: ${s.ids.length}`).join(' | '));
