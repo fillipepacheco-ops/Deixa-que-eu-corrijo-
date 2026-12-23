@@ -125,7 +125,7 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
       if (tp === 'nota' || tp === 'alerta') return put(`<div class="box ${tp === 'nota' ? 'dica' : 'pega'}"><b class="t">${tp === 'nota' ? 'ANOTE' : 'ATENÇÃO'}</b><h3>${inl(a)}</h3>${blk(b)}</div>`);
       if (tp === 'base') return put(`<div class="texto-base">${blk(b)}</div>`);
       if (!['provas', 'treino', 'sim'].includes(tp)) throw Error('bloco desconhecido: ' + tp);
-      const nome = a.replace(/^(Questões das provas|Treino inédito): /, '');
+      const nome = a.replace(/^(Questões das provas|Treino inédito): /, '').replace(/^Treino avançado: (.+)$/, '$1 (treino avançado)');
       const sim = tp === 'sim' || cap.t.startsWith('Simulado');
       let F = null; const ids = [];
       for (const x of b.split('\n')) {
