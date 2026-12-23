@@ -71,16 +71,20 @@ function caixa(id, sim) {
   const g = new Map();
   qs.forEach(q => { const k = q.y || q.f || 'Inéditas'; if (!g.has(k)) g.set(k, []); g.get(k).push(q); });
   let k = 0;
-  /* SEDF da mais nova para a mais antiga, depois as outras provas da Quadrix e, por fim, as inéditas */
-  const ordem = y => typeof y === 'number' ? y + 1e4 : y === 'Inéditas' ? -1 : +y.slice(-4);
+  /* SEDF da mais nova para a mais antiga, depois outros cargos da SEDF, outros concursos e, por fim, as inéditas */
+  const ordem = y => typeof y === 'number' ? y + 1e4 : y === 'Inéditas' ? -1 : +y.slice(-4) + (y.startsWith('SEDF') ? 5e3 : 0);
   const linhas = [...g].sort((a, b) => ordem(b[0]) - ordem(a[0]))
     .map(([y, l]) => `<div class="bq-r${l[0].f ? ' fora' : ''}" data-y="${y}"><b>${y}</b><span>${l.map(q => `<i data-q="${q.i}">${q.n || ++k}</i>`).join('')}</span></div>`).join('');
-  const txt = g.has('Inéditas') && g.size === 1 ? 'Itens inéditos, no estilo da banca' : qs.some(q => q.f) ? 'Itens das provas da SEDF e de outras provas da Quadrix' : 'Itens das provas da Quadrix para a SEDF';
+  const txt = g.has('Inéditas') && g.size === 1 ? 'Itens inéditos, no estilo da banca' : qs.every(q => q.f?.startsWith('SEDF')) ? 'Itens das provas da SEDF para outros cargos de professor'
+    : qs.every(q => q.f && !q.f.startsWith('SEDF')) ? 'Itens de outros concursos da Quadrix' : qs.some(q => q.f) ? 'Itens das provas da SEDF e de outras provas da Quadrix' : 'Itens das provas da Quadrix para a SEDF';
   return `<div class="box bq" data-s="${id}"><b class="t">PRATIQUE NO BANCO DE QUESTÕES</b><p>${txt} sobre <strong>${L.nome}</strong> (${itens}). Toque num número para resolver.</p>${linhas}<button class="bq-go">Resolver ${n === 1 ? 'esta questão' : `as ${n} questões`}</button></div>`;
 }
 
 /* Provas em que só o gabarito preliminar foi encontrado. */
-const PRELIMINAR = ['CRESS-PR 2025'];
+const PRELIMINAR = ['CRESS-PR 2025', 'SEDF Pedagogia 2025'];
+
+/* Linhas "B|" que só apresentam a lista: não são texto-base das questões. */
+const AVISO = /^(Nesta seção|Itens da SEDF e de outros|O SEI nunca caiu|\*\*Sigilo e acesso|\*\*20(18|21)\.\*\* Itens|\*\*2022 e 2025|\*\*Defasagem escolar)/;
 
 /* Itens do simulado de Matemática que não dependem do texto do bloco anterior. */
 const AVULSOS = ['Um polígono regular cujo', 'Em um grupo de 50', 'A elipse ', 'A equação $\\log_3', 'O sólido gerado', 'No desenvolvimento de',
@@ -88,7 +92,7 @@ const AVULSOS = ['Um polígono regular cujo', 'Em um grupo de 50', 'A elipse ', 
 
 /* Texto-base: "**2025 · 71 a 74.**" e "**Itens 44 a 48.**" valem só para esses itens; sem faixa, vale até o próximo. */
 function faixas(b) {
-  const r = [...b.matchAll(/(?:^\*\*\d{4} · |^Os itens |\*\*Itens )(\d+)(?: (?:a|e) (\d+))?/g)];
+  const r = [...b.matchAll(/(?:^\*\*\d{4} · |^(?:Os i|I)tens |\*\*Itens )(\d+)(?: (?:a|e) (\d+))?/g)];
   if (!r.length) return [{ de: 0, ate: 999, txt: b }];
   return r.map((m, k) => ({ de: +m[1], ate: +(m[2] || m[1]), txt: b.slice(m.index, r[k + 1]?.index).trim() }));
 }
@@ -136,12 +140,12 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
       if (tp === 'nota' || tp === 'alerta') return put(`<div class="box ${tp === 'nota' ? 'dica' : 'pega'}"><b class="t">${tp === 'nota' ? 'ANOTE' : 'ATENÇÃO'}</b><h3>${inl(a)}</h3>${blk(b)}</div>`);
       if (tp === 'base') return put(`<div class="texto-base">${blk(b)}</div>`);
       if (!['provas', 'treino', 'sim'].includes(tp)) throw Error('bloco desconhecido: ' + tp);
-      const nome = a.replace(/^(Questões das provas|Treino inédito|Treino): /, '').replace(/^Treino avançado: (.+)$/, '$1 (treino avançado)');
+      const nome = a.replace(/^(Questões das provas|Treino inédito|Treino): /, '').replace(/^Treino avançado: (.+)$/, '$1 (treino avançado)').replace(/^Treino de nível alto: (.+)$/, '$1 (nível alto)');
       const sim = tp === 'sim' || cap.t.startsWith('Simulado');
       let F = null; const ids = [];
       for (const x of b.split('\n')) {
         if (!x.trim()) continue;
-        if (x.startsWith('B|')) { const t = x.slice(2).trim(), y = t.match(/^\*\*SEDF (\d{4})\.\*\*/); if (y) textoSedf[y[1]] = inl(t); F = /^\*\*[^*]+\*\*$/.test(t) || /^(Nesta seção|Itens da SEDF e de outros)/.test(t) ? null : faixas(t); continue; }
+        if (x.startsWith('B|')) { const t = x.slice(2).trim(), y = t.match(/^\*\*SEDF (\d{4})\.\*\*/); if (y) textoSedf[y[1]] = inl(t); F = /^\*\*[^*]+\*\*$/.test(t) || AVISO.test(t) ? null : faixas(t); continue; }
         const q = tp === 'provas' && x.match(/^([CE])\| ([A-Z].+? \d{4}) · (\d+) \| (.+?) \|\| (.+)$/);
         if (q) ids.push(outra(q[2], +q[3], q[1], q[4], q[5], F ? baseDe(F, +q[3]) : '', nome));
         else if (tp === 'provas') {
@@ -163,7 +167,7 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
     for (const [n, v] of Object.entries(tabelas)) s = s.replace(`%%${n}%%`, () => put(v));
     let o = blk(s);
     for (let z = 0; z < 3; z++) o = o.replace(/<div>##(\d+)##<\/div>/g, (_, i) => B[i]);
-    const sobra = o.replace(/%%(NREAL|NQX|NIN|NOLD)%%/g, '').match(/.{0,40}(@@|##\d|%%).{0,30}/s);
+    const sobra = o.replace(/%%(NREAL|NSED|NQX|NIN|NOLD)%%/g, '').match(/.{0,40}(@@|##\d|%%).{0,30}/s);
     if (sobra) throw Error('sobrou marcador em ' + cap.t + ': ' + sobra[0]);
     return `<div class="cap-topo"><span class="num">CAPÍTULO ${pad(cap.n)}</span><h1 style="padding-right:34px">${cap.h}</h1><p>${(resumo || parte).replace(/ \| /g, ' · ')}</p><div class="quad"><i style="background:#EFE61F"></i><i style="background:#1BA65E"></i><i style="background:#5DC5E2"></i><i style="background:#E72F77"></i></div></div>` + o;
   }
@@ -182,8 +186,8 @@ function livro({ k, area, titulo, sub, pasta, D, usaTex, tabelas }) {
   }
   /* Português: o resumo do texto da prova só aparece no primeiro capítulo; aqui ele acompanha todos os itens daquele texto (o 10 de 2021 usa um ofício) */
   banco.forEach(q => { if (q.l === k && q.y && !q.x && q.tm.startsWith('Português') && textoSedf[q.y] && q.i !== '2021-10') q.x = textoSedf[q.y]; });
-  const meus = banco.filter(q => q.l === k), nr = meus.filter(q => q.y).length, nq = meus.filter(q => q.f).length;
-  const html = secoes.join('').replace(/%%NREAL%%/g, nr).replace(/%%NQX%%/g, nq).replace(/%%NIN%%/g, meus.length - nr - nq).replace(/%%NOLD%%/g, meus.filter(q => q.h && q.h !== q.g).length)
+  const meus = banco.filter(q => q.l === k), nr = meus.filter(q => q.y).length, nq = meus.filter(q => q.f).length, ns = meus.filter(q => q.f?.startsWith('SEDF')).length;
+  const html = secoes.join('').replace(/%%NREAL%%/g, nr).replace(/%%NSED%%/g, ns).replace(/%%NQX%%/g, nq - ns).replace(/%%NIN%%/g, meus.length - nr - nq).replace(/%%NOLD%%/g, meus.filter(q => q.h && q.h !== q.g).length)
     .replace(/\s*\n\s*/g, ' ').replace(/>\s+<(?=\/?(?:div|p|h\d|ul|ol|li|table|t[rdh]|thead|tbody|section))/g, '><');
   return { k, t: titulo, a: sub, html, reais };
 }
