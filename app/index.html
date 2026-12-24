@@ -438,8 +438,11 @@ async function loadUser(de_novo){if(!de_novo)fechaSedf();const uid=S.user.id;
 const V={};
 V.entrar=()=>{const m=S.authMode||'entrar';return `
 <div class="row" style="justify-content:space-between"><div class="logo bv-l">Mentoria <b>PAS</b></div>${S.recovery?'':'<a class="pill" href="#comprar" style="background:var(--n);color:var(--y)">Conhecer</a>'}</div>
-<div style="text-align:center;margin:18px 0 22px"><div class="ava" style="width:104px;height:104px;margin:0 auto 18px"><img src="${PHOTO}" alt="Seu professor mentor"></div><h1 style="font-size:30px">${S.recovery?'Crie sua nova senha':m==='criar'?'Crie sua conta':'Que bom te ver aqui'}</h1></div>
-${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><button type="button" class="pill flat" data-act="saiSenha" style="width:100%;margin-top:8px">Cancelar</button><div class="msg" id="aMsg" role="status" style="color:#FF9AA8">${esc(S.msgSenha||'')}</div></form>`:`
+<div style="text-align:center;margin:18px 0 22px"><div class="ava" style="width:104px;height:104px;margin:0 auto 18px"><img src="${PHOTO}" alt="Seu professor mentor"></div><h1 style="font-size:30px">${S.recovery?'Crie sua nova senha':m==='criar'?'Crie sua conta':m==='esqueci'?(S.pedSenha?'Pedido enviado':'Esqueceu a senha?'):'Que bom te ver aqui'}</h1></div>
+${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><button type="button" class="pill flat" data-act="saiSenha" style="width:100%;margin-top:8px">Cancelar</button><div class="msg" id="aMsg" role="status" style="color:#FF9AA8">${esc(S.msgSenha||'')}</div></form>`:m==='esqueci'?(S.pedSenha?`<div class="card" role="status"><p style="margin:0 0 14px;text-align:left">Se <b style="overflow-wrap:anywhere">${esc(S.pedSenha)}</b> tiver conta, o professor recebe o seu pedido no app e manda pelo WhatsApp um link para você criar a nova senha.</p>${LOJA.zapSenha(S.pedSenha)?`<a class="pill yel" style="width:100%" target="_blank" rel="noopener" href="${esc(LOJA.zapSenha(S.pedSenha))}">Avisar o professor no WhatsApp</a>`:''}<button type="button" class="pill flat" data-auth="entrar" style="width:100%;margin-top:8px">Voltar para entrar</button></div>`:`<form class="card" id="fPede"><p style="margin:0 0 14px;text-align:left">Peça aqui. O professor manda pelo WhatsApp um link para você criar outra senha.</p>
+<label class="field"><span>E-mail da sua conta</span><input class="pill" type="email" id="pEmail" required autocomplete="email" value="${esc(S.pedEmail||'')}"></label>
+<label class="field"><span>Seu WhatsApp com DDD</span><input class="pill" type="tel" id="pTel" required inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="(61) 99999-9999"></label>
+<button class="pill yel" style="width:100%">Pedir nova senha</button><button type="button" class="pill flat" data-auth="entrar" style="width:100%;margin-top:8px">Voltar</button><div class="msg" id="aMsg" role="status"></div></form>`):`
 <div class="seg" role="group" aria-label="Entrar ou criar conta"><button class="${m==='entrar'?'on':''}" data-auth="entrar">Entrar</button><button class="${m==='criar'?'on':''}" data-auth="criar">Criar conta</button></div>
 <form class="card" id="fAuth">
 ${m==='criar'?`<label class="field"><span>Seu nome</span><input class="pill" id="aNome" required maxlength="80" autocomplete="name"></label>
@@ -795,6 +798,10 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
       if(error)return msgBox('aMsg',traduz(error.message),true);
       if(!data.session)msgBox('aMsg','Conta criada! Abra o e-mail que enviamos e toque no link para confirmar. Depois é só entrar.')}
     else{const {error}=await sb.auth.signInWithPassword({email,password:senha});if(error)msgBox('aMsg',traduz(error.message),true)}}
+  if(f.id==='fPede'){const b=f.querySelector('button'),email=f.querySelector('#pEmail').value.trim(),tel=f.querySelector('#pTel').value.replace(/\D/g,'');if(b.disabled)return;
+    if(tel.length<10||tel.length>13)return msgBox('aMsg','Confira o WhatsApp: precisa do DDD.',true);
+    b.disabled=true;msgBox('aMsg','Enviando…');const {error}=await sb.rpc('pedir_senha',{p_email:email,p_tel:tel});if(error){b.disabled=false;return msgBox('aMsg','Não deu para enviar agora. Confira a internet e tente de novo.',true)}
+    S.pedSenha=email;render();window.scrollTo(0,0);return}
   if(f.id==='fNova'){const b=f.querySelector('button'),senha=f.querySelector('#nSenha').value,ruim=m=>{S.msgSenha=traduz(m);msgBox('aMsg',S.msgSenha,true);b.disabled=false};if(b.disabled)return;b.disabled=true;S.msgSenha='';msgBox('aMsg','Salvando…');
     /* o link do professor só é gasto aqui, quando o aluno salva */
     if(S.linkSenha){const {error}=await sb.auth.verifyOtp({token_hash:S.linkSenha,type:'recovery'});if(error)return ruim(error.message);S.linkSenha=null;history.replaceState(null,'',location.pathname)}
@@ -814,9 +821,7 @@ app.addEventListener('click',async e=>{const t=e.target.closest('button,a[data-s
   if(d.auth){S.authMode=d.auth;render();return}
   if(d.livro){window.MPLivros?.abrir(d.livro);return}
   if(d.act==='voltaLivro'&&S.volta){if(QF.mode==='lista'){QF.mode='livre';saveQF();QCUR=null}window.MPLivros?.abrir(S.volta.id,S.volta.p);return}
-  if(d.act==='esqueci'){const email=document.getElementById('aEmail').value.trim();if(!email)return msgBox('aMsg','Digite seu e-mail acima e toque de novo.',true);msgBox('aMsg','Aguarde…');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
-    msgBox('aMsg',error?'Não conseguimos enviar o e-mail agora. Peça um link de nova senha ao professor.':'Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Não chegou? Peça ao professor.');
-    const w=LOJA.zapSenha(email),c=document.getElementById('aMsg');if(w&&c){const l=document.createElement('a');l.className='pill yel';l.style.cssText='width:100%;margin-top:12px';l.target='_blank';l.rel='noopener';l.href=w;l.textContent='Pedir pelo WhatsApp';c.appendChild(l)}return}
+  if(d.act==='esqueci'){S.pedEmail=document.getElementById('aEmail').value.trim();S.pedSenha='';S.authMode='esqueci';render();window.scrollTo(0,0);return}
   if(d.act==='saiSenha'){S.recovery=false;S.linkSenha=null;S.msgSenha='';S.authMode='entrar';history.replaceState(null,'',location.pathname+(S.user?'#inicio':'#entrar'));render();return}
   if(d.act==='sair'){await sb.auth.signOut();location.hash='';return}
   if(d.act==='retryBanco'){S.loadErr=false;render();return}

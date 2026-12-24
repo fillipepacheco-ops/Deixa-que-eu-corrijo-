@@ -27,6 +27,7 @@ const CSS=`.lj-h{text-align:center;padding:10px 4px 4px}.lj-h h1{font-size:clamp
 .gs-a summary,.gs-c>summary{cursor:pointer;font-weight:700;color:var(--y);min-height:32px}.gs-c>summary{font-size:20px;color:#fff}.gs-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:10px}.gs-f .field{margin:0}
 .gs-ck{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700}.gs-ck input{width:24px;height:24px;accent-color:#F9D23C}
 .lj-cp{margin-bottom:12px;text-align:left}
+.ps-f{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(3,5,12,.78);overscroll-behavior:contain}.ps-c{width:min(480px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:#141A2C;border:var(--ouroB);border-radius:28px;padding:22px;outline:0;box-shadow:0 0 60px rgba(249,210,60,.18);color:#fff}.ps-i{padding:16px 0;border-bottom:1px solid var(--soft)}
 /* página inicial de quem não entrou */
 .app.lp{max-width:none!important;padding:0}.lp .w{max-width:1120px;margin:0 auto;padding:0 20px}.lp>section{padding:56px 0}
 .lp h1,.lp h2{letter-spacing:-.035em;text-wrap:balance}.lp h1{font-size:clamp(38px,6vw,64px);line-height:1.06}.lp h2{font-size:clamp(28px,4vw,42px);line-height:1.12}.lp h1 em{font-style:normal;color:var(--y)}
@@ -144,7 +145,7 @@ async function retorno(){if(!RET||conf)return;conf=true;MSG='Conferindo o seu pa
  else MSG=r?.status==='valor_menor'?'O valor pago é diferente do valor do curso. Fale com o professor.':r?.status==='estornado'||r?.status==='ignorado'?'':'O pagamento ainda não foi confirmado. Assim que for, seu curso é liberado sozinho.';
  X.render()}
 /* depois de entrar, quem veio da página de vendas volta para ela */
-function depoisDeEntrar(){let q=null;try{q=sessionStorage.getItem('mpas_quer');sessionStorage.removeItem('mpas_quer')}catch(e){}S.querEtapa=null;if(q&&!tem(q))location.hash='comprar';if(RET)retorno()}
+function depoisDeEntrar(){let q=null;try{q=sessionStorage.getItem('mpas_quer');sessionStorage.removeItem('mpas_quer')}catch(e){}S.querEtapa=null;if(q&&!tem(q))location.hash='comprar';if(RET)retorno();pedidosSenha()}
 
 /* ---------- Gestão ---------- */
 const mes=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}).slice(0,7),NM=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -165,8 +166,29 @@ const det=(k,t,h,cls='')=>`<details class="${cls}" data-det="${k}" ${abertos.has
 /* nova senha (link de uso único) e exclusão definitiva: função "gestao-aluno" do servidor */
 const LS={};
 async function gAluno(acao,aluno){const {data,error}=await sb.functions.invoke('gestao-aluno',{body:{acao,aluno}});if(!error)return data;let m='';try{m=(await error.context.json()).erro}catch(x){}return{erro:m||'Não deu certo. Confira a internet e tente de novo.'}}
-function senhaHtml(a,n){const l=LS[a.id];if(!l)return '';const w=wa(a.telefone,`Olá, ${n}! Aqui é o professor Fillipe, da Mentoria PAS. Toque neste link para criar a sua nova senha: ${l}\n\nEle só funciona uma vez e vale por cerca de 1 hora.`);
+function senhaHtml(a,n){const l=LS[a.id];if(!l)return '';const w=wa(a.telefone,zapLink(n,l));
  return `<div class="ln0" role="status"><b>Link de nova senha pronto</b><p class="small mut" style="margin:4px 0 10px;text-align:left">Envie só para ${E(a.nome||'o aluno')}. Funciona uma vez e vale por cerca de 1 hora. A senha atual continua valendo até ele criar a nova.</p><div class="gs-bt">${w?`<a class="pill yel" target="_blank" rel="noopener" href="${E(w)}">Enviar no WhatsApp</a>`:''}<button class="pill ${w?'':'yel'}" data-lj="copiaSenha" data-u="${a.id}">Copiar o link</button></div>${w?'':'<p class="small mut" style="margin:10px 0 0;text-align:left">Este aluno não tem WhatsApp salvo. Copie o link ou adicione o número acima.</p>'}</div>`}
+/* pedidos de nova senha: o aluno pede na tela de entrada e o professor vê o aviso ao abrir o app */
+let PS=[],psEl=null,psFoco=null;const psVisto={},psK=p=>p.user_id+p.pedido_em;
+const soNum=t=>String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
+const zapLink=(n,l)=>`Olá, ${n}! Aqui é o professor Fillipe, da Mentoria PAS. Toque neste link para criar a sua nova senha: ${l}\n\nEle só funciona uma vez e vale por cerca de 1 hora.`;
+async function pedidosSenha(){if(!prof())return psFecha();const r=await sb.rpc('gestao_senha_pedidos');if(r.error){console.warn(r.error);return}PS=r.data||[];if(psEl||PS.some(p=>!psVisto[psK(p)]))psAbre();const c=document.getElementById('psCard');if(c)c.innerHTML=psCard()}
+const psCard=()=>PS.length?`<div class="card row" style="flex-wrap:wrap;margin-bottom:14px"><b style="flex:1;min-width:180px">${PS.length===1?'1 aluno pediu nova senha':PS.length+' alunos pediram nova senha'}</b><button class="pill yel" data-lj="verSenhas">Ver ${PS.length===1?'pedido':'pedidos'}</button></div>`:'';
+function psItem(p){const n=(p.nome||'').trim().split(/\s+/)[0]||'tudo bem',t=soNum(p.telefone),i=soNum(p.tel_informado),l=LS[p.user_id],w=l&&wa(t||i,zapLink(n,l));
+ const av=!t&&i?`O número veio no pedido e não está no cadastro. Confirme que é mesmo ${E(n)} antes de enviar.`:t&&i&&t!==i?`O pedido trouxe outro número, ${telFmt(i)}. O link vai para o do cadastro.`:!t&&!i?'Sem WhatsApp. Copie o link e envie por outro meio.':'';
+ return `<div class="ps-i"><b>${E(p.nome||'Sem nome')}</b><div class="small mut" style="overflow-wrap:anywhere">${E(p.email)}</div><div class="small mut">Pediu em ${new Date(p.pedido_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}${t||i?' · '+telFmt(t||i):''}</div>${av?`<p class="small" style="margin:8px 0 0;text-align:left;color:var(--y)">${av}</p>`:''}
+<div class="gs-bt" style="margin-top:12px">${l?`${w?`<a class="pill yel" data-ps="foi" data-u="${p.user_id}" target="_blank" rel="noopener" href="${E(w)}">Abrir o WhatsApp</a>`:''}<button class="pill ${w?'':'yel'}" data-ps="copia" data-u="${p.user_id}">Copiar o link</button>`:`<button class="pill yel" data-ps="gera" data-u="${p.user_id}">Enviar nova senha</button>`}<button class="pill" data-ps="ignora" data-u="${p.user_id}">Ignorar</button></div></div>`}
+function psFecha(){if(!psEl)return;psEl.remove();psEl=null;document.removeEventListener('keydown',psTecla);psFoco?.focus?.()}
+const psTecla=e=>{if(e.key==='Escape')return psFecha();if(e.key!=='Tab'||!psEl)return;const f=[...psEl.querySelectorAll('button,a')],a=document.activeElement;if(!f.length)return;if(e.shiftKey&&(a===f[0]||!psEl.contains(a))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(a===f[f.length-1]||!psEl.contains(a))){e.preventDefault();f[0].focus()}};
+function psAbre(){css();if(!PS.length)return psFecha();PS.forEach(p=>psVisto[psK(p)]=1);const novo=!psEl;
+ if(novo){psFoco=document.activeElement;psEl=document.createElement('div');psEl.className='ps-f';psEl.addEventListener('click',psClique);document.body.appendChild(psEl);document.addEventListener('keydown',psTecla)}
+ psEl.innerHTML=`<div class="ps-c" role="dialog" aria-modal="true" aria-labelledby="psT" tabindex="-1"><h2 id="psT" style="font-size:24px">${PS.length===1?'Pedido de nova senha':PS.length+' pedidos de nova senha'}</h2>${PS.map(psItem).join('')}<button class="pill" data-ps="fecha" style="width:100%;margin-top:14px">Ver depois</button></div>`;if(novo)psEl.firstChild.focus()}
+async function psFeito(u){const p=PS.find(x=>x.user_id===u);if(!p)return;const r=await sb.rpc('gestao_senha_feito',{p_user:u,p_pedido_em:p.pedido_em});if(r.error)return X.toast('Não deu para marcar como atendido. Tente de novo.');PS=PS.filter(x=>x!==p);if(psEl)psAbre();const c=document.getElementById('psCard');if(c)c.innerHTML=psCard()}
+async function psClique(e){if(e.target===psEl)return psFecha();const t=e.target.closest('[data-ps]');if(!t||t.disabled)return;const a=t.dataset.ps,u=t.dataset.u;
+ if(a==='fecha')return psFecha();if(a==='foi'){setTimeout(()=>psFeito(u),600);return}
+ if(a==='copia'){try{await navigator.clipboard.writeText(LS[u]);X.toast('Link copiado.')}catch(x){prompt('Copie o link:',LS[u])}return psFeito(u)}
+ t.disabled=true;if(a==='ignora')return psFeito(u).finally(()=>{t.disabled=false});
+ t.textContent='Gerando o link…';const q=await gAluno('senha',u);if(q?.link)LS[u]=q.link;else X.toast(q?.erro||'Não deu certo. Tente de novo.');if(psEl){psAbre();psEl?.querySelector(`[data-u="${u}"]`)?.focus()}}
 function ficha(a){const n=(a.nome||'').trim().split(/\s+/)[0]||'tudo bem',id=a.id;
  if(a.excluido_em)return `<div class="card gs-a"><div><b class="nm">${E(a.nome||'Sem nome')}</b><div class="small mut nm">${E(a.email)} · na lixeira desde ${dataBR(a.excluido_em)}</div></div><p class="small mut" style="margin:0;text-align:left">Está sem acesso. O progresso continua guardado.</p><div class="gs-bt"><button class="pill yel" data-lj="perfil" data-u="${id}" data-a="restaurar">Restaurar aluno</button><button class="pill" data-lj="apagar" data-u="${id}" data-sure="" data-aviso="Toque de novo para apagar de vez">Apagar de vez</button></div><p class="small mut" style="margin:0;text-align:left">Apagar de vez remove a conta, o progresso e o acesso, sem volta. As vendas continuam no seu histórico.</p></div>`;
  const cob=a.pend?wa(a.telefone,`Olá, ${n}! Aqui é o professor Fillipe, da Mentoria PAS. Vi que você começou a compra do curso do ${a.pend.etapa} e o pagamento não foi concluído. Posso te ajudar? O link é ${location.origin}/#comprar`):'',fb=wa(a.telefone,`Olá, ${n}! Aqui é o professor Fillipe, da Mentoria PAS. Como estão os estudos no app? O que mais tem ajudado e o que posso melhorar?`);
@@ -196,7 +218,7 @@ function gestao(){css();if(!G){G={espera:1};carregaG().then(()=>X.render()).catc
  const v=V.slice(-GP),cs=C.slice(-GP),kk=ks.slice(-GP),tot=v.reduce((a,b)=>a+b,0),mxv=Math.max(...v,10000),mxc=Math.max(...cs,1),now=V[11],ant=V[10],dif=ant?Math.round((now-ant)/ant*100):null,nm=pg.filter(p=>mes(p.pago_em)===ks[11]).length;
  const mix=ETS.map((e,i)=>({e,n:viv.filter(a=>a.ms.some(m=>m.etapa===e&&m.origem==='compra')).length,c:['#F9D23C','#8FA3D9','#C3C8D6'][i]})).concat({e:'Bonificados',n:viv.filter(a=>a.ms.some(m=>m.origem==='bonus')).length,c:'#C99A2E'}),pend=viv.filter(a=>a.pend).length;
  const kpi=(l,x,s,d)=>`<div class="kpi ${d?'nv':''}"><div class="lbl">${l}</div><div class="k" style="font-size:28px;margin:4px 0">${x}</div><div class="small">${s}</div></div>`;
- return `${config()}<div style="margin-top:14px">${cupons()}</div>
+ return `<div id="psCard">${psCard()}</div>${config()}<div style="margin-top:14px">${cupons()}</div>
 <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin:22px 0 12px"><h2 style="font-size:24px">Painel de vendas</h2><div class="gs-seg">${[6,12].map(n=>`<button class="${GP===n?'on':''}" aria-pressed="${GP===n}" data-lj="per" data-v="${n}">${n} meses</button>`).join('')}</div></div>
 <div class="kpis">${kpi('Vendido este mês',din(now),dif===null?'sem descontar as taxas':`${dif>=0?'+':''}${dif}% em relação ao mês passado`,1)}${kpi('Vendas no mês',nm,nm?'média de '+din(now/nm):'nenhuma ainda')}${kpi('Alunos com acesso',viv.filter(a=>a.ms.length).length,`de ${viv.length} ${viv.length===1?'cadastrado':'cadastrados'}`)}${kpi('Não concluíram',pend,'começaram a compra em 30 dias',pend>0)}</div>
 <div class="pgrid"><div class="card"><div class="lbl">Receita em ${GP} meses</div><div class="k">${din(tot)}</div><div class="gs-gr">${curva(v,mxv)}</div><div class="gs-m">${kk.map(k=>`<span>${GP===12?NM[+k.slice(5)-1][0]:NM[+k.slice(5)-1]}</span>`).join('')}</div><div class="small mut" style="margin-top:6px">Topo do gráfico: ${din0(mxv)}</div></div>
@@ -219,8 +241,9 @@ function ouvir(){
   if(a==='entrar'){S.authMode='entrar';location.hash='entrar';return X.render()}
   if(a==='abreCupom'){CPA=d.e;CPM='';X.render();document.getElementById('ljCup')?.focus();return}if(a==='tiraCupom'){delete CP[d.e];CPA=null;return X.render()}
   if(a==='copiaCupom'){try{await navigator.clipboard.writeText(d.c);X.toast('Código copiado.')}catch(x){X.toast(d.c)}return}
-  if(a==='per'){GP=+d.v;return X.render()}if(a==='fil'){GF=d.v;return X.render()}if(a==='reler'){G=null;return X.render()}
+  if(a==='per'){GP=+d.v;return X.render()}if(a==='fil'){GF=d.v;return X.render()}if(a==='reler'){G=null;pedidosSenha();return X.render()}
   if(a==='link'){const l=location.origin+'/#comprar';try{await navigator.clipboard.writeText(l);X.toast('Link copiado.')}catch(x){X.toast(l)}return}
+  if(a==='verSenhas')return psAbre();
   if(a==='copiaSenha'){try{await navigator.clipboard.writeText(LS[d.u]);X.toast('Link copiado.')}catch(x){prompt('Copie o link:',LS[d.u])}return}
   t.disabled=true;let r=true;
   if(a==='senha'){t.textContent='Gerando o link…';const q=await gAluno('senha',d.u);if(q?.link)LS[d.u]=q.link;else X.toast(q?.erro||'Não deu certo. Tente de novo.');document.getElementById('gsL').innerHTML=lista();return}
@@ -244,8 +267,9 @@ function ouvir(){
    if(er){X.toast(er);r=false}else{const rs=await Promise.all([sb.from('loja_config').update({infinite_tag:tag,whatsapp:zap,rodape:g('rod')}).eq('id',1),...ps.map(p=>sb.from('produtos').update({preco_cents:p.c||null,desconto_pct:p.k,promo_cents:p.o||null,promo_ate:p.o?p.u:null,ativo:p.a,atualizado_em:new Date().toISOString()}).eq('etapa',p.etapa))]);r=await faz(Promise.resolve(rs.find(x=>x.error)||{}),'Loja salva.');vitrine()}}
   if(!r)b.disabled=false})}
 /* online agora, e acesso liberado enquanto o app estava aberto */
-async function pulso(){if(!S.user||!S.perfil||document.hidden)return;sb.from('perfis').update({ultimo_acesso:new Date().toISOString()}).eq('id',S.user.id).then(()=>{});if(prof())return;
+let saiu=Date.now();
+async function pulso(){if(!S.user||!S.perfil||document.hidden)return;sb.from('perfis').update({ultimo_acesso:new Date().toISOString()}).eq('id',S.user.id).then(()=>{});if(prof())return pedidosSenha();
  try{const a=await acessos();if(S.acessos&&a.join()!==S.acessos.join()){const novo=a.length>S.acessos.length;await X.recarrega();X.render();if(novo)X.toast('Seu curso foi liberado!')}}catch(e){}}
-function iniciar(x){X=x;sb=x.sb;S=x.S;css();ouvir();vitrine().then(()=>{if(S.route==='comprar')X.render()}).catch(()=>{});setInterval(pulso,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pulso()});addEventListener('pageshow',e=>{if(e.persisted){OC=false;X.render()}});if(RET)setTimeout(()=>{if(!S.user)retorno()},2500)}
-window.MPLoja={iniciar,pagina,prazo,venceu,trava,gestao,acessos,tem,algum,depoisDeEntrar,reler:()=>{G=null;for(const k in LS)delete LS[k]},zapSenha:em=>wa(PUB.whatsapp,`Olá, professor! Esqueci a minha senha da Mentoria PAS. O meu e-mail de cadastro é ${em}.`),_:{cents,curva,meses}};
+function iniciar(x){X=x;sb=x.sb;S=x.S;css();ouvir();vitrine().then(()=>{if(S.route==='comprar')X.render()}).catch(()=>{});setInterval(pulso,120000);document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();return}if(Date.now()-saiu>6e5)for(const k in psVisto)delete psVisto[k];pulso()});addEventListener('pageshow',e=>{if(e.persisted){OC=false;X.render()}});if(RET)setTimeout(()=>{if(!S.user)retorno()},2500)}
+window.MPLoja={iniciar,pagina,prazo,venceu,trava,gestao,acessos,tem,algum,depoisDeEntrar,reler:()=>{G=null;for(const k in LS)delete LS[k];if(S.user&&S.perfil)return pedidosSenha();PS=[];psFecha();for(const k in psVisto)delete psVisto[k]},zapSenha:em=>wa(PUB.whatsapp,`Olá, professor! Esqueci a minha senha da Mentoria PAS. O meu e-mail de cadastro é ${em}.`),_:{cents,curva,meses}};
 })();
