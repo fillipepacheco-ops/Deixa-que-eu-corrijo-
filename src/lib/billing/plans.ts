@@ -13,7 +13,9 @@ export const PLANS: Record<PlanId, { name: string; price: string; cents: number;
     features: [
       "Provas em PDF e Word com a logo da escola",
       "Cartão-resposta e correção pela câmera",
+      "Banco com 7.634 questões de provas oficiais",
       "Notas organizadas por escola e bimestre",
+      "Planejamento no modelo da sua escola",
       "Modo game ao vivo na sala",
       "Importar provas de PDF ou Word",
     ],
@@ -36,6 +38,10 @@ export const PLANS: Record<PlanId, { name: string; price: string; cents: number;
 
 export const PERIOD_DAYS = 30;
 export const GRACE_DAYS = 14;
+/** Teste grátis de toda conta nova (o banco grava trial_until: migração 0034). */
+export const TRIAL_DAYS = 14;
+/** WhatsApp de vendas e suporte. */
+export const SALES_WHATSAPP = "(61) 99340-2507";
 /** A partir de quantos dias antes do vencimento avisamos. */
 export const WARN_DAYS = 5;
 
@@ -57,6 +63,8 @@ export interface Subscription {
   last_seen_at?: string | null;
   /** Acesso gratuito dado pelo gestor (sem vencimento e sem cobrança). */
   free?: boolean;
+  /** Último dia do teste grátis (yyyy-mm-dd). */
+  trial_until?: string | null;
 }
 
 /** Link do WhatsApp com a mensagem pronta. Número sem DDI ganha o 55 do Brasil. */
@@ -91,6 +99,7 @@ export type AccessState =
   | "atrasado" // venceu, mas ainda dentro da tolerância
   | "bloqueado" // passou da tolerância
   | "suspenso" // suspenso pelo gestor
+  | "teste" // conta nova, dentro do teste grátis
   | "aguardando"; // conta nova, ainda sem pagamento
 
 export const STATE_LABEL: Record<AccessState, string> = {
@@ -99,6 +108,7 @@ export const STATE_LABEL: Record<AccessState, string> = {
   atrasado: "Atrasado",
   bloqueado: "Bloqueado",
   suspenso: "Suspenso",
+  teste: "Teste grátis",
   aguardando: "Aguardando pagamento",
 };
 
@@ -114,9 +124,10 @@ export function todayISO(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
 }
 
-export function accessState(sub: (Pick<Subscription, "status" | "paid_until"> & { deleted_at?: string | null }) | null, today: string): AccessState {
+export function accessState(sub: (Pick<Subscription, "status" | "paid_until"> & { deleted_at?: string | null; trial_until?: string | null }) | null, today: string): AccessState {
   if (sub?.deleted_at) return "suspenso"; // na lixeira
-  if (!sub || sub.status === "pending") return "aguardando";
+  if (!sub) return "aguardando";
+  if (sub.status === "pending") return sub.trial_until && sub.trial_until >= today ? "teste" : "aguardando";
   if (sub.status === "suspended") return "suspenso";
   if (!sub.paid_until) return "em_dia";
   const left = daysBetween(today, sub.paid_until);
@@ -126,7 +137,7 @@ export function accessState(sub: (Pick<Subscription, "status" | "paid_until"> & 
   return "bloqueado";
 }
 
-export const canUseApp = (s: AccessState) => s === "em_dia" || s === "vencendo" || s === "atrasado";
+export const canUseApp = (s: AccessState) => s === "em_dia" || s === "vencendo" || s === "atrasado" || s === "teste";
 
 /** Data em que o acesso será bloqueado (vencimento + tolerância). */
 export function blockDate(paidUntil: string): string {

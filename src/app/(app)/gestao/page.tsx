@@ -34,6 +34,7 @@ const FILTERS: { id: "todos" | "lixeira" | "online" | "sem_whats" | "gratis" | A
   { id: "online", label: "Online agora" },
   { id: "sem_whats", label: "Sem WhatsApp" },
   { id: "gratis", label: "Bonificados" },
+  { id: "teste", label: "Em teste" },
   { id: "em_dia", label: "Em dia" },
   { id: "vencendo", label: "Vencendo" },
   { id: "atrasado", label: "Atrasados" },
@@ -50,6 +51,7 @@ const BADGE: Record<AccessState, string> = {
   atrasado: "bg-orange-50 text-orange-800",
   bloqueado: "bg-red-50 text-red-800",
   suspenso: "bg-zinc-100 text-zinc-700",
+  teste: "bg-teal-50 text-teal-800",
   aguardando: "bg-sky-50 text-sky-800",
 };
 
@@ -412,7 +414,11 @@ export default async function GestaoPage({ searchParams }: { searchParams: Promi
                     </span>
                   ) : (
                     <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${BADGE[r.state]}`}>
-                      {r.state === "aguardando" && r.guest ? "Convidado · Prova Multi" : STATE_LABEL[r.state]}
+                      {r.guest && (r.state === "aguardando" || r.state === "teste")
+                        ? "Convidado · Prova Multi"
+                        : r.state === "teste"
+                          ? `Teste até ${brDate(r.trial_until ?? null)}`
+                          : STATE_LABEL[r.state]}
                     </span>
                   )}
                 </div>
@@ -515,7 +521,9 @@ function WhatsRow({ r }: { r: Subscription & { state: AccessState } }) {
   const plan = PLANS[r.plan];
   const venc = r.paid_until ? brDate(r.paid_until) : null;
   const charge =
-    r.state === "aguardando"
+    r.state === "teste"
+      ? `Olá, ${first}! Tudo bem? Aqui é o Fillipe, do Deixa que eu Corrijo. Seu teste grátis vai até ${brDate(r.trial_until ?? null)}. Conseguiu montar a primeira prova? Se quiser, eu te ajudo. Para continuar depois do teste, são ${plan.price} por mês, sem fidelidade: ${plan.link}`
+      : r.state === "aguardando"
       ? `Olá, ${first}! Tudo bem? Aqui é o Fillipe, do Deixa que eu Corrijo. Vi que você criou sua conta, mas o pagamento ainda não foi confirmado. Para liberar o app (plano ${plan.name}, ${plan.price}/mês), é só pagar por este link: ${plan.link}`
       : `Olá, ${first}! Tudo bem? Aqui é o Fillipe, do Deixa que eu Corrijo. Passando para lembrar da sua mensalidade (plano ${plan.name}, ${plan.price})${
           venc ? `, com vencimento em ${venc}` : ""
@@ -529,7 +537,7 @@ function WhatsRow({ r }: { r: Subscription & { state: AccessState } }) {
       {chargeUrl && fbUrl ? (
         <>
           <a href={chargeUrl} target="_blank" rel="noopener noreferrer" className={btn}>
-            <MessageCircle size={15} /> Cobrar no WhatsApp
+            <MessageCircle size={15} /> {r.state === "teste" ? "Falar do teste" : "Cobrar no WhatsApp"}
           </a>
           <a href={fbUrl} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#128C7E]!`}>
             <MessageCircle size={15} /> Pedir feedback

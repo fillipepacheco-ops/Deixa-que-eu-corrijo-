@@ -48,9 +48,9 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
   });
   if (error) return { error: translate(error.message) };
   if (!data.session) {
-    return { message: "Conta criada! Enviamos um link de confirmação para o seu e-mail. Depois de confirmar, entre para fazer o pagamento." };
+    return { message: "Conta criada! Enviamos um link de confirmação para o seu e-mail. Abra o link para começar o teste grátis. Se não achar, olhe a caixa de spam." };
   }
-  redirect(safeNext(formData.get("next"), "/assinatura"));
+  redirect(safeNext(formData.get("next"), "/dashboard"));
 }
 
 export async function signOut() {

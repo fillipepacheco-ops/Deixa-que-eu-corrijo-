@@ -23,3 +23,13 @@ test("quem pode usar e data de bloqueio", () => {
   assert.ok(!canUseApp("aguardando"));
   assert.equal(blockDate("2026-11-30"), "2026-12-14");
 });
+
+test("teste grátis: vale até o último dia, só para conta pendente", () => {
+  const T = "2026-12-24";
+  assert.equal(accessState({ status: "pending", paid_until: null, trial_until: "2026-12-24" }, T), "teste");
+  assert.equal(accessState({ status: "pending", paid_until: null, trial_until: "2026-12-23" }, T), "aguardando");
+  assert.equal(accessState({ status: "suspended", paid_until: null, trial_until: "2027-01-07" }, T), "suspenso");
+  assert.equal(accessState({ status: "active", paid_until: "2027-01-20", trial_until: "2026-12-01" }, T), "em_dia");
+  assert.equal(accessState({ status: "pending", paid_until: null, trial_until: "2027-01-07", deleted_at: "2026-12-24" }, T), "suspenso");
+  assert.ok(canUseApp("teste"));
+});

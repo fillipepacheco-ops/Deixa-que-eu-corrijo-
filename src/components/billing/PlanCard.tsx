@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { PLANS, type PlanId } from "@/lib/billing/plans";
+import { PLANS, TRIAL_DAYS, type PlanId } from "@/lib/billing/plans";
 
 export function PlanCard({ id, highlight = false, cta }: { id: PlanId; highlight?: boolean; cta?: React.ReactNode }) {
   const p = PLANS[id];
@@ -12,7 +12,7 @@ export function PlanCard({ id, highlight = false, cta }: { id: PlanId; highlight
     >
       {highlight && (
         <span className="absolute -top-3 left-6 rounded-full bg-lime px-3 py-1 text-[12px] font-extrabold uppercase tracking-wide text-brand-900">
-          Mais escolhido
+          Para professores
         </span>
       )}
       <p className="text-[15px] font-bold text-brand-700">{p.name}</p>
@@ -36,10 +36,10 @@ export function PlanCard({ id, highlight = false, cta }: { id: PlanId; highlight
           <Link
             href={`/assinar?plano=${id}`}
             className={`block rounded-xl px-4 py-3 text-center text-[15px] font-extrabold transition ${
-              highlight ? "bg-brand-900 text-white hover:bg-brand-800" : "bg-brand-50 text-brand-900 hover:bg-brand-100"
+              highlight ? "bg-brand-900 text-white hover:bg-brand-800" : "bg-brand-100 text-brand-900 hover:bg-brand-200"
             }`}
           >
-            Assinar o plano {p.name.split(" ")[0]}
+            Testar {TRIAL_DAYS} dias grátis
           </Link>
         )}
       </div>

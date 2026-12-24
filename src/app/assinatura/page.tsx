@@ -27,8 +27,11 @@ export default async function AssinaturaPage() {
   const { data: invites } = await supabase.rpc("claim_invites");
   const hasInvites = Number(invites) > 0;
 
+  const trial = access.sub?.trial_until ?? null;
+
   const headline = {
-    aguardando: "Falta só o pagamento",
+    teste: "Seu teste grátis está ativo",
+    aguardando: trial ? "Seu teste grátis terminou" : "Falta só o pagamento",
     suspenso: "Seu acesso está suspenso",
     bloqueado: "Seu acesso está pausado",
     atrasado: "Sua mensalidade venceu",
@@ -37,7 +40,8 @@ export default async function AssinaturaPage() {
   }[access.state];
 
   const text = {
-    aguardando: "Pague a primeira mensalidade pela InfinitePay. Assim que o pagamento for confirmado, o app é liberado por 30 dias.",
+    teste: `Use o app à vontade até ${brDate(trial)}. Para continuar depois, assine quando quiser: os 30 dias contam a partir da confirmação do pagamento.`,
+    aguardando: `${trial ? "Suas turmas e provas continuam guardadas. " : ""}Pague a primeira mensalidade pela InfinitePay. Assim que o pagamento for confirmado, o app é liberado por 30 dias.`,
     suspenso: "Fale com o suporte para regularizar. Seus dados continuam guardados.",
     bloqueado: `A mensalidade venceu em ${brDate(paid)} e passou o prazo de 14 dias. Pague para voltar a usar — nada foi apagado.`,
     atrasado: `A mensalidade venceu em ${brDate(paid)}. Você pode usar até ${paid ? brDate(blockDate(paid)) : "—"}; depois o acesso é pausado.`,
@@ -85,7 +89,7 @@ export default async function AssinaturaPage() {
                 <span className="text-[13px] font-semibold text-muted">/mês</span>
               </span>
             </p>
-            {access.state === "aguardando" && (
+            {(access.state === "aguardando" || access.state === "teste") && (
               <form action={choosePlan.bind(null, plan === "professor" ? "direcao" : "professor")} className="mt-2">
                 <button className="text-[13px] font-bold text-brand-700 underline underline-offset-4">
                   Trocar para o plano {PLANS[plan === "professor" ? "direcao" : "professor"].name} ({PLANS[plan === "professor" ? "direcao" : "professor"].price})

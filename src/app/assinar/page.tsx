@@ -5,9 +5,9 @@ import { Logo } from "@/components/brand/Logo";
 import { BrandBackground } from "@/components/billing/PlanCard";
 import { AuthForm } from "@/app/login/AuthForm";
 import { createClient } from "@/lib/supabase/server";
-import { PLANS, isPlan } from "@/lib/billing/plans";
+import { PLANS, TRIAL_DAYS, isPlan } from "@/lib/billing/plans";
 
-export const metadata: Metadata = { title: "Assinar" };
+export const metadata: Metadata = { title: "Teste grátis" };
 
 export default async function AssinarPage({ searchParams }: { searchParams: Promise<{ plano?: string }> }) {
   const { plano } = await searchParams;
@@ -26,14 +26,14 @@ export default async function AssinarPage({ searchParams }: { searchParams: Prom
           <span className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-lg">
             <Logo height={38} />
           </span>
-          <p className="mt-8 text-[14px] font-bold uppercase tracking-wide text-lime">Passo 1 de 2 · Criar sua conta</p>
+          <p className="mt-8 text-[14px] font-bold uppercase tracking-wide text-lime">Teste grátis, sem cartão</p>
           <h1 className="mt-2 text-[32px] font-extrabold leading-tight tracking-tight">
             Plano {p.name}
             <br />
-            <span className="text-lime">{p.price}/mês</span>
+            <span className="text-lime">{TRIAL_DAYS} dias grátis</span>
           </h1>
           <p className="mt-3 max-w-sm text-[15px] text-brand-100/90">
-            Crie a conta e, em seguida, faça o pagamento pela InfinitePay. Assim que o pagamento for confirmado, o app é liberado por 30 dias.
+            Crie a conta e comece a usar. Nada é cobrado sozinho: se gostar, depois do teste são {p.price} por mês, sem fidelidade.
           </p>
           <div className="mt-5 flex gap-2 text-[13px] font-bold">
             {(["professor", "direcao"] as const).map((id) => (

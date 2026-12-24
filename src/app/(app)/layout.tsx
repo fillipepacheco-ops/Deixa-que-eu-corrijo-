@@ -5,7 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { createClient } from "@/lib/supabase/server";
 import { currentSchool } from "@/services/school-context";
 import { loadAccess } from "@/services/access";
-import { blockDate, brDate, canUseApp } from "@/lib/billing/plans";
+import { PLANS, blockDate, brDate, canUseApp } from "@/lib/billing/plans";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -71,6 +71,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
     ) : null;
 
+  const trialEnd = access.sub?.trial_until ?? null;
+  const trialBanner =
+    !access.isAdmin && trialEnd && access.state === "teste" ? (
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3 text-[14px] text-brand-900 ring-1 ring-brand-200">
+        <span className="flex-1 font-semibold">Seu teste grátis vai até {brDate(trialEnd)}.</span>
+        <Link href="/assinatura" className="rounded-lg bg-brand-900 px-3 py-1.5 text-[13px] font-bold text-white">
+          Assinar por {PLANS[access.sub?.plan ?? "professor"].price}/mês
+        </Link>
+      </div>
+    ) : null;
+
   return (
     <AppShell
       teacherName={profile?.full_name || user.email || ""}
@@ -81,6 +92,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <>
           {inviteBanner}
           {banner}
+          {trialBanner}
         </>
       }
     >
