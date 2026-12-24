@@ -436,13 +436,8 @@ async function loadUser(de_novo){if(!de_novo)fechaSedf();const uid=S.user.id;
 
 /* ---------- telas ---------- */
 const V={};
-V.entrar=()=>{if(!S.authMode&&!S.recovery)return `
-<div class="bv"><div class="arco"></div><div class="logo">Mentoria <b>PAS</b></div>
-<div class="tx"><h1>Sua aprovação no PAS começa aqui</h1><p>Obras, questões e simulados num só lugar, no seu ritmo.</p><div class="pts" aria-hidden="true"><i></i><i></i><i></i></div></div>
-<button class="ent" data-auth="entrar">Entrar</button><button class="pill flat" data-auth="criar" style="width:100%;margin-top:8px">Criar conta</button><a class="pill flat" href="#comprar" style="width:100%;color:var(--y)">Conhecer os cursos</a>
-<div class="rod">PREPARAÇÃO PAS · UnB</div></div>`;
-const m=S.authMode||'entrar';return `
-<div class="logo bv-l">Mentoria <b>PAS</b></div>
+V.entrar=()=>{const m=S.authMode||'entrar';return `
+<div class="row" style="justify-content:space-between"><div class="logo bv-l">Mentoria <b>PAS</b></div>${S.recovery?'':'<a class="pill" href="#comprar" style="background:var(--n);color:var(--y)">Conhecer</a>'}</div>
 <div style="text-align:center;margin:18px 0 22px"><div class="ava" style="width:104px;height:104px;margin:0 auto 18px"><img src="${PHOTO}" alt="Seu professor mentor"></div><h1 style="font-size:30px">${S.recovery?'Crie sua nova senha':m==='criar'?'Crie sua conta':'Que bom te ver aqui'}</h1></div>
 ${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><div class="msg" id="aMsg"></div></form>`:`
 <div class="seg" role="group" aria-label="Entrar ou criar conta"><button class="${m==='entrar'?'on':''}" data-auth="entrar">Entrar</button><button class="${m==='criar'?'on':''}" data-auth="criar">Criar conta</button></div>
@@ -778,7 +773,8 @@ const ICON={professor:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',inic
 const TABS=[['inicio','Início'],['aulas','Obras'],['plano','Plano'],['questoes','Questões'],['simulado','Simulado']];
 const tema=()=>document.body.classList.toggle('entrada',S.route==='entrar');
 function render(){pvSave();
-  if(!S.recovery&&!S.user&&location.hash.startsWith('#comprar')){S.route='comprar';tema();app.classList.remove('wide');app.classList.add('wide');app.innerHTML=V.comprar();tabs.style.display='none';return}
+  const lp=!S.recovery&&!S.user&&(!S.authMode||location.hash===''||location.hash.startsWith('#comprar'));app.classList.toggle('lp',lp);
+  if(lp){S.route='comprar';tema();app.classList.add('wide');app.innerHTML=V.comprar();tabs.style.display='none';return}
   if(!S.user||S.recovery){S.route='entrar';tema();app.classList.remove('wide');app.innerHTML=V.entrar();tabs.style.display='none';return}
   const r=(location.hash||'#inicio').slice(1);S.route=V[r]&&r!=='entrar'?r:'inicio';tema();
   app.classList.toggle('wide',S.route==='professor'||S.route==='comprar');document.body.classList.toggle('biblio',S.route==='biblioteca');app.classList.toggle('watch',S.route==='aulas'&&!!S.aulaOpen);
