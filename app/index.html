@@ -439,7 +439,7 @@ const V={};
 V.entrar=()=>{const m=S.authMode||'entrar';return `
 <div class="row" style="justify-content:space-between"><div class="logo bv-l">Mentoria <b>PAS</b></div>${S.recovery?'':'<a class="pill" href="#comprar" style="background:var(--n);color:var(--y)">Conhecer</a>'}</div>
 <div style="text-align:center;margin:18px 0 22px"><div class="ava" style="width:104px;height:104px;margin:0 auto 18px"><img src="${PHOTO}" alt="Seu professor mentor"></div><h1 style="font-size:30px">${S.recovery?'Crie sua nova senha':m==='criar'?'Crie sua conta':'Que bom te ver aqui'}</h1></div>
-${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><div class="msg" id="aMsg"></div></form>`:`
+${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><button type="button" class="pill flat" data-act="saiSenha" style="width:100%;margin-top:8px">Cancelar</button><div class="msg" id="aMsg" role="status" style="color:#FF9AA8">${esc(S.msgSenha||'')}</div></form>`:`
 <div class="seg" role="group" aria-label="Entrar ou criar conta"><button class="${m==='entrar'?'on':''}" data-auth="entrar">Entrar</button><button class="${m==='criar'?'on':''}" data-auth="criar">Criar conta</button></div>
 <form class="card" id="fAuth">
 ${m==='criar'?`<label class="field"><span>Seu nome</span><input class="pill" id="aNome" required maxlength="80" autocomplete="name"></label>
@@ -795,7 +795,10 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
       if(error)return msgBox('aMsg',traduz(error.message),true);
       if(!data.session)msgBox('aMsg','Conta criada! Abra o e-mail que enviamos e toque no link para confirmar. Depois é só entrar.')}
     else{const {error}=await sb.auth.signInWithPassword({email,password:senha});if(error)msgBox('aMsg',traduz(error.message),true)}}
-  if(f.id==='fNova'){const {error}=await sb.auth.updateUser({password:f.querySelector('#nSenha').value});if(error)return msgBox('aMsg',traduz(error.message),true);S.recovery=false;location.hash='inicio';render()}
+  if(f.id==='fNova'){const b=f.querySelector('button'),senha=f.querySelector('#nSenha').value,ruim=m=>{S.msgSenha=traduz(m);msgBox('aMsg',S.msgSenha,true);b.disabled=false};if(b.disabled)return;b.disabled=true;S.msgSenha='';msgBox('aMsg','Salvando…');
+    /* o link do professor só é gasto aqui, quando o aluno salva */
+    if(S.linkSenha){const {error}=await sb.auth.verifyOtp({token_hash:S.linkSenha,type:'recovery'});if(error)return ruim(error.message);S.linkSenha=null;history.replaceState(null,'',location.pathname)}
+    const {error}=await sb.auth.updateUser({password:senha});if(error)return ruim(error.message);S.recovery=false;toast('Senha nova salva.');location.hash='inicio';render()}
   if(f.id==='fCpf'){const c=cpfDig(f.querySelector('#cCpf').value);if(!cpfOk(c))return msgBox('cMsg','Confira o CPF: ele não é válido.',true);msgBox('cMsg','Salvando…');
     const used=await sb.rpc('cpf_em_uso',{c});if(used.data===true)return msgBox('cMsg','Esse CPF já está em outra conta. Fale com o professor.',true);
     const {error}=await sb.from('perfis').update({cpf:c}).eq('id',S.user.id);if(error)return msgBox('cMsg',/perfis_cpf_unico|duplicate/i.test(error.message)?'Esse CPF já está em outra conta. Fale com o professor.':error.message,true);S.perfil.cpf=c;WMBG=null;render();return}
@@ -806,12 +809,15 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.resp input')){e.preventDefault();e.target.closest('.resp').querySelector('button')?.click()}});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.disc){const m=store.get('disc',{});m[t.dataset.disc]=t.value;store.set('disc',m)}if(t.matches('.resp input'))t.value=t.value.replace(/\D/g,'');if(t.dataset&&'cpf' in t.dataset){t.value=cpfFmt(t.value)}
   if(t.id==='pvSeek'&&PV){PV.drag=true;const d=PV.p.getDuration?.()||0;const tt=document.getElementById('pvTime');if(tt)tt.textContent=tm(d*t.value/1000)+' / '+tm(d)}});
-const traduz=m=>/Database error saving new user/i.test(m)?'Não foi possível criar a conta. Confira o CPF (ele pode já estar cadastrado).':/Invalid login/i.test(m)?'E-mail ou senha incorretos.':/Email not confirmed/i.test(m)?'Confirme seu e-mail primeiro: abra o link que enviamos.':/already registered/i.test(m)?'Esse e-mail já tem conta. Use "Entrar".':/Password should be/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/rate limit/i.test(m)?'Muitas tentativas. Espere alguns minutos.':m;
+const traduz=m=>/expired|otp|Token/i.test(m)?'Este link venceu ou já foi usado. Peça outro ao professor.':/different from the old/i.test(m)?'Escolha uma senha diferente da atual.':/Database error saving new user/i.test(m)?'Não foi possível criar a conta. Confira o CPF (ele pode já estar cadastrado).':/Invalid login/i.test(m)?'E-mail ou senha incorretos.':/Email not confirmed/i.test(m)?'Confirme seu e-mail primeiro: abra o link que enviamos.':/already registered/i.test(m)?'Esse e-mail já tem conta. Use "Entrar".':/Password should be/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/rate limit/i.test(m)?'Muitas tentativas. Espere alguns minutos.':m;
 app.addEventListener('click',async e=>{const t=e.target.closest('button,a[data-studyc],a[data-weak],a[data-mode]');if(!t)return;const d=t.dataset;
   if(d.auth){S.authMode=d.auth;render();return}
   if(d.livro){window.MPLivros?.abrir(d.livro);return}
   if(d.act==='voltaLivro'&&S.volta){if(QF.mode==='lista'){QF.mode='livre';saveQF();QCUR=null}window.MPLivros?.abrir(S.volta.id,S.volta.p);return}
-  if(d.act==='esqueci'){const email=document.getElementById('aEmail').value.trim();if(!email)return msgBox('aMsg','Digite seu e-mail acima e toque de novo.',true);await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});msgBox('aMsg','Se esse e-mail tiver conta, enviamos um link para criar uma nova senha.');return}
+  if(d.act==='esqueci'){const email=document.getElementById('aEmail').value.trim();if(!email)return msgBox('aMsg','Digite seu e-mail acima e toque de novo.',true);msgBox('aMsg','Aguarde…');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+    msgBox('aMsg',error?'Não conseguimos enviar o e-mail agora. Peça um link de nova senha ao professor.':'Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Não chegou? Peça ao professor.');
+    const w=LOJA.zapSenha(email),c=document.getElementById('aMsg');if(w&&c){const l=document.createElement('a');l.className='pill yel';l.style.cssText='width:100%;margin-top:12px';l.target='_blank';l.rel='noopener';l.href=w;l.textContent='Pedir pelo WhatsApp';c.appendChild(l)}return}
+  if(d.act==='saiSenha'){S.recovery=false;S.linkSenha=null;S.msgSenha='';S.authMode='entrar';history.replaceState(null,'',location.pathname+(S.user?'#inicio':'#entrar'));render();return}
   if(d.act==='sair'){await sb.auth.signOut();location.hash='';return}
   if(d.act==='retryBanco'){S.loadErr=false;render();return}
   if(d.studyc){Object.assign(QF,{mode:'plano',pc:d.studyc});saveQF();QCUR=null;return}
@@ -858,7 +864,8 @@ app.addEventListener('click',async e=>{const t=e.target.closest('button,a[data-s
   if(d.act==='simReview'){SIM.review=true;SIM.cur=0;saveSim();render();return}
   if(d.act==='simNew'||d.act==='simQuit'){if(d.act==='simQuit'&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Sair mesmo?';return}SIM=null;saveSim();render();return}});
 app.addEventListener('change',e=>{const id=e.target.id;if(PV&&id==='pvSeek'){const d=PV.p.getDuration()||0;PV.p.seekTo(pvClamp(d*e.target.value/1000),true);PV.last=null;PV.drag=false;return}if(PV&&id==='pvRate'){PV.p.setPlaybackRate(+e.target.value);return}if(id==='qD'||id==='qT'||id==='qU'){if(id==='qD'){QF.d=e.target.value;QF.t='';QF.u=''}if(id==='qT'){QF.t=e.target.value;QF.u=''}if(id==='qU')QF.u=e.target.value;saveQF();nextQ();render()}});
-addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+const pegaLink=()=>{const m=/^#nova-senha=([\w-]+)$/.exec(location.hash);if(m){S.linkSenha=m[1];S.msgSenha='';S.recovery=true}};pegaLink();
+addEventListener('hashchange',()=>{pegaLink();render();window.scrollTo(0,0)});
 
 /* ---------- arrastar para baixo para atualizar ---------- */
 /* Busca os dados de novo sem sair da tela. Se houver versão nova do app, recarrega e volta para o mesmo lugar.
