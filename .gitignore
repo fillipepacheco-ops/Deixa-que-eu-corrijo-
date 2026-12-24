@@ -1,0 +1,4 @@
+# apostilas abertas: nunca no repositório, que é público. Só os .bin (ferramentas/apostilas_cifra.py)
+livros/*.html
+fontes/*.html
+__pycache__/
