@@ -10,6 +10,7 @@ O texto.txt tem o conteúdo aberto da apostila: NUNCA enviar ao repositório.
   >ex TÍTULO:: texto        caixa de exemplo com título
   @@texto||fonte            texto-base
   ~ verso / verso||fonte    poema (" // " separa estrofes)
+  <figure ...>...</figure>  figura SVG em uma linha só
   ? C | afirmação | comentário    item do treino (C ou E)
   **negrito**  *itálico*  ~~riscado~~ ; HTML puro também passa. Não use * nem | dentro de fórmula."""
 import re,sys
@@ -47,6 +48,7 @@ for ch in re.split(r'^# ',A,flags=re.M)[1:]:
             k,x=l[1:].split(' ',1);h=NM[k]
             if k=='ex' and '::' in x:h,x=x.split('::',1)
             o.append(f'<div class="box {k}"><b class="t">{h}</b>\n'+''.join(f'<p>{il(p.strip())}</p>' for p in x.split(' // '))+'</div>')
+        elif l.startswith('<figure'):o.append(l)
         elif l.startswith('? '):tr.append([x.strip() for x in l[2:].split(' | ')])
         else:o.append(f'<p>{il(l)}</p>')
         i+=1
