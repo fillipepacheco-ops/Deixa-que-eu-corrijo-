@@ -18,7 +18,7 @@ const MATS=[
  {id:'quimica',t:'Química',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'},
  {id:'biologia',t:'Biologia',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'}];
 const ETAPAS=[['pas1','PAS 1'],['pas2','PAS 2'],['pas3','PAS 3']];
-const PRONTOS={pas1:['gramatica','literatura','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas2:[],pas3:[]};
+const PRONTOS={pas1:['gramatica','literatura','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas2:['gramatica'],pas3:[]};
 const LIVROS=ETAPAS.flatMap(([e,en])=>MATS.map(m=>({...m,k:e+'-'+m.id,e,en,ok:PRONTOS[e].includes(m.id)})));
 let ETAPA=(()=>{try{return localStorage.getItem('mpas_bib_etapa')||'pas1'}catch(e){return 'pas1'}})();
 const PRAT=['Linguagens','Humanidades','Matemática e Natureza'];
@@ -182,7 +182,7 @@ function prateleira(){css();return `<div class="bib"><div class="fila">${PRIV.ma
 function estante(){css();const LS=LIVROS.filter(l=>l.e===ETAPA),en=ETAPAS.find(x=>x[0]===ETAPA)[1],prontas=LS.filter(l=>l.ok).length;
  return `<div class="bib"><div class="top"><div class="logo">Mentoria <b>PAS</b></div><a class="pill" href="#inicio">Voltar</a></div>
 <h1>Estante <b>${en}</b></h1><p class="sub">Toque num livro para abrir e folhear. Cada capítulo termina com as questões do PAS sobre o tema, direto no banco de questões.</p>
-<div class="et-tabs" role="group" aria-label="Etapa">${ETAPAS.map(([e,n])=>{const k=LIVROS.filter(l=>l.e===e&&l.ok).length;return `<button data-bib-etapa="${e}" aria-pressed="${e===ETAPA}">${n}<small>${k?k+' prontas':'em breve'}</small></button>`}).join('')}</div>
+<div class="et-tabs" role="group" aria-label="Etapa">${ETAPAS.map(([e,n])=>{const k=LIVROS.filter(l=>l.e===e&&l.ok).length;return `<button data-bib-etapa="${e}" aria-pressed="${e===ETAPA}">${n}<small>${k?k+(k>1?' prontas':' pronta'):'em breve'}</small></button>`}).join('')}</div>
 <div class="prog"><b style="font-size:22px;font-weight:800">${prontas}/${LS.length}</b> <span style="color:#A5ABBD;font-size:13px">apostilas prontas do ${en}</span><div class="bar"><i style="width:${100*prontas/LS.length}%"></i></div></div>
 ${window.MPLivros.pode&&!window.MPLivros.pode(en)?window.MPLivros.trava(en):PRAT.map(p=>{const ls=LS.filter(l=>l.p===p);return `<section class="pr"><h2>${esc(p)}</h2><div class="fila">${ls.map(botao).join('')}</div><div class="tab"></div></section>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bib-etapa]');if(!b)return;ETAPA=b.dataset.bibEtapa;try{localStorage.setItem('mpas_bib_etapa',ETAPA)}catch(x){}const el=document.querySelector('.bib');if(el)el.outerHTML=estante()});
