@@ -445,6 +445,9 @@ ${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bot
 <button class="pill yel" style="width:100%">Pedir nova senha</button><button type="button" class="pill flat" data-auth="entrar" style="width:100%;margin-top:8px">Voltar</button><div class="msg" id="aMsg" role="status"></div></form>`):`
 <div class="seg" role="group" aria-label="Entrar ou criar conta"><button class="${m==='entrar'?'on':''}" data-auth="entrar">Entrar</button><button class="${m==='criar'?'on':''}" data-auth="criar">Criar conta</button></div>
 <form class="card" id="fAuth">
+<button type="button" class="pill" data-act="google" style="width:100%;gap:10px;background:#fff;color:#1F1F1F" ${S.entrando?'disabled':''}><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>${S.entrando?'Entrando…':'Continuar com o Google'}</button>
+<div class="msg" id="gMsg" role="status" style="color:#FF9AA8;margin:8px 0 0">${esc(S.msgGoogle||'')}</div>
+<p class="small mut" style="text-align:center;margin:12px 0">${m==='criar'?'ou preencha seus dados':'Se já tem conta, use o Gmail do seu cadastro. Ou entre com a senha:'}</p>
 ${m==='criar'?`<label class="field"><span>Seu nome</span><input class="pill" id="aNome" required maxlength="80" autocomplete="name"></label>
 <label class="field"><span>Sua etapa</span><select class="pill" id="aEtapa">${ETS.map(e=>`<option ${e===S.querEtapa?'selected':''}>${e}</option>`).join('')}</select></label>
 <label class="field"><span>WhatsApp com DDD</span><input class="pill" id="aTel" type="tel" required placeholder="(61) 99999-9999" inputmode="tel" maxlength="20" autocomplete="tel-national"></label>
@@ -820,9 +823,11 @@ app.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.disc){
   if(t.id==='pvSeek'&&PV){PV.drag=true;const d=PV.p.getDuration?.()||0;const tt=document.getElementById('pvTime');if(tt)tt.textContent=tm(d*t.value/1000)+' / '+tm(d)}});
 const traduz=m=>/expired|otp|Token/i.test(m)?'Este link venceu ou já foi usado. Peça outro ao professor.':/different from the old/i.test(m)?'Escolha uma senha diferente da atual.':/Database error saving new user/i.test(m)?'Não foi possível criar a conta. Confira o CPF (ele pode já estar cadastrado).':/Invalid login/i.test(m)?'E-mail ou senha incorretos.':/Email not confirmed/i.test(m)?'Confirme seu e-mail primeiro: abra o link que enviamos.':/already registered/i.test(m)?'Esse e-mail já tem conta. Use "Entrar".':/Password should be/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/rate limit/i.test(m)?'Muitas tentativas. Espere alguns minutos.':m;
 app.addEventListener('click',async e=>{const t=e.target.closest('button,a[data-studyc],a[data-weak],a[data-mode]');if(!t)return;const d=t.dataset;
-  if(d.auth){S.authMode=d.auth;render();return}
+  if(d.auth){S.authMode=d.auth;S.msgGoogle='';render();return}
   if(d.livro){window.MPLivros?.abrir(d.livro);return}
   if(d.act==='voltaLivro'&&S.volta){if(QF.mode==='lista'){QF.mode='livre';saveQF();QCUR=null}window.MPLivros?.abrir(S.volta.id,S.volta.p);return}
+  if(d.act==='google'){if(/Instagram|FBAN|FBAV|musical_ly|TikTok|BytedanceWebview/i.test(navigator.userAgent)){S.msgGoogle='O Google não abre dentro deste aplicativo. Abra a Mentoria no Safari ou no Chrome.';return render()}
+    const n=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');store.set('google',{n,t:Date.now()});t.disabled=true;setTimeout(()=>{t.disabled=false},4000);location.href=SUPA_URL+'/functions/v1/entrar-google?n='+n+'&s='+(location.hostname==='mentoria-pas-fillipe5.vercel.app'?1:0);return}
   if(d.act==='esqueci'){S.pedEmail=document.getElementById('aEmail').value.trim();S.pedSenha='';S.authMode='esqueci';render();window.scrollTo(0,0);return}
   if(d.act==='saiSenha'){S.recovery=false;S.linkSenha=null;S.msgSenha='';S.authMode='entrar';history.replaceState(null,'',location.pathname+(S.user?'#inicio':'#entrar'));render();return}
   if(d.act==='sair'){await sb.auth.signOut();location.hash='';return}
@@ -872,7 +877,15 @@ app.addEventListener('click',async e=>{const t=e.target.closest('button,a[data-s
   if(d.act==='simNew'||d.act==='simQuit'){if(d.act==='simQuit'&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Sair mesmo?';return}SIM=null;saveSim();render();return}});
 app.addEventListener('change',e=>{const id=e.target.id;if(PV&&id==='pvSeek'){const d=PV.p.getDuration()||0;PV.p.seekTo(pvClamp(d*e.target.value/1000),true);PV.last=null;PV.drag=false;return}if(PV&&id==='pvRate'){PV.p.setPlaybackRate(+e.target.value);return}if(id==='qD'||id==='qT'||id==='qU'){if(id==='qD'){QF.d=e.target.value;QF.t='';QF.u=''}if(id==='qT'){QF.t=e.target.value;QF.u=''}if(id==='qU')QF.u=e.target.value;saveQF();nextQ();render()}});
 const pegaLink=()=>{const m=/^#nova-senha=([\w-]+)$/.exec(location.hash);if(m){S.linkSenha=m[1];S.msgSenha='';S.recovery=true}};pegaLink();
-addEventListener('hashchange',()=>{pegaLink();render();window.scrollTo(0,0)});
+/* volta do Google: só vale se este aparelho começou o pedido, há menos de 15 minutos */
+const pegaGoogle=()=>{const h=location.hash,m=/^#google=([\w-]+)\.([\w-]+)$/.exec(h),e=/^#google-erro=(\w+)$/.exec(h);if(!m&&!e)return;
+  const g=store.get('google',null);store.set('google',null);S.authMode='entrar';history.replaceState(null,'',location.pathname+'#entrar');
+  if(e){S.msgGoogle={cancelou:'',email:'O Google não confirmou esse e-mail. Entre com a senha.',professor:'Na conta do professor, entre com e-mail e senha.'}[e[1]]??'Não deu para entrar com o Google agora. Tente de novo.';return}
+  if(!g||g.n!==m[2]||Date.now()-g.t>9e5){S.msgGoogle='Toque de novo em Continuar com o Google.';return}
+  S.entrando=true;S.msgGoogle='';sb.auth.verifyOtp({token_hash:m[1],type:'magiclink'}).then(({error})=>{S.entrando=false;if(error){console.warn(error);S.msgGoogle='Não deu para entrar com o Google agora. Tente de novo.';render()}})};
+pegaGoogle();
+addEventListener('pageshow',e=>{if(e.persisted&&!S.user)render()});
+addEventListener('hashchange',()=>{pegaLink();pegaGoogle();render();window.scrollTo(0,0)});
 
 /* ---------- arrastar para baixo para atualizar ---------- */
 /* Busca os dados de novo sem sair da tela. Se houver versão nova do app, recarrega e volta para o mesmo lugar.
