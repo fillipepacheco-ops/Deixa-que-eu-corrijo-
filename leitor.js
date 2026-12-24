@@ -18,7 +18,7 @@ const MATS=[
  {id:'quimica',t:'Química',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'},
  {id:'biologia',t:'Biologia',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'}];
 const ETAPAS=[['pas1','PAS 1'],['pas2','PAS 2'],['pas3','PAS 3']];
-const PRONTOS={pas1:['gramatica','literatura','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas2:['gramatica'],pas3:[]};
+const PRONTOS={pas1:['gramatica','literatura','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas2:['gramatica','literatura'],pas3:[]};
 const LIVROS=ETAPAS.flatMap(([e,en])=>MATS.map(m=>({...m,k:e+'-'+m.id,e,en,ok:PRONTOS[e].includes(m.id)})));
 let ETAPA=(()=>{try{return localStorage.getItem('mpas_bib_etapa')||'pas1'}catch(e){return 'pas1'}})();
 const PRAT=['Linguagens','Humanidades','Matemática e Natureza'];
@@ -93,7 +93,7 @@ const CSS=`
 .ld.z .ld-st .ld-ar{display:none}.ld.z .ld-bot .ld-ar{display:flex}
 .ld-bot{display:flex;align-items:center;gap:14px;padding:8px 18px calc(12px + env(safe-area-inset-bottom))}
 .ld-fim{display:none;padding:0 18px 6px}.ld.so.ult .ld-fim{display:block}.ld-fim button{width:100%;max-width:560px;display:block;margin:0 auto;min-height:52px;border:0;border-radius:999px;background:#F9D23C;color:#070A14;font:800 17px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}.ld.so [data-a=fita],.ld.so [data-a=sum],.ld.so .bq{display:none}
-.ld-bot input{flex:1;accent-color:#F9D23C;height:44px}
+.ld-bot input{flex:1;min-width:0;accent-color:#F9D23C;height:44px}
 .ld-bot span{font-size:14px;font-weight:600;white-space:nowrap;color:#C3C8D6}
 @media(max-width:380px){.ld-bot{gap:8px;padding-left:10px;padding-right:10px}.ld-bot span{font-size:12px}.ld-bot input{min-width:40px}}
 .ld-fita{position:absolute;top:-10px;right:46px;width:18px;height:90px;background:linear-gradient(90deg,#6d1520,#a3283a,#6d1520);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);z-index:6;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}

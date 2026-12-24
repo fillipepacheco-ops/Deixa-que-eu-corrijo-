@@ -9,6 +9,7 @@ O texto.txt tem o conteúdo aberto da apostila: NUNCA enviar ao repositório.
   >pas|dica|pega texto      caixa; parágrafos separados por " // "
   >ex TÍTULO:: texto        caixa de exemplo com título
   @@texto||fonte            texto-base
+  ~ verso / verso||fonte    poema (" // " separa estrofes)
   ? C | afirmação | comentário    item do treino (C ou E)
   **negrito**  *itálico*  ~~riscado~~ ; HTML puro também passa. Não use * nem | dentro de fórmula."""
 import re,sys
@@ -40,6 +41,8 @@ for ch in re.split(r'^# ',A,flags=re.M)[1:]:
             o.append('<table>\n'+'\n'.join(b)+'\n</table>');continue
         elif l.startswith('@@'):
             x,f=l[2:].split('||');o.append(f'<div class="texto-base"><p>{il(x)}</p><p class="fonte">{il(f)}</p></div>')
+        elif l.startswith('~ '):
+            x,f=l[2:].split('||');o.append('<div class="poema">'+il(x.strip()).replace(' // ','\n\n').replace(' / ','\n')+f'<span class="fonte">{il(f)}</span></div>')
         elif l.startswith('>'):
             k,x=l[1:].split(' ',1);h=NM[k]
             if k=='ex' and '::' in x:h,x=x.split('::',1)
