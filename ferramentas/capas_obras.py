@@ -1,4 +1,5 @@
 # Capas 16:9 das obras com a foto do professor (sem fundo e sem amarelo atrás dele).
+# Obra do PAS 2: pôr "etapa": 2 no dicionário da obra (troca o selo das duas capas).
 # Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) <chave>-resumo.jpg (vídeo curto do YouTube), <chave>.webp (640x360, app) e <chave>-tiktok.jpg (1080x1920; faixa pela variável FAIXA)
 # Obra nova: acrescentar em OBRAS (título em linhas, subtítulo, fundo, cenário SVG atrás e chão SVG na frente).
 # O chão (frente) precisa cobrir o canto inferior esquerdo, onde a foto original era cortada em círculo.
@@ -826,7 +827,7 @@ svg,.f{{position:absolute;left:0;top:0}}.f{{z-index:2;left:-62px;top:34px;height
 .x{{align-self:flex-start;margin-left:14px;font:400 46px/1 Anton;padding:14px 30px 17px;background:#080a18;border-top:6px solid {o["cor"]};transform:skewX(-8deg)}}.x b{{font-weight:400;display:block;transform:skewX(8deg)}}
 .d{{align-self:flex-start;margin:12px 0 0 14px;font-size:17px;font-weight:500;color:#dfe6fa;text-shadow:0 1px 4px #000}}</style>
 {svg(o["tras"](), 0)}<div class="sb"></div><img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}">{svg(o["frente"](), 3)}
-<div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
+<div class="t"><div class="s"><i></i><p><span>PAS {o.get("etapa", 1)}</span><span>UnB · {o.get("etapa", 1)}ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
 
 def html_v(o, faixa):
     k = 1080 / 1280; tit = ''.join(f'<div style="font-size:{o.get("zv") or min(o["z"] * 1.28, 300):.0f}px">{l}</div>' for l in o['t'])
@@ -840,7 +841,7 @@ def html_v(o, faixa):
 .x{{position:absolute;z-index:4;left:90px;right:90px;top:1478px;text-align:center;font:400 80px/1 Anton;padding:20px 0 26px;background:#080a18;border-top:9px solid {o["cor"]};transform:skewX(-8deg)}}.x b{{font-weight:400;display:block;transform:skewX(8deg)}}
 .d{{position:absolute;z-index:4;left:0;right:0;top:1632px;text-align:center;font-size:27px;font-weight:500;color:#dfe6fa}}</style>
 {svg(o.get("trasv", o["tras"])(), 0)}<img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}"><div class="g"></div>{svg(o["frentev"](), 3) if "frentev" in o else ""}
-<div class="t"><div class="s"><i></i><p><span>PAS 1</span><span>UnB · 1ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div>'''
+<div class="t"><div class="s"><i></i><p><span>PAS {o.get("etapa", 1)}</span><span>UnB · {o.get("etapa", 1)}ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div>'''
 
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
