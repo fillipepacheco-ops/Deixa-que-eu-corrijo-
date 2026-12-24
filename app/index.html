@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070A14">
 <title>Mentoria PAS</title>
 <link rel="icon" href="professor.jpg">
-<link rel="apple-touch-icon" href="professor.jpg">
+<link rel="apple-touch-icon" href="professor.jpg"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Mentoria PAS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="%%MPBASE%%leitor.js"></script>
@@ -439,15 +439,16 @@ const V={};
 V.entrar=()=>{const m=S.authMode||'entrar';return `
 <div class="row" style="justify-content:space-between"><div class="logo bv-l">Mentoria <b>PAS</b></div>${S.recovery?'':'<a class="pill" href="#comprar" style="background:var(--n);color:var(--y)">Conhecer</a>'}</div>
 <div style="text-align:center;margin:18px 0 22px"><div class="ava" style="width:104px;height:104px;margin:0 auto 18px"><img src="${PHOTO}" alt="Seu professor mentor"></div><h1 style="font-size:30px">${S.recovery?'Crie sua nova senha':m==='criar'?'Crie sua conta':m==='esqueci'?(S.pedSenha?'Pedido enviado':'Esqueceu a senha?'):'Que bom te ver aqui'}</h1></div>
-${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><button type="button" class="pill flat" data-act="saiSenha" style="width:100%;margin-top:8px">Cancelar</button><div class="msg" id="aMsg" role="status" style="color:#FF9AA8">${esc(S.msgSenha||'')}</div></form>`:m==='esqueci'?(S.pedSenha?`<div class="card" role="status"><p style="margin:0 0 14px;text-align:left">Se <b style="overflow-wrap:anywhere">${esc(S.pedSenha)}</b> tiver conta, o professor recebe o seu pedido no app e manda pelo WhatsApp um link para você criar a nova senha.</p>${LOJA.zapSenha(S.pedSenha)?`<a class="pill yel" style="width:100%" target="_blank" rel="noopener" href="${esc(LOJA.zapSenha(S.pedSenha))}">Avisar o professor no WhatsApp</a>`:''}<button type="button" class="pill flat" data-auth="entrar" style="width:100%;margin-top:8px">Voltar para entrar</button></div>`:`<form class="card" id="fPede"><p style="margin:0 0 14px;text-align:left">Peça aqui. O professor manda pelo WhatsApp um link para você criar outra senha.</p>
-<label class="field"><span>E-mail da sua conta</span><input class="pill" type="email" id="pEmail" required autocomplete="email" value="${esc(S.pedEmail||'')}"></label>
-<label class="field"><span>Seu WhatsApp com DDD</span><input class="pill" type="tel" id="pTel" required inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="(61) 99999-9999"></label>
+${S.recovery?`<form class="card" id="fNova"><h2 style="font-size:26px;margin-bottom:12px">Nova senha</h2><label class="field"><span>Nova senha (mínimo 6 caracteres)</span><input class="pill" type="password" id="nSenha" minlength="6" required autocomplete="new-password"></label><button class="pill dark" style="width:100%">Salvar senha</button><button type="button" class="pill flat" data-act="saiSenha" style="width:100%;margin-top:8px">Cancelar</button><div class="msg" id="aMsg" role="status" style="color:#FF9AA8">${esc(S.msgSenha||'')}</div></form>`:m==='esqueci'?(S.pedSenha?`<div class="card" role="status"><p style="margin:0 0 14px;text-align:left">Se o e-mail <b style="overflow-wrap:anywhere">${esc(S.pedSenha)}</b> e o WhatsApp forem os do seu cadastro, o professor recebe o pedido e manda para esse número um link para você criar a nova senha.</p><p class="small mut" style="margin:0 0 14px;text-align:left">Mudou de número ou não lembra qual cadastrou? Fale com o professor.</p>${LOJA.zapSenha(S.pedSenha)?`<a class="pill yel" style="width:100%" target="_blank" rel="noopener" href="${esc(LOJA.zapSenha(S.pedSenha))}">Falar com o professor</a>`:''}<button type="button" class="pill flat" data-auth="entrar" style="width:100%;margin-top:8px">Voltar para entrar</button></div>`:`<form class="card" id="fPede"><p style="margin:0 0 14px;text-align:left">Use o e-mail e o WhatsApp do seu cadastro. O professor manda para esse número um link para você criar outra senha.</p>
+<label class="field"><span>E-mail do cadastro</span><input class="pill" type="email" id="pEmail" required autocomplete="email" value="${esc(S.pedEmail||'')}"></label>
+<label class="field"><span>WhatsApp do cadastro, com DDD</span><input class="pill" type="tel" id="pTel" required inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="(61) 99999-9999"></label>
 <button class="pill yel" style="width:100%">Pedir nova senha</button><button type="button" class="pill flat" data-auth="entrar" style="width:100%;margin-top:8px">Voltar</button><div class="msg" id="aMsg" role="status"></div></form>`):`
 <div class="seg" role="group" aria-label="Entrar ou criar conta"><button class="${m==='entrar'?'on':''}" data-auth="entrar">Entrar</button><button class="${m==='criar'?'on':''}" data-auth="criar">Criar conta</button></div>
 <form class="card" id="fAuth">
 ${m==='criar'?`<label class="field"><span>Seu nome</span><input class="pill" id="aNome" required maxlength="80" autocomplete="name"></label>
 <label class="field"><span>Sua etapa</span><select class="pill" id="aEtapa">${ETS.map(e=>`<option ${e===S.querEtapa?'selected':''}>${e}</option>`).join('')}</select></label>
-<label class="field"><span>WhatsApp com DDD (opcional)</span><input class="pill" id="aTel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national"></label>
+<label class="field"><span>WhatsApp com DDD</span><input class="pill" id="aTel" type="tel" required placeholder="(61) 99999-9999" inputmode="tel" maxlength="20" autocomplete="tel-national"></label>
+<p class="small mut" style="margin:-4px 0 12px;text-align:left">Use o seu número. É por ele que você recupera a senha.</p>
 <label class="field"><span>Seu CPF</span><input class="pill" id="aCpf" data-cpf required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label>
 <p class="small mut" style="margin:-4px 0 12px;text-align:left">Seu CPF aparece como marca d'água nos vídeos, para proteger o conteúdo. Outros alunos não veem.</p>`:''}
 <label class="field"><span>E-mail</span><input class="pill" type="email" id="aEmail" required autocomplete="email"></label>
@@ -793,8 +794,9 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='fAuth'){const m=S.authMode||'entrar',email=f.querySelector('#aEmail').value.trim(),senha=f.querySelector('#aSenha').value;msgBox('aMsg','Aguarde…');
     if(m==='criar'){const nome=f.querySelector('#aNome').value.trim(),etapa=f.querySelector('#aEtapa').value,cpf=cpfDig(f.querySelector('#aCpf').value);
       if(!cpfOk(cpf))return msgBox('aMsg','Confira o CPF: ele não é válido.',true);
+      const tel=f.querySelector('#aTel').value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');if(tel.length<10||tel.length>11)return msgBox('aMsg','Confira o WhatsApp: precisa do DDD.',true);
       const used=await sb.rpc('cpf_em_uso',{c:cpf});if(used.data===true)return msgBox('aMsg','Esse CPF já tem conta. Use "Entrar".',true);
-      const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,etapa,cpf,telefone:f.querySelector('#aTel').value.replace(/\D/g,'')},emailRedirectTo:location.origin}});
+      const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,etapa,cpf,telefone:tel},emailRedirectTo:location.origin}});
       if(error)return msgBox('aMsg',traduz(error.message),true);
       if(!data.session)msgBox('aMsg','Conta criada! Abra o e-mail que enviamos e toque no link para confirmar. Depois é só entrar.')}
     else{const {error}=await sb.auth.signInWithPassword({email,password:senha});if(error)msgBox('aMsg',traduz(error.message),true)}}
