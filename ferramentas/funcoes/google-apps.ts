@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
       if (typeof c !== "string" || typeof v !== "string" || c.length > 8000 || v.length > 200) return nao();
       const b = await abrir(c);
       if (b.app !== app || b.exp < Date.now() || b.n !== hex(await sha(v))) return nao();
-      return new Response(JSON.stringify({ id_token: b.t, email: b.email, nome: b.nome }), { headers: cors(req) });
+      return new Response(JSON.stringify({ id_token: b.t, access_token: b.a, email: b.email, nome: b.nome }), { headers: cors(req) });
     } catch { return nao(); }
   }
   const q = new URL(req.url).searchParams;
@@ -71,6 +71,6 @@ Deno.serve(async (req: Request) => {
     if (c.aud !== ID || !["https://accounts.google.com", "accounts.google.com"].includes(c.iss) || c.exp * 1000 < Date.now()) { console.error("id_token recusado"); return erro("falhou"); }
     const email = String(c.email || "").toLowerCase();
     if (!email || c.email_verified !== true) return erro("email");
-    return vai(site + a.volta + await fechar({ app: m[1], n: m[3], t: t.id_token, email, nome: String(c.name || "").slice(0, 80), exp: Date.now() + 120000 }));
+    return vai(site + a.volta + await fechar({ app: m[1], n: m[3], t: t.id_token, a: t.access_token, email, nome: String(c.name || "").slice(0, 80), exp: Date.now() + 120000 }));
   } catch (e) { console.error((e as Error)?.name); return erro("falhou"); }
 });
