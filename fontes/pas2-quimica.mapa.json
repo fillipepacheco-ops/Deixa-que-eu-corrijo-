@@ -1,0 +1,1050 @@
+[
+ null,
+ [
+  {
+   "nome": "íons, raios e cargas",
+   "itens": [
+    [
+     2017,
+     75
+    ],
+    [
+     2019,
+     63
+    ],
+    [
+     2019,
+     65
+    ],
+    [
+     2021,
+     52
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "modelos atômicos",
+   "itens": [
+    [
+     2018,
+     39
+    ],
+    [
+     2018,
+     60
+    ],
+    [
+     2021,
+     54
+    ],
+    [
+     2023,
+     42
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "tabela periódica",
+   "itens": [
+    [
+     2016,
+     90
+    ],
+    [
+     2017,
+     77
+    ],
+    [
+     2019,
+     99
+    ],
+    [
+     2020,
+     100
+    ],
+    [
+     2022,
+     72
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "ligações químicas",
+   "itens": [
+    [
+     2016,
+     87
+    ],
+    [
+     2017,
+     100
+    ],
+    [
+     2019,
+     98
+    ],
+    [
+     2021,
+     48
+    ],
+    [
+     2021,
+     53
+    ],
+    [
+     2023,
+     39
+    ],
+    [
+     2023,
+     41
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "geometria molecular e hibridação",
+   "itens": [
+    [
+     2016,
+     86
+    ],
+    [
+     2018,
+     55
+    ],
+    [
+     2018,
+     57
+    ],
+    [
+     2021,
+     86
+    ],
+    [
+     2022,
+     100
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "forças intermoleculares e propriedades",
+   "itens": [
+    [
+     2017,
+     96
+    ],
+    [
+     2019,
+     67
+    ],
+    [
+     2020,
+     22
+    ],
+    [
+     2020,
+     23
+    ],
+    [
+     2021,
+     87
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "estados físicos e diagrama de fases",
+   "itens": [
+    [
+     2016,
+     96
+    ],
+    [
+     2018,
+     75
+    ],
+    [
+     2021,
+     74
+    ],
+    [
+     2021,
+     78
+    ],
+    [
+     2021,
+     79
+    ],
+    [
+     2021,
+     80
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "misturas e métodos de separação",
+   "itens": [
+    [
+     2016,
+     73
+    ],
+    [
+     2019,
+     37
+    ],
+    [
+     2020,
+     20
+    ],
+    [
+     2020,
+     54
+    ],
+    [
+     2021,
+     90
+    ],
+    [
+     2022,
+     71
+    ],
+    [
+     2023,
+     40
+    ],
+    [
+     2024,
+     13
+    ],
+    [
+     2024,
+     81
+    ],
+    [
+     2025,
+     89
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "ácidos: força e reconhecimento",
+   "itens": [
+    [
+     2016,
+     85
+    ],
+    [
+     2022,
+     69
+    ],
+    [
+     2025,
+     60
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "bases no dia a dia",
+   "itens": [
+    [
+     2025,
+     93
+    ]
+   ]
+  },
+  {
+   "nome": "neutralização de bases",
+   "prova": "enem",
+   "itens": [
+    [
+     2025,
+     119
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "teorias ácido-base",
+   "itens": [
+    [
+     2023,
+     109
+    ]
+   ]
+  },
+  {
+   "nome": "ácidos e bases em remédios e plantas",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     120
+    ],
+    [
+     2024,
+     112
+    ]
+   ]
+  },
+  {
+   "nome": "Brønsted-Lowry",
+   "prova": "unb",
+   "itens": [
+    [
+     2019,
+     135
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "sais: fórmulas e origem",
+   "itens": [
+    [
+     2016,
+     56
+    ],
+    [
+     2019,
+     64
+    ],
+    [
+     2023,
+     108
+    ],
+    [
+     2024,
+     12
+    ]
+   ]
+  },
+  {
+   "nome": "sais que entopem canos",
+   "prova": "enem",
+   "itens": [
+    [
+     2023,
+     126
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "óxidos",
+   "itens": [
+    [
+     2017,
+     99
+    ],
+    [
+     2021,
+     55
+    ],
+    [
+     2025,
+     75
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "calagem e caráter dos sais",
+   "itens": [
+    [
+     2017,
+     71
+    ],
+    [
+     2017,
+     76
+    ],
+    [
+     2017,
+     78
+    ],
+    [
+     2018,
+     71
+    ]
+   ]
+  },
+  {
+   "nome": "correção de acidez",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     132
+    ]
+   ]
+  },
+  {
+   "nome": "água de um lago ácido",
+   "prova": "unb",
+   "itens": [
+    [
+     2019,
+     126
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "cálculo de pH",
+   "itens": [
+    [
+     2023,
+     110
+    ]
+   ]
+  },
+  {
+   "nome": "correção de pH",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     133
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "poluição do ar e efeito estufa",
+   "itens": [
+    [
+     2021,
+     89
+    ],
+    [
+     2024,
+     53
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "equações e fórmulas",
+   "itens": [
+    [
+     2022,
+     73
+    ]
+   ]
+  },
+  {
+   "nome": "reações e segurança",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     94
+    ],
+    [
+     2022,
+     112
+    ],
+    [
+     2022,
+     125
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "estequiometria",
+   "itens": [
+    [
+     2025,
+     71
+    ]
+   ]
+  },
+  {
+   "nome": "mol e proporção",
+   "prova": "enem",
+   "itens": [
+    [
+     2024,
+     111
+    ],
+    [
+     2026,
+     107
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "soluções e densidade",
+   "prova": "enem",
+   "itens": [
+    [
+     2026,
+     123
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "concentração de soluções",
+   "itens": [
+    [
+     2025,
+     92
+    ]
+   ]
+  },
+  {
+   "nome": "concentração, dose e íons",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     106
+    ],
+    [
+     2024,
+     115
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "diluição",
+   "itens": [
+    [
+     2024,
+     80
+    ],
+    [
+     2025,
+     62
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "mistura de soluções",
+   "itens": [
+    [
+     2018,
+     63
+    ],
+    [
+     2018,
+     64
+    ]
+   ]
+  },
+  {
+   "nome": "titulação",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     133
+    ],
+    [
+     2021,
+     119
+    ],
+    [
+     2022,
+     110
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "pressão de vapor de soluções",
+   "prova": "unb",
+   "itens": [
+    [
+     2024,
+     134
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "osmose reversa",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     121
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "pressão e aquecimento de um gás",
+   "itens": [
+    [
+     2016,
+     97
+    ]
+   ]
+  },
+  {
+   "nome": "pressão no cotidiano",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     100
+    ],
+    [
+     2020,
+     134
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "transformações dos gases",
+   "itens": [
+    [
+     2022,
+     75
+    ],
+    [
+     2022,
+     78
+    ],
+    [
+     2024,
+     88
+    ]
+   ]
+  },
+  {
+   "nome": "gráficos de gases",
+   "prova": "enem",
+   "itens": [
+    [
+     2023,
+     119
+    ]
+   ]
+  },
+  {
+   "nome": "experimentos com gases",
+   "prova": "unb",
+   "itens": [
+    [
+     2022,
+     121
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "quantidade de gás e volume",
+   "itens": [
+    [
+     2022,
+     76
+    ]
+   ]
+  },
+  {
+   "nome": "equação dos gases",
+   "prova": "enem",
+   "itens": [
+    [
+     2023,
+     97
+    ]
+   ]
+  },
+  {
+   "nome": "Clapeyron com mol e massa",
+   "prova": "unb",
+   "itens": [
+    [
+     2019,
+     140
+    ],
+    [
+     2024,
+     135
+    ]
+   ]
+  }
+ ],
+ null,
+ [
+  {
+   "nome": "reações exotérmicas e endotérmicas",
+   "itens": [
+    [
+     2024,
+     83
+    ],
+    [
+     2024,
+     90
+    ],
+    [
+     2025,
+     69
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "calorimetria",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     113
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "entalpia de formação",
+   "itens": [
+    [
+     2025,
+     70
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "lei de Hess",
+   "itens": [
+    [
+     2024,
+     91
+    ]
+   ]
+  },
+  {
+   "nome": "Hess na indústria e no corpo",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     116
+    ],
+    [
+     2019,
+     125
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "energia de ligação",
+   "prova": "unb",
+   "itens": [
+    [
+     2019,
+     136
+    ]
+   ]
+  }
+ ],
+ null,
+ [
+  {
+   "nome": "eficiência dos combustíveis",
+   "itens": [
+    [
+     2016,
+     93
+    ],
+    [
+     2017,
+     101
+    ],
+    [
+     2021,
+     91
+    ]
+   ]
+  },
+  {
+   "nome": "energia por carbono",
+   "prova": "enem",
+   "itens": [
+    [
+     2026,
+     135
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "emissões e equações nucleares",
+   "itens": [
+    [
+     2016,
+     91
+    ],
+    [
+     2018,
+     61
+    ],
+    [
+     2019,
+     100
+    ],
+    [
+     2020,
+     97
+    ],
+    [
+     2020,
+     102
+    ],
+    [
+     2022,
+     68
+    ]
+   ]
+  },
+  {
+   "nome": "radioisótopos no corpo",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     99
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "meia-vida",
+   "itens": [
+    [
+     2018,
+     62
+    ],
+    [
+     2019,
+     101
+    ],
+    [
+     2020,
+     101
+    ],
+    [
+     2022,
+     74
+    ],
+    [
+     2023,
+     107
+    ]
+   ]
+  },
+  {
+   "nome": "decaimento e datação",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     102
+    ],
+    [
+     2022,
+     130
+    ],
+    [
+     2025,
+     110
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "fissão, reatores e resíduos",
+   "itens": [
+    [
+     2016,
+     89
+    ],
+    [
+     2016,
+     92
+    ],
+    [
+     2020,
+     99
+    ],
+    [
+     2022,
+     70
+    ]
+   ]
+  },
+  {
+   "nome": "energia nuclear",
+   "prova": "enem",
+   "itens": [
+    [
+     2020,
+     99
+    ],
+    [
+     2023,
+     125
+    ],
+    [
+     2026,
+     94
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "cadeias e nomenclatura",
+   "itens": [
+    [
+     2016,
+     55
+    ],
+    [
+     2018,
+     56
+    ],
+    [
+     2020,
+     21
+    ],
+    [
+     2021,
+     88
+    ],
+    [
+     2023,
+     49
+    ],
+    [
+     2023,
+     50
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "funções orgânicas",
+   "itens": [
+    [
+     2017,
+     98
+    ],
+    [
+     2018,
+     54
+    ],
+    [
+     2018,
+     58
+    ],
+    [
+     2020,
+     24
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "aromáticos e isomeria",
+   "itens": [
+    [
+     2022,
+     98
+    ],
+    [
+     2022,
+     99
+    ],
+    [
+     2022,
+     101
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "alimentos e saberes indígenas",
+   "prova": "enem",
+   "itens": [
+    [
+     2026,
+     101
+    ]
+   ]
+  }
+ ],
+ null,
+ null,
+ [
+  {
+   "nome": "a lágrima, o soro e o olho",
+   "itens": [
+    [
+     2025,
+     88
+    ]
+   ]
+  }
+ ],
+ null,
+ null,
+ null,
+ null
+]
