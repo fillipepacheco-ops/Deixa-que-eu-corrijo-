@@ -20,6 +20,12 @@ Deno.serve(async (req) => {
     u.search = new URLSearchParams({ client_id: ID, redirect_uri: VOLTA, response_type: "code", scope: "openid email profile", prompt: "select_account", state: "g." + (q.get("s") === "1" ? 1 : 0) + "." + n }).toString();
     return vai(u.toString());
   }
+  // volta dos outros apps (Moneta, Deixa que eu Corrijo, Academia Capita, Liberae): repassa para google-apps
+  if ((q.get("state") || "").startsWith("g.app.")) {
+    const p = new URLSearchParams();
+    for (const c of ["state", "code", "error"]) if (q.get(c)) p.set(c, q.get(c)!);
+    return vai(BASE + "google-apps?" + p);
+  }
   const m = /^g\.([01])\.([\w-]{20,60})$/.exec(q.get("state") || "");
   if (!m) return new Response("Abra a Mentoria PAS e toque em Continuar com o Google.", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const site = SITES[+m[1]], erro = (c: string) => vai(site + "/#google-erro=" + c);
