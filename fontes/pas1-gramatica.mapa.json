@@ -1,117 +1,808 @@
 [
-null,
-[
-[
-"Língua Portuguesa",
-"Gêneros textuais",
-""
-],
-[
-"Língua Portuguesa",
-"Intertextualidade e linguagem figurada",
-"Intertextualidade, paródia e paráfrase"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Coesão e conectivos"
-],
-[
-"Língua Portuguesa",
-"Interpretação e compreensão de texto",
-"Inferência e informação implícita"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Variação linguística",
-""
-],
-[
-"Língua Portuguesa",
-"Funções da linguagem",
-""
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Classes de palavras e seus efeitos"
-],
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Formação de palavras e neologismos"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Sintaxe, concordância e regência"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Sintaxe, concordância e regência"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Sintaxe, concordância e regência"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Pontuação, aspas e sinais gráficos"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Pontuação, aspas e sinais gráficos"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Semântica, sinonímia e polissemia"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Coesão e conectivos"
-],
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Sintaxe, concordância e regência"
-],
-[
-"Língua Portuguesa",
-"Gramática e recursos linguísticos",
-"Pontuação, aspas e sinais gráficos"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Interpretação e compreensão de texto",
-""
-]
-]
+ null,
+ {
+  "nome": "Compreensão e inferência",
+  "itens": [
+   [
+    2016,
+    31
+   ],
+   [
+    2016,
+    32
+   ],
+   [
+    2016,
+    82
+   ],
+   [
+    2016,
+    84
+   ],
+   [
+    2017,
+    62
+   ],
+   [
+    2019,
+    89
+   ],
+   [
+    2020,
+    100
+   ],
+   [
+    2021,
+    51
+   ],
+   [
+    2023,
+    37
+   ],
+   [
+    2026,
+    15
+   ],
+   [
+    2026,
+    16
+   ],
+   [
+    2026,
+    60
+   ],
+   [
+    2026,
+    76
+   ]
+  ]
+ },
+ {
+  "nome": "Ideia central e argumentação",
+  "itens": [
+   [
+    2016,
+    36
+   ],
+   [
+    2017,
+    62
+   ],
+   [
+    2017,
+    63
+   ],
+   [
+    2018,
+    34
+   ],
+   [
+    2019,
+    29
+   ],
+   [
+    2019,
+    30
+   ],
+   [
+    2019,
+    39
+   ],
+   [
+    2020,
+    58
+   ],
+   [
+    2021,
+    11
+   ],
+   [
+    2023,
+    22
+   ],
+   [
+    2023,
+    33
+   ],
+   [
+    2023,
+    36
+   ],
+   [
+    2023,
+    70
+   ],
+   [
+    2024,
+    25
+   ],
+   [
+    2024,
+    76
+   ],
+   [
+    2022,
+    21
+   ]
+  ]
+ },
+ {
+  "nome": "Gêneros, tipos textuais e finalidade",
+  "itens": [
+   [
+    2015,
+    48
+   ],
+   [
+    2016,
+    84
+   ],
+   [
+    2019,
+    36
+   ],
+   [
+    2020,
+    40
+   ],
+   [
+    2021,
+    33
+   ],
+   [
+    2021,
+    78
+   ],
+   [
+    2022,
+    11
+   ],
+   [
+    2022,
+    65
+   ],
+   [
+    2024,
+    18
+   ],
+   [
+    2025,
+    67
+   ],
+   [
+    2025,
+    98
+   ]
+  ]
+ },
+ {
+  "nome": "Coesão: pronomes e conectivos",
+  "itens": [
+   [
+    2015,
+    23
+   ],
+   [
+    2015,
+    50
+   ],
+   [
+    2015,
+    57
+   ],
+   [
+    2016,
+    41
+   ],
+   [
+    2016,
+    63
+   ],
+   [
+    2016,
+    87
+   ],
+   [
+    2017,
+    84
+   ],
+   [
+    2018,
+    21
+   ],
+   [
+    2019,
+    38
+   ],
+   [
+    2019,
+    77
+   ],
+   [
+    2022,
+    13
+   ],
+   [
+    2022,
+    16
+   ],
+   [
+    2022,
+    64
+   ],
+   [
+    2023,
+    11
+   ],
+   [
+    2023,
+    18
+   ],
+   [
+    2024,
+    66
+   ],
+   [
+    2025,
+    72
+   ],
+   [
+    2026,
+    14
+   ]
+  ]
+ },
+ {
+  "nome": "Variação linguística e adequação",
+  "itens": [
+   [
+    2018,
+    22
+   ],
+   [
+    2019,
+    94
+   ],
+   [
+    2020,
+    11
+   ],
+   [
+    2021,
+    44
+   ],
+   [
+    2021,
+    51
+   ],
+   [
+    2022,
+    52
+   ],
+   [
+    2024,
+    53
+   ],
+   [
+    2024,
+    62
+   ],
+   [
+    2025,
+    38
+   ],
+   [
+    2026,
+    99
+   ]
+  ]
+ },
+ {
+  "nome": "Classes de palavras e seus efeitos",
+  "itens": [
+   [
+    2015,
+    52
+   ],
+   [
+    2017,
+    24
+   ],
+   [
+    2018,
+    91
+   ],
+   [
+    2018,
+    92
+   ],
+   [
+    2020,
+    17
+   ],
+   [
+    2020,
+    26
+   ],
+   [
+    2021,
+    12
+   ],
+   [
+    2021,
+    14
+   ],
+   [
+    2021,
+    48
+   ],
+   [
+    2024,
+    13
+   ],
+   [
+    2024,
+    15
+   ],
+   [
+    2024,
+    53
+   ],
+   [
+    2025,
+    92
+   ],
+   [
+    2026,
+    96
+   ]
+  ]
+ },
+ {
+  "nome": "Função sintática",
+  "itens": [
+   [
+    2015,
+    52
+   ],
+   [
+    2020,
+    16
+   ],
+   [
+    2020,
+    43
+   ],
+   [
+    2021,
+    46
+   ],
+   [
+    2023,
+    79
+   ],
+   [
+    2023,
+    95
+   ],
+   [
+    2024,
+    38
+   ],
+   [
+    2025,
+    92
+   ],
+   [
+    2026,
+    66
+   ]
+  ]
+ },
+ {
+  "nome": "Orações e relações de sentido",
+  "itens": [
+   [
+    2016,
+    41
+   ],
+   [
+    2016,
+    87
+   ],
+   [
+    2017,
+    84
+   ],
+   [
+    2018,
+    71
+   ],
+   [
+    2019,
+    35
+   ],
+   [
+    2020,
+    73
+   ],
+   [
+    2022,
+    62
+   ],
+   [
+    2020,
+    26
+   ]
+  ]
+ },
+ {
+  "nome": "Concordância",
+  "itens": [
+   [
+    2015,
+    29
+   ],
+   [
+    2022,
+    66
+   ],
+   [
+    2023,
+    13
+   ],
+   [
+    2025,
+    65
+   ],
+   [
+    2026,
+    68
+   ]
+  ]
+ },
+ {
+  "nome": "Regência e crase",
+  "itens": [
+   [
+    2015,
+    28
+   ],
+   [
+    2019,
+    95
+   ],
+   [
+    2020,
+    18
+   ],
+   [
+    2020,
+    43
+   ],
+   [
+    2024,
+    67
+   ],
+   [
+    2025,
+    37
+   ],
+   [
+    2025,
+    73
+   ]
+  ]
+ },
+ {
+  "nome": "Acentuação",
+  "itens": [
+   [
+    2021,
+    12
+   ]
+  ]
+ },
+ {
+  "nome": "Pontuação",
+  "itens": [
+   [
+    2015,
+    49
+   ],
+   [
+    2017,
+    12
+   ],
+   [
+    2018,
+    68
+   ],
+   [
+    2018,
+    93
+   ],
+   [
+    2019,
+    90
+   ],
+   [
+    2020,
+    29
+   ],
+   [
+    2022,
+    14
+   ],
+   [
+    2024,
+    11
+   ],
+   [
+    2024,
+    67
+   ],
+   [
+    2026,
+    11
+   ],
+   [
+    2026,
+    67
+   ]
+  ]
+ },
+ {
+  "nome": "Semântica e vocabulário no contexto",
+  "itens": [
+   [
+    2015,
+    39
+   ],
+   [
+    2015,
+    40
+   ],
+   [
+    2015,
+    58
+   ],
+   [
+    2016,
+    91
+   ],
+   [
+    2017,
+    13
+   ],
+   [
+    2017,
+    61
+   ],
+   [
+    2017,
+    81
+   ],
+   [
+    2017,
+    89
+   ],
+   [
+    2018,
+    19
+   ],
+   [
+    2018,
+    69
+   ],
+   [
+    2018,
+    70
+   ],
+   [
+    2019,
+    25
+   ],
+   [
+    2019,
+    34
+   ],
+   [
+    2019,
+    37
+   ],
+   [
+    2020,
+    37
+   ],
+   [
+    2021,
+    77
+   ],
+   [
+    2021,
+    82
+   ],
+   [
+    2022,
+    15
+   ],
+   [
+    2024,
+    30
+   ]
+  ]
+ },
+ {
+  "nome": "Linguagem figurada e efeitos de sentido",
+  "itens": [
+   [
+    2017,
+    26
+   ],
+   [
+    2018,
+    11
+   ],
+   [
+    2018,
+    14
+   ],
+   [
+    2018,
+    17
+   ],
+   [
+    2018,
+    18
+   ],
+   [
+    2018,
+    20
+   ],
+   [
+    2018,
+    23
+   ],
+   [
+    2018,
+    34
+   ],
+   [
+    2019,
+    23
+   ],
+   [
+    2020,
+    23
+   ],
+   [
+    2020,
+    25
+   ],
+   [
+    2021,
+    43
+   ],
+   [
+    2021,
+    45
+   ],
+   [
+    2024,
+    77
+   ],
+   [
+    2026,
+    70
+   ]
+  ]
+ },
+ {
+  "nome": "Reescritura",
+  "itens": [
+   [
+    2015,
+    29
+   ],
+   [
+    2016,
+    46
+   ],
+   [
+    2017,
+    11
+   ],
+   [
+    2017,
+    85
+   ],
+   [
+    2018,
+    71
+   ],
+   [
+    2019,
+    95
+   ],
+   [
+    2022,
+    66
+   ],
+   [
+    2023,
+    13
+   ],
+   [
+    2023,
+    40
+   ],
+   [
+    2025,
+    37
+   ],
+   [
+    2025,
+    73
+   ]
+  ]
+ },
+ {
+  "nome": "Oficina: refaça as mais difíceis",
+  "itens": [
+   [
+    2018,
+    68
+   ],
+   [
+    2019,
+    35
+   ],
+   [
+    2019,
+    37
+   ],
+   [
+    2020,
+    43
+   ],
+   [
+    2020,
+    73
+   ],
+   [
+    2022,
+    62
+   ],
+   [
+    2024,
+    15
+   ],
+   [
+    2025,
+    65
+   ],
+   [
+    2025,
+    92
+   ],
+   [
+    2026,
+    67
+   ],
+   [
+    2026,
+    96
+   ]
+  ]
+ },
+ null,
+ null,
+ [
+  [
+   "Língua Portuguesa",
+   "Interpretação e compreensão de texto",
+   ""
+  ]
+ ]
 ]
