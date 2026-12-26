@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signIn, signUp, type AuthState } from "@/services/auth";
+import { GoogleButton } from "@/components/GoogleButton";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export function AuthForm({
@@ -23,6 +24,9 @@ export function AuthForm({
       <p className="mt-1 text-sm text-muted">
         {mode === "entrar" ? "Bem-vindo de volta." : "Leva menos de um minuto."}
       </p>
+
+      {/* o plano Direção é escolhido no cadastro com senha, por isso lá não tem Google */}
+      {!(mode === "criar" && plan === "direcao") && <GoogleButton next={next} />}
 
       <form action={mode === "entrar" ? inAction : upAction} className="mt-7 space-y-4">
         {mode === "criar" && plan && <input type="hidden" name="plan" value={plan} />}

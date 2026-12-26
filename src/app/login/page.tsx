@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Camera, FileText, Gamepad2, ShieldCheck } from "lucide-react";
+import { GOOGLE_ERROS } from "@/lib/google-login";
 import { Logo } from "@/components/brand/Logo";
 import { AuthForm } from "./AuthForm";
 import { RoleChooser } from "./RoleChooser";
@@ -56,6 +57,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {erro === "link" && (
               <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 O link de confirmação expirou ou já foi usado. Entre com seu e-mail e senha.
+              </p>
+            )}
+            {erro?.startsWith("google-") && (
+              <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                {GOOGLE_ERROS[erro.slice(7)] ?? GOOGLE_ERROS.falhou}
               </p>
             )}
             <RoleChooser initial={perfil === "aluno" ? "aluno" : "professor"}>

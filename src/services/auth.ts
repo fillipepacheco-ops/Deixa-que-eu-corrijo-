@@ -53,6 +53,16 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
   redirect(safeNext(formData.get("next"), "/dashboard"));
 }
 
+/** Primeira entrada pelo Google: guarda o WhatsApp que o cadastro comum pede. */
+export async function completeSignUp(_: AuthState, formData: FormData): Promise<AuthState> {
+  const phone = String(formData.get("phone") ?? "").replace(/[^\d+()\s-]/g, "").trim().slice(0, 30);
+  if (phone.replace(/\D/g, "").length < 10) return { error: "Informe o WhatsApp com DDD." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_my_phone", { p_phone: phone });
+  if (error) return { error: "Não foi possível salvar. Tente de novo." };
+  redirect(safeNext(formData.get("next"), "/dashboard"));
+}
+
 export async function signOut() {
   const supabase = await createClient();
   // só este aparelho: sair no celular não pode derrubar o telão aberto no tablet/computador
