@@ -8,13 +8,16 @@ Uso:
 - MAPA.json: lista com um item por capítulo (na ordem das <section class="cap">). Cada item é null (sem caixa)
   ou uma lista de filtros [disciplina, conteúdo, assunto] do banco (conteúdo/assunto podem ser "" = todos),
   ou uma LISTA FECHADA {"nome": "Razão áurea", "itens": [[2017, 49], [2021, 58], ...]} quando o tema não tem tag própria
-  no banco (a caixa mostra só esses itens e, no app, o "Próxima" fica dentro da lista).
+  no banco (a caixa mostra só esses itens e, no app, o "Próxima" fica dentro da lista). Itens do tipo B (numéricos) também entram.
+  A lista pode vir de OUTRA prova com "prova": "enem" (ou unb, ita...): o banco é lido na mesma pasta do BANCO.json.
+  ATENÇÃO: quem comprou só uma etapa não tem o banco das outras etapas do PAS. Só use "enem", "unb", "ita", "ime" ou "afa", que vêm com qualquer curso.
+  Para duas ou mais caixas no mesmo capítulo, use uma lista de listas fechadas: [{...}, {...}].
 - BANCO.json: o arquivo src/data/banco/<etapa>.json do repositório Deixa-que-eu-corrijo-.
 
 Em cada capítulo com filtro entra a caixa "Pratique no banco de questões" (antes do treino, ou no fim),
 com os itens oficiais daquele tema por ano. No app, tocar num item abre a questão; o botão abre o tema todo.
 """
-import json, re, sys, collections
+import json, os, re, sys, collections
 
 src, out, etapa, mapa_f, banco_f = sys.argv[1:6]
 q = json.load(open(banco_f))
@@ -33,27 +36,43 @@ def items(filters):
     return {y: sorted(v) for y, v in sorted(r.items(), reverse=True)}
 
 
+NOMES = {'pas1': 'PAS 1', 'pas2': 'PAS 2', 'pas3': 'PAS 3', 'unb': 'Vestibular da UnB', 'enem': 'ENEM', 'ita': 'ITA', 'ime': 'IME', 'afa': 'AFA'}
+BANCOS = {etapa: q}
+
+
 def lista(L):
-    ok = {(x['y'], x['n']) for x in q if not x.get('nul') and x.get('type', 'multiple_choice') in ('true_false', 'multiple_choice')}
+    pv = L.get('prova', etapa)
+    if pv != etapa and pv.startswith('pas'):
+        sys.exit(f'{pv}: quem comprou só o {etapa} não tem esse banco; use enem, unb, ita, ime ou afa')
+    if pv not in BANCOS:
+        BANCOS[pv] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(banco_f)), pv + '.json')))
+    ct = collections.Counter((x['y'], x['n']) for x in BANCOS[pv])
+    ok = {(x['y'], x['n']) for x in BANCOS[pv] if not x.get('nul') and x.get('type', 'multiple_choice') != 'essay' and x.get('ans')}
     r = collections.defaultdict(set)
     for y, n in L['itens']:
         if (y, n) not in ok:
-            sys.exit(f'item {y}/{n} não está no banco (ou não é C/E nem múltipla escolha)')
+            sys.exit(f'item {pv} {y}/{n} não está no banco, foi anulado ou é discursivo')
+        if ct[(y, n)] > 1:
+            sys.exit(f'item {pv} {y}/{n} se repete no banco (dois cadernos): o app não saberia qual abrir')
         r[y].add(n)
     it = {y: sorted(v) for y, v in sorted(r.items(), reverse=True)}
     n = sum(len(v) for v in it.values())
     rows = ''.join(f'<div class="bq-r" data-y="{y}"><b>{y}</b><span>' + ''.join(f'<i>{k}</i>' for k in v) + '</span></div>' for y, v in it.items())
     ij = json.dumps(L['itens']).replace('"', '&quot;')
     nm = L['nome']
-    etq = etapa.upper().replace('PAS', 'PAS ')
-    return (f'<div class="box bq" data-p="{etapa}" data-f="[]" data-i="{ij}" data-nome="{nm}"><b class="t">PRATIQUE NO BANCO DE QUESTÕES</b>'
-            f'<p>Itens oficiais do {etq} sobre <strong>{nm}</strong> ({n} itens). Toque num número para resolver o item.</p>'
-            f'{rows}<button class="bq-go">Resolver as {n} questões deste tema</button></div>')
+    cb = pv.startswith('pas') or pv == 'unb'
+    tx = (f"{'Itens oficiais' if n > 1 else 'Item oficial'} do {NOMES[pv]} sobre <strong>{nm}</strong> ({n} {'itens' if n > 1 else 'item'}). Toque {'num número' if n > 1 else 'no número'} para resolver o item." if cb else
+          f"Questões do {NOMES[pv]} para treinar <strong>{nm}</strong> ({n} {'questões' if n > 1 else 'questão'}). Toque {'num número' if n > 1 else 'no número'} para resolver.")
+    return (f'<div class="box bq" data-p="{pv}" data-f="[]" data-i="{ij}" data-nome="{nm}"><b class="t">PRATIQUE NO BANCO DE QUESTÕES</b>'
+            f'<p>{tx}</p>'
+            f"{rows}<button class=\"bq-go\">Resolver {f'as {n} questões' if n > 1 else 'a questão'} deste tema</button></div>")
 
 
 def box(f):
     if isinstance(f, dict):
         return lista(f)
+    if f and isinstance(f[0], dict):
+        return ''.join(lista(x) for x in f)
     it = items(f)
     n = sum(len(v) for v in it.values())
     if not n:
@@ -83,6 +102,8 @@ def mathml(tex, bloco):
     for _ in range(3):
         m = re.sub(r'<mn>([\d.]+)</mn><mrow><mo>&#x0002C;</mo></mrow><mn>(\d+)</mn>', r'<mn>\1,\2</mn>', m)
         m = re.sub(r'<mn>([\d.]+)</mn><mo>&#x0002C;</mo><mn>(\d+)</mn>', r'<mn>\1,\2</mn>', m)
+    # decimal na base de uma potência: 1,5² sai como <mn>1</mn>,<msup><mn>5</mn>...; junta em <msup><mn>1,5</mn>
+    m = re.sub(r'<mn>(\d+)</mn>(?:<mrow>)?<mo>&#x0002C;</mo>(?:</mrow>)?<(msup|msub)><mn>(\d+)</mn>', r'<\2><mn>\1,\3</mn>', m)
     return m
 
 
@@ -108,6 +129,9 @@ for i, p in enumerate(parts[1:]):
     res.append(f'<section class="cap" data-t="{t}">' + p)
 html = ''.join(res)
 html = re.sub(r'\s*\n\s*', ' ', html)
+# o espaço entre duas marcas de texto (</strong> <math>, </em> <strong>...) precisa sobreviver à limpeza
+I = r'(?:em|strong|s|b|sub|sup|math)'
+html = re.sub(rf'(</{I}>) (?=<{I}\b)', r'\1&#32;', html)
 html = re.sub(r'>\s+<', '><', html)
 open(out, 'w', encoding='utf-8').write(html)
 print(out, len(html.encode()), 'bytes;', html.count('class="box bq"'), 'caixas de questões')
