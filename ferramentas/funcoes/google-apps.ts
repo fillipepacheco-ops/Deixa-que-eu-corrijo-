@@ -7,7 +7,7 @@ const APPS: Record<string, { sites: string[]; volta: string; erro: string }> = {
   moneta: { sites: ["https://meu-moneta.vercel.app", "https://moneta-fillipe5.vercel.app"], volta: "/auth/google/volta?c=", erro: "/auth/google/volta?erro=" },
   corrijo: { sites: ["https://deixa-que-eu-corrijo.vercel.app"], volta: "/auth/google/volta?c=", erro: "/auth/google/volta?erro=" },
   capita: { sites: ["https://academia-zaika-capita.vercel.app"], volta: "/auth/google/volta?c=", erro: "/auth/google/volta?erro=" },
-  liberae: { sites: ["https://chic-o.vercel.app"], volta: "/#google=", erro: "/#google-erro=" },
+  liberae: { sites: ["https://liberae.vercel.app"], volta: "/#google=", erro: "/#google-erro=" },
 };
 const ID = (Deno.env.get("YT_CLIENT_ID") ?? "").trim(), SECRET = (Deno.env.get("YT_CLIENT_SECRET") ?? "").trim();
 const te = new TextEncoder(), td = new TextDecoder();
