@@ -1,0 +1,1245 @@
+[
+ null,
+ [
+  {
+   "nome": "costumes têm história",
+   "prova": "enem",
+   "itens": [
+    [
+     2023,
+     49
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "capitalismo, preço e povo",
+   "itens": [
+    [
+     2019,
+     52
+    ],
+    [
+     2025,
+     105
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "organização e hierarquia profissional",
+   "prova": "enem",
+   "itens": [
+    [
+     2024,
+     54
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "ética do trabalho",
+   "prova": "enem",
+   "itens": [
+    [
+     2020,
+     66
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "exploração e doutrinas sociais",
+   "itens": [
+    [
+     2018,
+     15
+    ]
+   ]
+  },
+  {
+   "nome": "luta de classes e alienação",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     70
+    ],
+    [
+     2024,
+     72
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "família, leitura e mudança de costumes",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     74
+    ],
+    [
+     2023,
+     80
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "disciplina, punição e prisão",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     57
+    ],
+    [
+     2022,
+     55
+    ],
+    [
+     2023,
+     59
+    ],
+    [
+     2025,
+     60
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "cultura, saberes e poder",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     59
+    ],
+    [
+     2021,
+     85
+    ],
+    [
+     2023,
+     48
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "cultura e diferença",
+   "itens": [
+    [
+     2019,
+     30
+    ]
+   ]
+  },
+  {
+   "nome": "diversidade e povos ciganos",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     79
+    ],
+    [
+     2021,
+     75
+    ],
+    [
+     2026,
+     57
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "indústria, artesãos e jornada",
+   "itens": [
+    [
+     2023,
+     91
+    ],
+    [
+     2023,
+     93
+    ],
+    [
+     2025,
+     102
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "exploração operária no século XIX",
+   "itens": [
+    [
+     2018,
+     15
+    ]
+   ]
+  },
+  {
+   "nome": "movimento operário e greve",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     64
+    ],
+    [
+     2022,
+     90
+    ],
+    [
+     2026,
+     61
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "toyotismo, tecnologia e qualificação",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     67
+    ],
+    [
+     2020,
+     75
+    ],
+    [
+     2021,
+     86
+    ],
+    [
+     2024,
+     72
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "trabalho fora do expediente",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     87
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "leis trabalhistas",
+   "itens": [
+    [
+     2024,
+     24
+    ]
+   ]
+  },
+  {
+   "nome": "trabalho análogo ao de escravo",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     75
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "mulheres, emprego e casa",
+   "prova": "enem",
+   "itens": [
+    [
+     2020,
+     70
+    ],
+    [
+     2023,
+     62
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "classes, estamentos e poder",
+   "itens": [
+    [
+     2024,
+     21
+    ],
+    [
+     2024,
+     26
+    ]
+   ]
+  },
+  {
+   "nome": "herança e mérito",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     88
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "disparidade entre brancos e negros",
+   "itens": [
+    [
+     2019,
+     28
+    ]
+   ]
+  },
+  {
+   "nome": "desenvolvimento e riqueza",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     81
+    ],
+    [
+     2021,
+     88
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "pobreza, exclusão digital e Estado",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     53
+    ],
+    [
+     2020,
+     67
+    ],
+    [
+     2022,
+     66
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "escola, família e mobilidade",
+   "itens": [
+    [
+     2018,
+     44
+    ]
+   ]
+  },
+  {
+   "nome": "escola, inclusão e gênero",
+   "prova": "enem",
+   "itens": [
+    [
+     2020,
+     51
+    ],
+    [
+     2022,
+     51
+    ],
+    [
+     2026,
+     72
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "fome e desigualdade",
+   "itens": [
+    [
+     2024,
+     92
+    ],
+    [
+     2024,
+     93
+    ],
+    [
+     2024,
+     95
+    ],
+    [
+     2025,
+     57
+    ],
+    [
+     2025,
+     59
+    ]
+   ]
+  },
+  {
+   "nome": "miséria e produção de alimentos",
+   "prova": "enem",
+   "itens": [
+    [
+     2023,
+     87
+    ],
+    [
+     2026,
+     76
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "campo, terra e juventude",
+   "itens": [
+    [
+     2024,
+     64
+    ],
+    [
+     2025,
+     55
+    ],
+    [
+     2025,
+     57
+    ]
+   ]
+  },
+  {
+   "nome": "reforma agrária e seringueiros",
+   "prova": "enem",
+   "itens": [
+    [
+     2020,
+     71
+    ],
+    [
+     2020,
+     81
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "moradia e exclusão",
+   "itens": [
+    [
+     2016,
+     42
+    ]
+   ]
+  },
+  {
+   "nome": "participação e direito à moradia",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     73
+    ],
+    [
+     2022,
+     52
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "escravidão, propriedade e humanidade",
+   "itens": [
+    [
+     2019,
+     24
+    ],
+    [
+     2020,
+     48
+    ],
+    [
+     2020,
+     52
+    ],
+    [
+     2020,
+     89
+    ]
+   ]
+  },
+  {
+   "nome": "abolicionismo",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     61
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "teorias raciais e branqueamento",
+   "itens": [
+    [
+     2017,
+     45
+    ],
+    [
+     2017,
+     46
+    ],
+    [
+     2017,
+     47
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "A redenção de Cam",
+   "itens": [
+    [
+     2021,
+     37
+    ],
+    [
+     2021,
+     38
+    ],
+    [
+     2021,
+     39
+    ],
+    [
+     2021,
+     40
+    ],
+    [
+     2021,
+     41
+    ],
+    [
+     2021,
+     42
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "mestiçagem e desigualdade",
+   "itens": [
+    [
+     2019,
+     28
+    ],
+    [
+     2019,
+     29
+    ]
+   ]
+  },
+  {
+   "nome": "racismo no futebol",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     37
+    ],
+    [
+     2023,
+     54
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "teorias raciais e identidade nacional",
+   "itens": [
+    [
+     2017,
+     46
+    ]
+   ]
+  },
+  {
+   "nome": "patrimonialismo, patriarca e modernização",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     53
+    ],
+    [
+     2026,
+     12
+    ],
+    [
+     2026,
+     64
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "origem da desigualdade racial",
+   "itens": [
+    [
+     2019,
+     31
+    ],
+    [
+     2020,
+     89
+    ]
+   ]
+  },
+  {
+   "nome": "racismo estrutural",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     81
+    ],
+    [
+     2026,
+     28
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "cotas e canção de protesto",
+   "itens": [
+    [
+     2019,
+     26
+    ],
+    [
+     2022,
+     34
+    ],
+    [
+     2022,
+     36
+    ],
+    [
+     2022,
+     37
+    ],
+    [
+     2023,
+     21
+    ],
+    [
+     2023,
+     22
+    ],
+    [
+     2023,
+     23
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "história negra, minorias e luta",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     69
+    ],
+    [
+     2023,
+     71
+    ],
+    [
+     2024,
+     63
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "mobilização e universidade indígena",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     59
+    ],
+    [
+     2026,
+     72
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "papel social da mulher",
+   "itens": [
+    [
+     2016,
+     35
+    ]
+   ]
+  },
+  {
+   "nome": "estereótipos e misoginia",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     79
+    ],
+    [
+     2026,
+     12
+    ],
+    [
+     2026,
+     54
+    ],
+    [
+     2026,
+     56
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "Casa de bonecas",
+   "itens": [
+    [
+     2016,
+     35
+    ],
+    [
+     2016,
+     36
+    ],
+    [
+     2017,
+     18
+    ],
+    [
+     2018,
+     33
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "voto, cotas e reconhecimento",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     57
+    ],
+    [
+     2019,
+     61
+    ],
+    [
+     2023,
+     86
+    ],
+    [
+     2023,
+     90
+    ],
+    [
+     2024,
+     87
+    ],
+    [
+     2026,
+     87
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "violência de gênero",
+   "itens": [
+    [
+     2020,
+     70
+    ],
+    [
+     2020,
+     71
+    ],
+    [
+     2020,
+     72
+    ],
+    [
+     2020,
+     73
+    ],
+    [
+     2021,
+     57
+    ]
+   ]
+  },
+  {
+   "nome": "ciclo, patrimônio e política pública",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     50
+    ],
+    [
+     2023,
+     50
+    ],
+    [
+     2025,
+     80
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "mulheres no doutorado",
+   "itens": [
+    [
+     2022,
+     62
+    ],
+    [
+     2022,
+     63
+    ]
+   ]
+  },
+  {
+   "nome": "gênero e carreira científica",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     77
+    ],
+    [
+     2026,
+     26
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "raça, gênero e credibilidade",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     87
+    ],
+    [
+     2024,
+     65
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "corpo, identidade e linguagem",
+   "prova": "enem",
+   "itens": [
+    [
+     2023,
+     30
+    ],
+    [
+     2024,
+     84
+    ],
+    [
+     2026,
+     29
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "gênero e raça no esporte",
+   "prova": "enem",
+   "itens": [
+    [
+     2021,
+     37
+    ],
+    [
+     2024,
+     34
+    ],
+    [
+     2025,
+     15
+    ],
+    [
+     2026,
+     45
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "capacitismo e cuidado",
+   "prova": "enem",
+   "itens": [
+    [
+     2024,
+     90
+    ],
+    [
+     2026,
+     41
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "religiosidade popular e memória",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     56
+    ],
+    [
+     2022,
+     79
+    ],
+    [
+     2023,
+     48
+    ],
+    [
+     2024,
+     67
+    ],
+    [
+     2024,
+     81
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "religião e poder",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     66
+    ],
+    [
+     2019,
+     83
+    ],
+    [
+     2020,
+     84
+    ],
+    [
+     2021,
+     62
+    ],
+    [
+     2022,
+     78
+    ],
+    [
+     2025,
+     66
+    ],
+    [
+     2025,
+     70
+    ],
+    [
+     2026,
+     67
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "intolerância e saberes perseguidos",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     72
+    ],
+    [
+     2018,
+     83
+    ],
+    [
+     2019,
+     57
+    ],
+    [
+     2025,
+     89
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "SUS e poder público",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     88
+    ],
+    [
+     2026,
+     64
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "utopia e ação coletiva",
+   "prova": "enem",
+   "itens": [
+    [
+     2020,
+     81
+    ],
+    [
+     2022,
+     52
+    ],
+    [
+     2025,
+     72
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "consumo de massa",
+   "itens": [
+    [
+     2024,
+     64
+    ]
+   ]
+  },
+  {
+   "nome": "espetáculo e indústria cultural",
+   "prova": "enem",
+   "itens": [
+    [
+     2018,
+     85
+    ],
+    [
+     2021,
+     78
+    ],
+    [
+     2021,
+     81
+    ],
+    [
+     2023,
+     76
+    ],
+    [
+     2024,
+     50
+    ],
+    [
+     2024,
+     73
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "redes e cultura",
+   "itens": [
+    [
+     2024,
+     109
+    ]
+   ]
+  },
+  {
+   "nome": "publicidade e dados",
+   "prova": "enem",
+   "itens": [
+    [
+     2017,
+     47
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "capitalismo, redes e cultura no mundo",
+   "itens": [
+    [
+     2019,
+     52
+    ],
+    [
+     2024,
+     109
+    ]
+   ]
+  },
+  {
+   "nome": "conexões culturais",
+   "prova": "enem",
+   "itens": [
+    [
+     2024,
+     73
+    ],
+    [
+     2024,
+     83
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "saúde pública",
+   "prova": "enem",
+   "itens": [
+    [
+     2019,
+     88
+    ],
+    [
+     2024,
+     54
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "dados sobre violência e pesquisa",
+   "itens": [
+    [
+     2020,
+     72
+    ],
+    [
+     2022,
+     63
+    ]
+   ]
+  },
+  {
+   "nome": "ler gráfico social",
+   "prova": "enem",
+   "itens": [
+    [
+     2022,
+     87
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "obra e poder",
+   "itens": [
+    [
+     2024,
+     26
+    ],
+    [
+     2024,
+     95
+    ]
+   ]
+  }
+ ],
+ null,
+ null,
+ null,
+ null
+]
