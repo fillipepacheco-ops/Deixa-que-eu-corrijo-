@@ -4,7 +4,7 @@
 <body><div id="m">Carregando a Mentoria…</div>
 <script>
 /* Carregador: o app completo fica no ramo mentoria-apostilas do GitHub (servido pelo jsDelivr, com o GitHub como reserva). */
-(function(){var V='a2336628681f0267836230f0241639eaab61cf15',F='app/index.html',B='https://cdn.jsdelivr.net/gh/fillipepacheco-ops/Deixa-que-eu-corrijo-@'+V+'/';
+(function(){var V='e5cf7a7ce46e4dd08e0844318618c042ba25a4ea',F='app/index.html',B='https://cdn.jsdelivr.net/gh/fillipepacheco-ops/Deixa-que-eu-corrijo-@'+V+'/';
 var U=[B+F,'https://raw.githubusercontent.com/fillipepacheco-ops/Deixa-que-eu-corrijo-/'+V+'/'+F];
 function vai(i){if(i>=U.length){document.getElementById('m').innerHTML='Não foi possível abrir a Mentoria agora.<br><button onclick="location.reload()">Tentar de novo</button>';return}
 fetch(U[i]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){if(h.indexOf('Mentoria PAS')<0)throw 0;h=h.split('%%MPBASE%%').join(B);document.open();document.write(h);document.close()}).catch(function(){vai(i+1)})}
