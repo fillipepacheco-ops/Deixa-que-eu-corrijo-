@@ -779,11 +779,25 @@ if(VOLTA)for(const k of ['ptab','aulaEtapa','aulaMod'])if(VOLTA[k])S[k]=VOLTA[k]
 const ICON={professor:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',aulas:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',plano:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',questoes:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',simulado:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'};
 const TABS=[['inicio','Início'],['aulas','Obras'],['plano','Plano'],['questoes','Questões'],['simulado','Simulado']];
 const tema=()=>document.body.classList.toggle('entrada',S.route==='entrar');
+/* conta criada pelo Google: o cadastro comum grava a etapa nos dados da conta; o do Google, não */
+const faltaCadastro=()=>!!S.user&&!!S.perfil&&!isProf()&&!S.perfil.cpf&&!S.user.user_metadata?.etapa;
+V.completar=()=>`
+<div class="logo bv-l">Mentoria <b>PAS</b></div>
+<div style="text-align:center;margin:18px 0 22px"><h1 style="font-size:30px">Falta pouco, ${esc((S.perfil.nome||'aluno').split(' ')[0])}!</h1><p style="margin:8px 0 0">Complete seu cadastro para começar. É uma vez só.</p></div>
+<form class="card" id="fCompleta">
+<label class="field"><span>Seu nome completo</span><input class="pill" id="kNome" required maxlength="80" autocomplete="name" value="${esc(S.perfil.nome||'')}"></label>
+<label class="field"><span>Sua etapa</span><select class="pill" id="kEtapa">${ETS.map(e=>`<option ${e===(S.querEtapa||S.perfil.etapa)?'selected':''}>${e}</option>`).join('')}</select></label>
+${S.perfil.telefone?'':`<label class="field"><span>WhatsApp com DDD</span><input class="pill" id="kTel" type="tel" required placeholder="(61) 99999-9999" inputmode="tel" maxlength="20" autocomplete="tel-national"></label>`}
+<label class="field"><span>Seu CPF</span><input class="pill" id="kCpf" data-cpf required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label>
+<p class="small mut" style="margin:-4px 0 12px;text-align:left">Seu CPF aparece como marca d'água nos vídeos, para proteger o conteúdo. Outros alunos não veem.</p>
+<button class="pill grn cta" style="margin-top:4px">Começar a estudar</button><div class="msg" id="kMsg" role="status"></div></form>
+<p style="text-align:center;margin-top:14px"><button class="pill" type="button" data-act="sair">Sair desta conta</button></p>`;
 function render(){pvSave();
   const lp=!S.recovery&&!S.user&&(!S.authMode||location.hash===''||location.hash.startsWith('#comprar'));app.classList.toggle('lp',lp);
   if(lp){S.route='comprar';tema();app.classList.add('wide');app.innerHTML=V.comprar();tabs.style.display='none';return}
   if(!S.user||S.recovery){S.route='entrar';tema();app.classList.remove('wide');app.innerHTML=V.entrar();tabs.style.display='none';return}
-  const r=(location.hash||'#inicio').slice(1);S.route=V[r]&&r!=='entrar'?r:'inicio';tema();
+  if(faltaCadastro()){if(document.getElementById('fCompleta'))return;S.route='entrar';tema();app.classList.remove('wide','watch');app.innerHTML=V.completar();tabs.style.display='none';return}
+  const r=(location.hash||'#inicio').slice(1);S.route=V[r]&&r!=='entrar'&&r!=='completar'?r:'inicio';tema();
   app.classList.toggle('wide',S.route==='professor'||S.route==='comprar');document.body.classList.toggle('biblio',S.route==='biblioteca');app.classList.toggle('watch',S.route==='aulas'&&!!S.aulaOpen);
   try{app.innerHTML=V[S.route]();if(S.route==='aulas'&&S.aulaOpen){const a=S.aulas.find(x=>x.id===S.aulaOpen);if(a&&ytId(a.video_url)&&document.getElementById('ytp'))setTimeout(()=>pvMount(a),0)}}catch(e){console.error(e);app.innerHTML=`<div class="card empty"><h2 style="font-size:26px">Algo deu errado nesta tela</h2><p>${esc(e.message)}</p><a class="pill dark" href="#inicio">Voltar ao início</a></div>`}
   app.querySelectorAll('.chips .sel,.chips .on,.pnav .on').forEach(x=>{const c=x.parentElement;c.scrollLeft+=x.getBoundingClientRect().left-c.getBoundingClientRect().left-(c.clientWidth-x.offsetWidth)/2});
@@ -811,6 +825,16 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
     /* o link do professor só é gasto aqui, quando o aluno salva */
     if(S.linkSenha){const {error}=await sb.auth.verifyOtp({token_hash:S.linkSenha,type:'recovery'});if(error)return ruim(error.message);S.linkSenha=null;history.replaceState(null,'',location.pathname)}
     const {error}=await sb.auth.updateUser({password:senha});if(error)return ruim(error.message);S.recovery=false;toast('Senha nova salva.');location.hash='inicio';render()}
+  if(f.id==='fCompleta'){const v=q=>f.querySelector(q)?.value??'',nome=v('#kNome').trim(),etapa=v('#kEtapa'),cpf=cpfDig(v('#kCpf')),b=f.querySelector('button');
+    if(!nome)return msgBox('kMsg','Escreva o seu nome.',true);
+    if(!cpfOk(cpf))return msgBox('kMsg','Confira o CPF: ele não é válido.',true);
+    const tel=v('#kTel').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');if(!S.perfil.telefone&&(tel.length<10||tel.length>11))return msgBox('kMsg','Confira o WhatsApp: precisa do DDD.',true);
+    const ruim=t=>{b.disabled=false;msgBox('kMsg',t,true)};b.disabled=true;msgBox('kMsg','Salvando…');
+    const used=await sb.rpc('cpf_em_uso',{c:cpf});if(used.data===true)return ruim('Esse CPF já está em outra conta. Saia e entre com o e-mail do seu cadastro, ou fale com o professor.');
+    if(!S.perfil.telefone){const t=await sb.rpc('salvar_whatsapp',{p_tel:tel});if(t.error||!t.data)return ruim('Não deu para salvar o WhatsApp. Tente de novo.');S.perfil.telefone=tel}
+    /* o CPF vai por último: é ele que marca o cadastro como completo */
+    const {error}=await sb.from('perfis').update({nome,etapa,cpf}).eq('id',S.user.id);if(error)return ruim(/perfis_cpf_unico|duplicate/i.test(error.message)?'Esse CPF já está em outra conta. Fale com o professor.':'Não deu para salvar. Tente de novo.');
+    Object.assign(S.perfil,{nome,etapa,cpf});WMBG=null;try{await loadUser(true)}catch(e){console.warn(e)}render();window.scrollTo(0,0);return}
   if(f.id==='fCpf'){const c=cpfDig(f.querySelector('#cCpf').value);if(!cpfOk(c))return msgBox('cMsg','Confira o CPF: ele não é válido.',true);msgBox('cMsg','Salvando…');
     const used=await sb.rpc('cpf_em_uso',{c});if(used.data===true)return msgBox('cMsg','Esse CPF já está em outra conta. Fale com o professor.',true);
     const {error}=await sb.from('perfis').update({cpf:c}).eq('id',S.user.id);if(error)return msgBox('cMsg',/perfis_cpf_unico|duplicate/i.test(error.message)?'Esse CPF já está em outra conta. Fale com o professor.':error.message,true);S.perfil.cpf=c;WMBG=null;render();return}
