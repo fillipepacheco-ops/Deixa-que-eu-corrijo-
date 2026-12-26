@@ -16,7 +16,9 @@ const ITENS={'Língua Portuguesa':138,'Matemática':124,'Física':117,'Química'
 const fatias=(l,n)=>Array.from({length:n},(_,i)=>l.slice(Math.round(i*l.length/n),Math.round((i+1)*l.length/n))).filter(x=>x.length);
 const espalha=(n,t)=>Array.from({length:n},(_,i)=>Math.floor((i+.5)*t/n));
 
-function gerarPlano({base,prova,ciclos=1,folgas=[0],feitos={}}){
+/* intensivo (quem começa tarde): só os blocos que mais caem, no mínimo 3 por matéria, com as bases sempre dentro, e mais tempo para treinar */
+const BASES=['matematica-04','fisica-01','quimica-06','quimica-11','quimica-13','biologia-03','sociologia-01','gramatica-14','literatura-02'];
+function gerarPlano({base,prova,ciclos=1,folgas=[0],feitos={},intensivo=false}){
   const U=PLANO_UNIDADES,OB=PLANO_OBRAS,datas=[];
   for(let s=base;s<prova;s=soma(s,1))if(!folgas.includes(dsem(s))||s===soma(prova,-1))datas.push(s);
   const N=datas.length;if(!N)return{dias:[],fora:[],resumo:{N:0,conteudos:0,obras:0}};
@@ -62,10 +64,12 @@ function gerarPlano({base,prova,ciclos=1,folgas=[0],feitos={}}){
   let falta=nOb;for(const g of pref){if(!falta)break;const n=Math.min(falta,g.length);espalha(n,g.length).forEach(k=>{g[k].uso='obra'});falta-=n}
   const rest=slots.filter(s=>!s.uso),R=rest.length;
   /* cabe tudo? se não couber, saem as oficinas e depois os capítulos que menos caem */
-  const X=Math.max(R-fazer.length,Math.round(R*.08)),K=Math.max(0,R-X);
+  const X=Math.max(R-fazer.length,Math.round(R*(intensivo?.15:.08))),K=Math.max(0,R-X);
   let fica=fazer;
   if(K<fazer.length){const semOf=fazer.filter(u=>!u.o);
-    if(K>=semOf.length){const of=fazer.filter(u=>u.o).slice(0,K-semOf.length);const s=new Set([...semOf,...of]);fica=fazer.filter(u=>s.has(u))}
+    if(intensivo){const n={},s=new Set(),bs=u=>BASES.includes(u.id)?1:0,ord=[...semOf].sort((a,b)=>bs(b)-bs(a)||b.v-a.v);U.forEach(u=>{if(feitos[u.id])n[u.m]=(n[u.m]||0)+1});
+      ord.forEach(u=>{if((bs(u)||(n[u.m]||0)<3)&&s.size<K){s.add(u);n[u.m]=(n[u.m]||0)+1}});ord.forEach(u=>{if(s.size<K)s.add(u)});fica=fazer.filter(u=>s.has(u))}
+    else if(K>=semOf.length){const of=fazer.filter(u=>u.o).slice(0,K-semOf.length);const s=new Set([...semOf,...of]);fica=fazer.filter(u=>s.has(u))}
     else{const s=new Set(),n={},por={};semOf.forEach(u=>(por[u.m]=por[u.m]||[]).push(u));Object.values(por).forEach(l=>l.sort((a,b)=>b.w-a.w));
       while(s.size<K){let mm=null,best=-1;for(const m in por){const q=(ITENS[m])/((n[m]||0)+1);if(por[m].length&&q>best){best=q;mm=m}}s.add(por[mm].shift());n[mm]=(n[mm]||0)+1}
       fica=fazer.filter(u=>s.has(u))}
@@ -80,7 +84,7 @@ function gerarPlano({base,prova,ciclos=1,folgas=[0],feitos={}}){
     if(s.uso==='extra'){const sg=s.d.data;
       const tp=Object.keys(INT).map(k=>[difd(ultx[k],sg)/INT[k],k]).filter(x=>x[0]>=1).sort((a,b)=>b[0]-a[0])[0];
       if(tp){ultx[tp[1]]=sg;s.d.tarefas.push({id:tp[1]+'-'+sg,tipo:tp[1],t:NOME[tp[1]]})}
-      else if(s.c===0||!s.d.tarefas.length)s.d.tarefas.push({id:'treino-'+sg,tipo:'treino',t:'Treino misturado: as matérias em que você mais erra'});
+      else if(intensivo||s.c===0||!s.d.tarefas.length)s.d.tarefas.push({id:'treino-'+sg+(intensivo&&s.c?'-'+(s.c+1):''),tipo:'treino',t:'Treino misturado: as matérias em que você mais erra'});
       return}
     const ab=Object.keys(porM).filter(m=>pos[m]<tot[m]);if(!ab.length)return;
     const u4=ordem.slice(-4).map(u=>u.m),ar=ordem.length?AREA[ordem[ordem.length-1].m]:'';
@@ -95,7 +99,8 @@ function gerarPlano({base,prova,ciclos=1,folgas=[0],feitos={}}){
   const obOrd=[...usaOb].map((o,i)=>[lig(o),i,o]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
   const oS=slots.filter(s=>s.uso==='obra');fatias(obOrd,oS.length).forEach((l,i)=>oS[i].d.tarefas.push({id:'obras-'+l.map(o=>o.id.slice(5)).join('-'),tipo:'obra',l:l.map(o=>({id:o.id,t:o.t,a:o.a,k:o.k,cap:U.find(u=>u.id===o.l)})),t:l.map(o=>o.t).join(' + ')}));
 
-  return{dias,fora,resumo:{N,conteudos:fica.length,obras:usaOb.length,provas:cand.length,redacoes:dias.flatMap(d=>d.tarefas).filter(t=>t.tipo==='redacao').length,final:fim.length?fim[0].data:null}};
+  const vv=U.filter(u=>!u.o),sv=l=>l.reduce((a,u)=>a+u.v,0),cob=Math.round(100*sv(vv.filter(u=>feitos[u.id]||fica.includes(u)))/sv(vv));
+  return{dias,fora,intensivo,resumo:{cob,N,conteudos:fica.length,obras:usaOb.length,provas:cand.length,redacoes:dias.flatMap(d=>d.tarefas).filter(t=>t.tipo==='redacao').length,final:fim.length?fim[0].data:null}};
 }
 
 /* Repetição espaçada: 1, 7 e 30 dias; o resultado muda o intervalo seguinte.
@@ -120,3 +125,5 @@ function porRevisoes(plano,feitos,hoje,ciclos){
 
 /* menor carga diária em que nada fica de fora (máximo recomendado: 2 ciclos) */
 const cargaIdeal=o=>gerarPlano({...o,ciclos:1}).fora.length?2:1;
+/* começou tarde: nem em 3h por dia cabe tudo (8 blocos ou mais ficariam de fora) */
+const eIntensivo=(o,c)=>c===2&&gerarPlano({...o,ciclos:2}).fora.filter(x=>x.tipo==='conteudo').length>=8;

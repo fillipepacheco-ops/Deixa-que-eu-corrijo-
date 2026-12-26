@@ -17,6 +17,7 @@ def itens(m):
 def espalha(l,n):
     l=sorted(set(l)); return l if len(l)<=n else [l[int((i+.5)*len(l)/n)] for i in range(n)]
 units=[]
+BASES=re.findall(r"'([a-z]+-\d\d)'",re.search(r'const BASES=\[(.*?)\]',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'motor.js')).read()).group(1))
 for m,l in U.items():
     mp=json.load(open(f'{R}/fontes/pas1-{arq[m]}.mapa.json'))
     LV=open(f'{R}/livros/pas1-{arq[m]}.html').read();caps=re.findall(r'data-t="([^"]*)"',LV)[1:];secs=[limpa(x) for x in re.split(r'(?=<section)',LV) if x.startswith('<section')][1:]
@@ -25,10 +26,17 @@ for m,l in U.items():
     for i,(t,c,f,*k) in enumerate(l):
         k=k[0] if k else i+1
         s=sum([itens(mp[x]) for x in c if x],[]) or itens(mp[c[0]])
-        lido=' '.join(secs[:max(c)+1]);w=min(len(set(s)),20);n0=len(set(s))
+        lido=' '.join(secs[:max(c)+1]);w=min(len(set(s)),20);so=' '.join(secs[y] for i2,(_,c2,_,*k2) in enumerate(l) for y in c2 if y in c or f"{arq[m]}-{(k2[0] if k2 else i2+1):02d}" in BASES);n0=len(set(s));todos=set(s)
         s=[x for x in set(s) if len(MD.faltas(QQ[x]['st'],QQ[x]['op'],str(TX.get(QQ[x].get('ctx') or '','')),lido))<=1];fora+=n0-len(s)
         pal=sum(len(re.sub('<[^>]+>',' ',seco).split()) for seco in (secs_b[x] for x in c))//(2 if 'ª parte)' in t else 1)
-        units.append(dict(id=f"{arq[m]}-{k:02d}",p=pal,m=m,t=t,f=f,w=w,o=int(t.startswith('Oficina')),b=arq[m],c=[caps[x] for x in c],q=[list(x) for x in espalha(s,16)]))
+        units.append(dict(id=f"{arq[m]}-{k:02d}",p=pal,m=m,t=t,f=f,w=w,o=int(t.startswith('Oficina')),_s=todos,x=[list(z) for z in s if len(MD.faltas(QQ[z]['st'],QQ[z]['op'],str(TX.get(QQ[z].get('ctx') or '','')),so))>1],b=arq[m],c=[caps[x] for x in c],q=[list(x) for x in espalha(s,16)]));units[-1]['x']=[z for z in units[-1]['q'] if z in units[-1]['x']]
+# v = quantos itens do banco o bloco ajuda a resolver (item repetido em k blocos vale 1/k; prova de 2022 em diante vale 1,5). Usado no plano intensivo.
+KK={}
+for u in units:
+    if not u['o']:
+        for x in u['_s']: KK[x]=KK.get(x,0)+1
+for u in units:
+    s=u.pop('_s');u['v']=0 if u['o'] else round(sum((1.5 if x[0]>=2022 else 1)/KK[x] for x in s),2)
 obras=[]
 T=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'obras.json')))
 for i in range(1,71):
