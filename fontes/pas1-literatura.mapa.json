@@ -1,103 +1,902 @@
 [
-null,
-[
-[
-"Literatura",
-"Gêneros e elementos literários",
-"Literatura e outras artes"
-],
-[
-"Literatura",
-"Diversidade na literatura",
-""
-]
-],
-[
-[
-"Literatura",
-"Gêneros e elementos literários",
-"Poesia: eu lírico, versificação e recursos"
-],
-[
-"Literatura",
-"Gêneros e elementos literários",
-"Teatro e texto dramático"
-]
-],
-[
-[
-"Língua Portuguesa",
-"Intertextualidade e linguagem figurada",
-"Figuras de linguagem"
-]
-],
-[
-[
-"Literatura",
-"Gêneros e elementos literários",
-"Teatro e texto dramático"
-]
-],
-[
-[
-"Literatura",
-"Escolas literárias",
-"Trovadorismo, Humanismo e Classicismo"
-]
-],
-[
-[
-"Literatura",
-"Escolas literárias",
-"Trovadorismo, Humanismo e Classicismo"
-]
-],
-[
-[
-"Literatura",
-"Escolas literárias",
-"Trovadorismo, Humanismo e Classicismo"
-]
-],
-[
-[
-"Literatura",
-"Escolas literárias",
-""
-]
-],
-[
-[
-"Literatura",
-"Escolas literárias",
-"Barroco e Arcadismo"
-]
-],
-[
-[
-"Literatura",
-"Escolas literárias",
-"Barroco e Arcadismo"
-]
-],
-[
-[
-"Literatura",
-"Diversidade na literatura",
-""
-],
-[
-"Literatura",
-"Gêneros e elementos literários",
-"Poesia: eu lírico, versificação e recursos"
-]
-],
-null,
-[
-[
-"Literatura",
-"",
-""
-]
-]
+ null,
+ {
+  "nome": "Linguagem literária e história única",
+  "itens": [
+   [
+    2022,
+    21
+   ],
+   [
+    2022,
+    22
+   ],
+   [
+    2018,
+    12
+   ],
+   [
+    2021,
+    88
+   ]
+  ]
+ },
+ {
+  "nome": "Gêneros literários e texto dramático",
+  "itens": [
+   [
+    2024,
+    54
+   ],
+   [
+    2024,
+    56
+   ],
+   [
+    2025,
+    99
+   ],
+   [
+    2018,
+    31
+   ],
+   [
+    2023,
+    73
+   ]
+  ]
+ },
+ {
+  "nome": "Forma do poema: métrica, rima e soneto",
+  "itens": [
+   [
+    2019,
+    22
+   ],
+   [
+    2023,
+    77
+   ],
+   [
+    2025,
+    60
+   ],
+   [
+    2025,
+    61
+   ],
+   [
+    2026,
+    46
+   ]
+  ]
+ },
+ {
+  "nome": "Figuras de linguagem",
+  "itens": [
+   [
+    2018,
+    11
+   ],
+   [
+    2018,
+    14
+   ],
+   [
+    2018,
+    17
+   ],
+   [
+    2019,
+    23
+   ],
+   [
+    2020,
+    23
+   ],
+   [
+    2020,
+    25
+   ],
+   [
+    2024,
+    77
+   ],
+   [
+    2026,
+    70
+   ]
+  ]
+ },
+ null,
+ {
+  "nome": "Tragédia, comédia e coro no teatro grego",
+  "itens": [
+   [
+    2016,
+    27
+   ],
+   [
+    2018,
+    31
+   ],
+   [
+    2019,
+    12
+   ],
+   [
+    2024,
+    55
+   ],
+   [
+    2025,
+    69
+   ],
+   [
+    2025,
+    70
+   ]
+  ]
+ },
+ {
+  "nome": "Medeia, de Eurípides",
+  "itens": [
+   [
+    2026,
+    25
+   ],
+   [
+    2026,
+    26
+   ]
+  ]
+ },
+ {
+  "nome": "Antígona, de Sófocles",
+  "itens": [
+   [
+    2015,
+    21
+   ],
+   [
+    2015,
+    22
+   ],
+   [
+    2015,
+    24
+   ],
+   [
+    2015,
+    25
+   ],
+   [
+    2016,
+    24
+   ],
+   [
+    2016,
+    25
+   ],
+   [
+    2017,
+    16
+   ],
+   [
+    2017,
+    17
+   ],
+   [
+    2017,
+    18
+   ],
+   [
+    2017,
+    19
+   ],
+   [
+    2023,
+    58
+   ]
+  ]
+ },
+ {
+  "nome": "Ifigênia em Áulis, de Eurípides",
+  "itens": [
+   [
+    2018,
+    39
+   ],
+   [
+    2019,
+    11
+   ],
+   [
+    2019,
+    13
+   ],
+   [
+    2019,
+    14
+   ],
+   [
+    2021,
+    75
+   ],
+   [
+    2021,
+    76
+   ]
+  ]
+ },
+ {
+  "nome": "Trovadorismo",
+  "itens": [
+   [
+    2023,
+    74
+   ],
+   [
+    2024,
+    70
+   ]
+  ]
+ },
+ {
+  "nome": "Cantigas de amigo",
+  "itens": [
+   [
+    2024,
+    70
+   ],
+   [
+    2024,
+    71
+   ],
+   [
+    2024,
+    72
+   ]
+  ]
+ },
+ {
+  "nome": "Quem fala e com quem fala no poema",
+  "itens": [
+   [
+    2019,
+    19
+   ],
+   [
+    2022,
+    24
+   ],
+   [
+    2025,
+    58
+   ]
+  ]
+ },
+ {
+  "nome": "Sátira e crítica de costumes",
+  "itens": [
+   [
+    2015,
+    36
+   ],
+   [
+    2022,
+    23
+   ],
+   [
+    2020,
+    33
+   ]
+  ]
+ },
+ {
+  "nome": "Gil Vicente e o Humanismo",
+  "itens": [
+   [
+    2020,
+    25
+   ],
+   [
+    2020,
+    27
+   ]
+  ]
+ },
+ null,
+ {
+  "nome": "Petrarca e o soneto",
+  "itens": [
+   [
+    2025,
+    58
+   ],
+   [
+    2025,
+    59
+   ],
+   [
+    2025,
+    60
+   ],
+   [
+    2025,
+    61
+   ]
+  ]
+ },
+ {
+  "nome": "Forma do soneto",
+  "itens": [
+   [
+    2019,
+    22
+   ],
+   [
+    2025,
+    61
+   ],
+   [
+    2023,
+    77
+   ]
+  ]
+ },
+ null,
+ {
+  "nome": "Esquemas de rima",
+  "itens": [
+   [
+    2025,
+    60
+   ],
+   [
+    2026,
+    46
+   ]
+  ]
+ },
+ {
+  "nome": "Carta de Caminha",
+  "itens": [
+   [
+    2023,
+    22
+   ],
+   [
+    2023,
+    23
+   ],
+   [
+    2023,
+    24
+   ],
+   [
+    2025,
+    20
+   ]
+  ]
+ },
+ {
+  "nome": "Características do Barroco",
+  "itens": [
+   [
+    2016,
+    28
+   ],
+   [
+    2016,
+    29
+   ],
+   [
+    2019,
+    23
+   ],
+   [
+    2020,
+    22
+   ],
+   [
+    2021,
+    50
+   ]
+  ]
+ },
+ {
+  "nome": "Gregório de Matos satírico",
+  "itens": [
+   [
+    2015,
+    36
+   ],
+   [
+    2015,
+    37
+   ],
+   [
+    2015,
+    38
+   ],
+   [
+    2019,
+    19
+   ],
+   [
+    2019,
+    20
+   ],
+   [
+    2019,
+    21
+   ],
+   [
+    2022,
+    23
+   ],
+   [
+    2022,
+    24
+   ],
+   [
+    2022,
+    25
+   ],
+   [
+    2022,
+    26
+   ],
+   [
+    2022,
+    27
+   ],
+   [
+    2022,
+    28
+   ]
+  ]
+ },
+ {
+  "nome": "Aos caramurus da Bahia",
+  "itens": [
+   [
+    2026,
+    45
+   ],
+   [
+    2026,
+    46
+   ]
+  ]
+ },
+ {
+  "nome": "Gregório de Matos religioso e filosófico",
+  "itens": [
+   [
+    2016,
+    30
+   ],
+   [
+    2020,
+    22
+   ],
+   [
+    2020,
+    23
+   ],
+   [
+    2021,
+    39
+   ],
+   [
+    2021,
+    40
+   ],
+   [
+    2021,
+    41
+   ],
+   [
+    2021,
+    42
+   ],
+   [
+    2021,
+    43
+   ],
+   [
+    2021,
+    45
+   ]
+  ]
+ },
+ {
+  "nome": "Beleza, tempo e efemeridade",
+  "itens": [
+   [
+    2016,
+    30
+   ],
+   [
+    2020,
+    27
+   ]
+  ]
+ },
+ {
+  "nome": "Padre Antônio Vieira",
+  "itens": [
+   [
+    2024,
+    76
+   ],
+   [
+    2024,
+    77
+   ]
+  ]
+ },
+ {
+  "nome": "Arcadismo e Marília de Dirceu",
+  "itens": [
+   [
+    2017,
+    20
+   ],
+   [
+    2017,
+    21
+   ],
+   [
+    2017,
+    22
+   ],
+   [
+    2017,
+    23
+   ]
+  ]
+ },
+ {
+  "nome": "Cláudio Manuel da Costa",
+  "itens": [
+   [
+    2023,
+    73
+   ],
+   [
+    2023,
+    74
+   ],
+   [
+    2023,
+    75
+   ],
+   [
+    2023,
+    76
+   ],
+   [
+    2023,
+    77
+   ],
+   [
+    2023,
+    78
+   ],
+   [
+    2023,
+    80
+   ]
+  ]
+ },
+ {
+  "nome": "Natureza e campo no Arcadismo",
+  "itens": [
+   [
+    2017,
+    22
+   ],
+   [
+    2023,
+    76
+   ],
+   [
+    2023,
+    78
+   ]
+  ]
+ },
+ {
+  "nome": "Canção peregrina, de Graça Graúna",
+  "itens": [
+   [
+    2026,
+    66
+   ],
+   [
+    2026,
+    67
+   ],
+   [
+    2026,
+    68
+   ],
+   [
+    2026,
+    69
+   ],
+   [
+    2026,
+    70
+   ]
+  ]
+ },
+ {
+  "nome": "Ogum à beira-mar, de Jeferson Tenório",
+  "itens": [
+   [
+    2026,
+    75
+   ],
+   [
+    2026,
+    76
+   ]
+  ]
+ },
+ {
+  "nome": "A pena e a lei, de Ariano Suassuna",
+  "itens": [
+   [
+    2023,
+    48
+   ],
+   [
+    2023,
+    49
+   ],
+   [
+    2023,
+    50
+   ],
+   [
+    2023,
+    51
+   ],
+   [
+    2024,
+    53
+   ],
+   [
+    2024,
+    57
+   ],
+   [
+    2024,
+    58
+   ],
+   [
+    2024,
+    59
+   ],
+   [
+    2024,
+    60
+   ],
+   [
+    2024,
+    61
+   ],
+   [
+    2024,
+    62
+   ],
+   [
+    2024,
+    63
+   ],
+   [
+    2025,
+    100
+   ],
+   [
+    2026,
+    26
+   ],
+   [
+    2026,
+    27
+   ],
+   [
+    2026,
+    28
+   ]
+  ]
+ },
+ {
+  "nome": "Linguagem da cena e a peça do G7",
+  "itens": [
+   [
+    2018,
+    30
+   ],
+   [
+    2018,
+    31
+   ],
+   [
+    2019,
+    47
+   ],
+   [
+    2020,
+    33
+   ],
+   [
+    2020,
+    34
+   ],
+   [
+    2020,
+    35
+   ],
+   [
+    2020,
+    36
+   ],
+   [
+    2022,
+    52
+   ],
+   [
+    2022,
+    53
+   ],
+   [
+    2022,
+    55
+   ],
+   [
+    2025,
+    99
+   ]
+  ]
+ },
+ {
+  "nome": "Cordel, periferia e canção",
+  "itens": [
+   [
+    2015,
+    52
+   ],
+   [
+    2017,
+    11
+   ],
+   [
+    2018,
+    11
+   ],
+   [
+    2018,
+    12
+   ],
+   [
+    2018,
+    15
+   ],
+   [
+    2018,
+    16
+   ],
+   [
+    2020,
+    19
+   ],
+   [
+    2020,
+    20
+   ],
+   [
+    2021,
+    49
+   ],
+   [
+    2023,
+    62
+   ],
+   [
+    2023,
+    63
+   ],
+   [
+    2024,
+    68
+   ],
+   [
+    2024,
+    69
+   ]
+  ]
+ },
+ {
+  "nome": "Comparação entre obras",
+  "itens": [
+   [
+    2017,
+    23
+   ],
+   [
+    2020,
+    27
+   ],
+   [
+    2023,
+    48
+   ],
+   [
+    2023,
+    49
+   ],
+   [
+    2024,
+    56
+   ],
+   [
+    2024,
+    72
+   ],
+   [
+    2026,
+    26
+   ]
+  ]
+ },
+ {
+  "nome": "Questões difíceis: refaça sozinho",
+  "itens": [
+   [
+    2015,
+    24
+   ],
+   [
+    2015,
+    38
+   ],
+   [
+    2016,
+    24
+   ],
+   [
+    2016,
+    28
+   ],
+   [
+    2018,
+    39
+   ],
+   [
+    2020,
+    19
+   ],
+   [
+    2020,
+    23
+   ],
+   [
+    2025,
+    69
+   ],
+   [
+    2026,
+    76
+   ]
+  ]
+ },
+ null,
+ null,
+ null
 ]

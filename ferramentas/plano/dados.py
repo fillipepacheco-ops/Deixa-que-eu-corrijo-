@@ -155,16 +155,24 @@ U={
 ('Colocação pronominal e semântica + Reescritura',[10,11],'Quais itens você confere antes de aceitar uma reescrita como correta?'),
 ('Oficina de interpretação 4: comparar dois textos',[1,2],'Compare dois textos da semana: em que concordam e em que discordam?'),
 ],
-'Literatura':[
-('Como cai no PAS 1 + O que é literatura + Gêneros e versificação',[0,1,2],'Qual é a diferença entre autor e eu lírico?'),
-('Figuras de linguagem',[3],'Explique metáfora, metonímia, antítese e hipérbole com frases suas.'),
-('As origens: epopeia e tragédia',[4],'O que o herói da epopeia tem de diferente do herói da tragédia?'),
-('Trovadorismo',[5],'Como saber se a cantiga é de amor, de amigo, de escárnio ou de maldizer?'),
-('Humanismo + Classicismo',[6,7],'Como o soneto organiza uma ideia do começo ao fim?'),
-('Quinhentismo',[8],'O que a Carta de Caminha revela sobre quem escreve, e não só sobre quem é descrito?'),
-('Barroco',[9],'O que é o conflito barroco? Use Gregório de Matos ou Vieira.'),
-('Arcadismo',[10],'O que o Arcadismo recusa do Barroco?'),
-('Vozes contemporâneas e teatro popular',[11],'Que vozes entram na literatura contemporânea e estavam de fora antes?'),
+'Literatura':[ # 4º valor = número fixo do id (NÃO mudar: gravado em plano_feitos); a ordem da lista é a ordem de estudo
+('Como cai no PAS 1 + O que é literatura + Gêneros',[0,1,2],'Qual é a diferença entre autor e eu lírico?',1),
+('Como ler um poema por dentro',[3],'Como você descobre o esquema de rimas e o número de sílabas de um poema?',10),
+('Figuras de linguagem',[4],'Explique metáfora, metonímia, antítese e paradoxo com frases suas.',2),
+('Gilgamesh, teatro grego e Medeia',[5,6,7],'O que o herói da epopeia tem de diferente do herói da tragédia?',3),
+('Antígona e Ifigênia em Áulis',[8,9],'Quem tem razão: Creonte ou Antígona? Defenda os dois lados.',11),
+('Trovadorismo e cantigas de amigo',[10,11],'Como saber se a cantiga é de amor, de amigo, de escárnio ou de maldizer?',4),
+('Cantiga de amor, escárnio e maldizer',[12,13],'O que é coita e como a sátira medieval escolhia seus alvos?',12),
+('Humanismo, Dante e Petrarca',[14,15,16],'Como o amor de Petrarca pode ser bom e ruim ao mesmo tempo?',5),
+('Camões e Shakespeare',[17,18,19],'O que muda e o que fica nos poemas de Camões e de Shakespeare?',13),
+('Quinhentismo',[20],'O que a Carta de Caminha revela sobre quem escreve, e não só sobre quem é descrito?',6),
+('Barroco e Gregório satírico',[21,22,23],'O que é o conflito barroco? Use Gregório de Matos.',7),
+('Gregório lírico e religioso + Vieira',[24,25,26],'Por que, para Vieira, o pirata e Alexandre fazem a mesma coisa?',14),
+('Arcadismo e Cláudio Manuel da Costa',[27,28,29],'O que o Arcadismo recusa do Barroco?',8),
+('Graça Graúna e Jeferson Tenório',[30,31],'Que vozes entram na literatura contemporânea e estavam de fora antes?',9),
+('Suassuna e a linguagem do palco',[32,33],'O que muda no jeito de atuar em A pena e a lei, e o que isso significa?',15),
+('Cordel, rap e poesia da periferia',[34],'Por que a xilogravura serve para fazer muitas cópias, e o que isso tem a ver com o cordel?',16),
+('Oficina de questões: obras em diálogo e questões difíceis',[35,36],'Ensine o método para julgar um item longo de Literatura.',17),
 ],
 'Artes':[
 ('Como cai no PAS 1 + Ler uma imagem',[0,1],'Descreva uma imagem em três passos: o que vejo, como foi feita, o que significa.'),
@@ -182,8 +190,8 @@ U={
 ],
 }
 # obra: id -> (autor/ficha curta, matéria, capítulo)
-O={1:('Hildegard von Bingen','Artes',9),2:('Martin Codax','Literatura',5),3:('Henry Purcell','Artes',9),4:('Arcangelo Corelli','Artes',9),5:('Guerra-Peixe','Geografia',7),6:('Adoniran Barbosa','Língua Portuguesa',3),7:('Clementina de Jesus','História',15),8:('Natiruts','História',15),9:('Banda Surdodum','Artes',8),10:('Emicida','Sociologia',8),11:('Ricardo Tacuchian','Biologia',13),12:('Vital Farias','Biologia',14),13:('Dona Onete','Artes',10),
-14:('Serra da Capivara (PI)','História',1),15:('tumba 181, Egito','Artes',3),16:('escultura helenística','Artes',4),17:('Roma','História',6),18:('Ravena, arte bizantina','Artes',5),19:('Lalibela, Etiópia','Artes',5),20:('Tombuctu, Mali','História',3),21:('povo Tupinambá','Artes',7),22:('Vasari e Zuccari','Artes',6),23:('J. Borges','Artes',7),24:('Eurípides','Literatura',4),25:('Ariano Suassuna','Literatura',11),
+O={1:('Hildegard von Bingen','Artes',9),2:('Martin Codax','Literatura',11),3:('Henry Purcell','Artes',9),4:('Arcangelo Corelli','Artes',9),5:('Guerra-Peixe','Geografia',7),6:('Adoniran Barbosa','Língua Portuguesa',3),7:('Clementina de Jesus','História',15),8:('Natiruts','História',15),9:('Banda Surdodum','Artes',8),10:('Emicida','Sociologia',8),11:('Ricardo Tacuchian','Biologia',13),12:('Vital Farias','Biologia',14),13:('Dona Onete','Artes',10),
+14:('Serra da Capivara (PI)','História',1),15:('tumba 181, Egito','Artes',3),16:('escultura helenística','Artes',4),17:('Roma','História',6),18:('Ravena, arte bizantina','Artes',5),19:('Lalibela, Etiópia','Artes',5),20:('Tombuctu, Mali','História',3),21:('povo Tupinambá','Artes',7),22:('Vasari e Zuccari','Artes',6),23:('J. Borges','Artes',7),24:('Eurípides','Literatura',7),25:('Ariano Suassuna','Literatura',32),
 26:('animação','Geografia',5),27:('Átila Iamarino / Nerdologia','Física',5),28:('Fabio Brazza','História',12),29:('Luiz Bolognesi','História',13),30:('Owerá','Sociologia',9),31:('Mariana Alvim','Filosofia',15),32:('JAES Company','Física',12),33:('Eduardo Rajabally','Geografia',15),34:('Itaú Cultural','Geografia',10),35:('especial de TV, 2024','Sociologia',9),36:('Comic Pathsala','Química',9),
-37:('Mesopotâmia','História',2),38:('Platão','Filosofia',4),39:('Urbano II','História',8),40:('Juião Bolseiro','Literatura',5),41:('Afonso Fernandes','Literatura',5),42:('D. Afonso Mendes de Besteiros','Literatura',5),43:('Fernão Velho','Literatura',5),44:('Petrarca','Literatura',7),45:('Pero Vaz de Caminha','Literatura',8),46:('Camões','Literatura',7),47:('Camões','Literatura',7),48:('Shakespeare','Literatura',7),49:('Padre Antônio Vieira','Literatura',9),50:('Gregório de Matos','Literatura',9),51:('Gregório de Matos','Literatura',9),52:('Gregório de Matos','Literatura',9),53:('Gregório de Matos','Literatura',9),54:('Cláudio Manuel da Costa','Literatura',10),55:('Cláudio Manuel da Costa','Literatura',10),
-56:('Constituição','História',17),57:('Lélia Gonzalez','Sociologia',10),58:('artigo científico','Química',15),59:('Graça Graúna','Literatura',11),60:('Dante Alighieri','Literatura',6),61:('Zygmunt Bauman','Sociologia',16),62:('divulgação científica','Biologia',8),63:('Ailton Krenak','Filosofia',17),64:('texto sobre o bioma','Geografia',7),65:('texto sobre o subsolo','Geografia',2),66:('Jeferson Tenório','Sociologia',14),67:('texto científico','Geografia',5),68:('texto sobre saúde e garimpo','Química',16),69:('texto sobre satélites','Geografia',1),70:('texto científico','Língua Portuguesa',3)}
+37:('Mesopotâmia','Literatura',5),38:('Platão','Filosofia',4),39:('Urbano II','História',8),40:('Juião Bolseiro','Literatura',11),41:('Afonso Fernandes','Literatura',12),42:('D. Afonso Mendes de Besteiros','Literatura',13),43:('Fernão Velho','Literatura',13),44:('Petrarca','Literatura',16),45:('Pero Vaz de Caminha','Literatura',20),46:('Camões','Literatura',18),47:('Camões','Literatura',17),48:('Shakespeare','Literatura',19),49:('Padre Antônio Vieira','Literatura',26),50:('Gregório de Matos','Literatura',24),51:('Gregório de Matos','Literatura',22),52:('Gregório de Matos','Literatura',23),53:('Gregório de Matos','Literatura',25),54:('Cláudio Manuel da Costa','Literatura',28),55:('Cláudio Manuel da Costa','Literatura',29),
+56:('Constituição','História',17),57:('Lélia Gonzalez','Sociologia',10),58:('artigo científico','Química',15),59:('Graça Graúna','Literatura',30),60:('Dante Alighieri','Literatura',15),61:('Zygmunt Bauman','Sociologia',16),62:('divulgação científica','Biologia',8),63:('Ailton Krenak','Filosofia',17),64:('texto sobre o bioma','Geografia',7),65:('texto sobre o subsolo','Geografia',2),66:('Jeferson Tenório','Literatura',31),67:('texto científico','Geografia',5),68:('texto sobre saúde e garimpo','Química',16),69:('texto sobre satélites','Geografia',1),70:('texto científico','Língua Portuguesa',3)}

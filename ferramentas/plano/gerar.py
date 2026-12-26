@@ -21,16 +21,17 @@ for m,l in U.items():
     mp=json.load(open(f'{R}/fontes/pas1-{arq[m]}.mapa.json'))
     LV=open(f'{R}/livros/pas1-{arq[m]}.html').read();caps=re.findall(r'data-t="([^"]*)"',LV)[1:];secs=[limpa(x) for x in re.split(r'(?=<section)',LV) if x.startswith('<section')][1:]
     assert len(secs)==len(caps)
-    for i,(t,c,f) in enumerate(l):
+    for i,(t,c,f,*k) in enumerate(l):
+        k=k[0] if k else i+1
         s=sum([itens(mp[x]) for x in c if x],[]) or itens(mp[c[0]])
         lido=' '.join(secs[:max(c)+1]);w=min(len(set(s)),20);n0=len(set(s))
         s=[x for x in set(s) if len(MD.faltas(QQ[x]['st'],QQ[x]['op'],str(TX.get(QQ[x].get('ctx') or '','')),lido))<=1];fora+=n0-len(s)
-        units.append(dict(id=f"{arq[m]}-{i+1:02d}",m=m,t=t,f=f,w=w,o=int(t.startswith('Oficina')),b=arq[m],c=[caps[x] for x in c],q=[list(x) for x in espalha(s,16)]))
+        units.append(dict(id=f"{arq[m]}-{k:02d}",m=m,t=t,f=f,w=w,o=int(t.startswith('Oficina')),b=arq[m],c=[caps[x] for x in c],q=[list(x) for x in espalha(s,16)]))
 obras=[]
 T=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'obras.json')))
 for i in range(1,71):
     a,m,c=O[i]; u=[x for x in range(len(U[m])) if c in U[m][x][1] and not U[m][x][0].startswith('Oficina')][0]
-    obras.append(dict(id=f'obra-{i}',t=T[str(i)]['t'],a=a,k=T[str(i)]['k'],l=f"{arq[m]}-{u+1:02d}"))
+    obras.append(dict(id=f'obra-{i}',t=T[str(i)]['t'],a=a,k=T[str(i)]['k'],l=f"{arq[m]}-{(U[m][u][3] if len(U[m][u])>3 else u+1):02d}"))
 j=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('},{','},\n{')
 p=lambda n:open(os.path.join(os.path.dirname(os.path.abspath(__file__)),n)).read()
 open(f'{R}/plano.js','w').write('/* GERADO por ferramentas/plano/gerar.py. Editar lá (dados.py, motor.js, tela.js), não aqui. */\n(function(){\nconst PLANO_UNIDADES='+j(units)+';\nconst PLANO_OBRAS='+j(obras)+';\n'+p('motor.js')+p('tela.js')+'})();\n')
