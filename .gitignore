@@ -2,3 +2,5 @@
 livros/*.html
 fontes/*.html
 __pycache__/
+comentarios/*.txt
+comentarios/*.json
