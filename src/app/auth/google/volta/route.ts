@@ -26,10 +26,10 @@ export async function GET(request: NextRequest) {
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
     });
-    const j = (await r.json()) as { id_token?: string };
+    const j = (await r.json()) as { id_token?: string; access_token?: string };
     if (!r.ok || !j.id_token) return ir("/login?erro=google-falhou");
     const supabase = await createClient();
-    const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: j.id_token });
+    const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: j.id_token, access_token: j.access_token });
     if (error || !data.user) {
       console.error("google", error?.message);
       return ir("/login?erro=google-falhou");
