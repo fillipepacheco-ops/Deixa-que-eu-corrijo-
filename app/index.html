@@ -244,6 +244,13 @@ body.entrada .app{padding-bottom:24px}
 .ob.tem .cm .tt{align-self:flex-start;padding:4.5cqw 0 0}.ob.tem .cm b{-webkit-line-clamp:3}
 .app .ob .cp .go{width:13cqw;height:13cqw;right:3cqw;bottom:3.6cqw}
 .ob.off .cm{filter:saturate(.35) brightness(.72)}
+/* identidade por etapa: PAS 1 amarelo; PAS 2 turquesa; PAS 3 coral (faixa com o número e foto à direita, como nas capas de ferramentas/capas_obras.py) */
+.ob .cm.e2,.ob .cm.e3{--ec:#16DCC4;padding:0 41cqw 0 21cqw}.ob .cm.e2::before,.ob .cm.e3::before{content:"";position:absolute;inset:0;z-index:2;border:.9cqw solid var(--ec)}.ob .cm.e3{--ec:#FF5340}
+.ob .cm.e2 .ft,.ob .cm.e3 .ft{left:auto;right:-7cqw;width:50cqw}
+.ob .cm .nn{position:absolute;z-index:1;left:0;top:0;bottom:0;width:19cqw;padding:0 2.4cqw 0 0;background:var(--ec);clip-path:polygon(0 0,100% 0,84% 100%,0 100%);color:#071420;font:400 27cqw/1 Anton,Impact,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center}.ob .cm .nn u{font-size:7.6cqw;line-height:1.1;text-decoration:none}
+.ob .cm.e2 .tt small,.ob .cm.e3 .tt small{display:none}.ob .cm.e2 .tt,.ob .cm.e3 .tt{position:relative;z-index:1}
+.ob.off .cm.e2,.ob.off .cm.e3{filter:saturate(.8) brightness(.8)}
+.ob-et .on[data-aetapa="PAS 2"]{background:#16DCC4!important;color:#071420!important;box-shadow:0 0 22px rgba(22,220,196,.4)!important}.ob-et .on[data-aetapa="PAS 3"]{background:#FF5340!important;color:#071420!important;box-shadow:0 0 22px rgba(255,83,64,.4)!important}
 .ob .cp .go{position:absolute;right:8px;bottom:10px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F9D23C;color:#070A14;box-shadow:0 2px 12px rgba(0,0,0,.5)}
 .ob .go svg{width:46%;height:46%;fill:currentColor;margin-left:2px}.ob.fim .go svg{fill:none;margin:0;stroke-width:3}
 .ob .pr{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(7,10,20,.65)}.ob .pr i{display:block;height:100%;background:#F9D23C}
@@ -504,7 +511,8 @@ fetch(CAPA_RAIZ+'capas.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof 
 window.MPCapa=(im,erro)=>{if(!erro&&im.naturalWidth>120)return;if(im.dataset.r){im.remove();return}im.dataset.r=1;im.src=im.src.replace('maxresdefault','hqdefault')};
 const capaObra=a=>{const y=ytId(a.video_url),t=String(a.titulo),n=t.length,w=Math.max(...t.split(/\s+/).map(x=>x.length)),z=Math.min(n<=14?(y?10.4:12.5):n<=24?(y?9.6:10):n<=45?7.6:n<=75?6.2:5.2,43/(w*.48));
   if(/^[a-z0-9-]+$/.test(CAPAS[y]||''))return `<img class="yt" src="${CAPA_RAIZ}${CAPAS[y]}.webp" alt="" loading="lazy" decoding="async">`;
-  return `<span class="cm" aria-hidden="true"><img class="ft" src="%%MPBASE%%capas/professor.webp" alt="" loading="lazy"><span class="tt"><small>${esc(a.etapa)} · UnB</small><b style="font-size:${z.toFixed(1)}cqw">${esc(t)}</b></span></span>${COM_FOTO.includes(y)?`<img class="yt" src="https://i.ytimg.com/vi/${y}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`:''}`};
+  const en=+(String(a.etapa).match(/[23]$/)||[1])[0];
+  return `<span class="cm e${en}" aria-hidden="true">${en>1?`<i class="nn"><u>PAS</u>${en}</i>`:''}<img class="ft" src="%%MPBASE%%capas/professor.webp" alt="" loading="lazy"><span class="tt"><small>${esc(a.etapa)} · UnB</small><b style="font-size:${(en>1?Math.min(z*.86,36/(w*.48)):z).toFixed(1)}cqw">${esc(t)}</b></span></span>${COM_FOTO.includes(y)?`<img class="yt" src="https://i.ytimg.com/vi/${y}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" onload="MPCapa(this)" onerror="MPCapa(this,1)">`:''}`};
 const esfera=(n,sub,cls='')=>`<div class="esf ${cls}" role="img" aria-label="${n} ${sub}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="57" fill="none" stroke="rgba(249,210,60,.35)" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg><div><b>${n}</b><span>${sub}</span></div></div>`;
 V.aulas=()=>{const et=['PAS 1','PAS 2','PAS 3'];const cur=S.aulaEtapa||S.perfil?.etapa||'PAS 1';const preso=!LOJA.tem(cur);const doEt=S.aulas.filter(a=>a.etapa===cur);
   const mods=modsOf(doEt);const m=mods.includes(S.aulaMod)?S.aulaMod:(mods.find(x=>doEt.some(a=>(a.modulo||'Outras')===x&&temVideo(a)))||mods[0]);

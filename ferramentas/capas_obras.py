@@ -1,5 +1,6 @@
 # Capas 16:9 das obras com a foto do professor (sem fundo e sem amarelo atrás dele).
-# Obra do PAS 2: pôr "etapa": 2 no dicionário da obra (troca o selo das duas capas).
+# IDENTIDADE POR ETAPA (27/12/2026): PAS 1 = amarelo e roxo, foto à esquerda. PAS 2 = turquesa, PAS 3 = coral: faixa lateral com o número gigante, moldura e foto à DIREITA (html2 e html2_v).
+# Obra do PAS 2 ou 3: pôr etapa=2 (ou 3) no dicionário; 'z' = letra do título na largura de 520 px (10 letras cabem em 134). Desenhos do tema: entre x=240 e x=640, y=20 e y=390 na 'frente'; o chão ('frente') cobre x=620 a 1300, y>=640. 'frentev' (vertical) como no PAS 1.
 # Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) <chave>-resumo.jpg (vídeo curto do YouTube), <chave>.webp (640x360, app) e <chave>-tiktok.jpg (1080x1920; faixa pela variável FAIXA)
 # Obra nova: acrescentar em OBRAS (título em linhas, subtítulo, fundo, cenário SVG atrás e chão SVG na frente).
 # O chão (frente) precisa cobrir o canto inferior esquerdo, onde a foto original era cortada em círculo.
@@ -820,14 +821,40 @@ OBRAS = {
   tras=lambda: '<circle cx="820" cy="440" r="120" fill="#ffd890" opacity=".85"/>' + P('M-20 440 H1300 V620 H-20Z', '#1a6a90') + L('M-20 480 Q140 460 300 480 T620 480 T940 480 T1300 480', '#a0d2e0', 6) + L('M-20 530 Q140 510 300 530 T620 530 T940 530 T1300 530', '#7cc0d4', 6) + P('M-20 590 Q640 550 1300 590 V740 H-20Z', '#7a5a4a') + L('M-20 590 Q640 550 1300 590', '#ffffff', 8),
   frentev=lambda: G(ogp_(), 870, 420, .82),
   frente=lambda: G(ogp_(), 1196, 612, .55)),
- 'plebiscito': dict(etapa=2, t=['PLEBISCITO'], z=146, zv=200, lh=1.12, lhh=1.12, sub='ARTHUR AZEVEDO', cor='#ffce40', bg='linear-gradient(#2c0e26,#6c1c34 72%,#784a2e 73%)',
+ 'plebiscito': dict(etapa=2, t=['PLEBISCITO'], z=134, zv=196, sub='ARTHUR AZEVEDO', bg='linear-gradient(#2c0e26,#6c1c34 72%,#784a2e 73%)',
   trasv=lambda: '',
   tras=lambda: P('M640 -60 L240 600 H1060Z', '#ffecb4', 'opacity=".14"') + cort27_(),
-  frentev=lambda: G(rod27_(), 860, 365, .74) + G(dic27_(), 975, 440, .52, 8),
-  frente=lambda: P('M-20 640 Q150 612 360 668 T820 704 T1300 700 V740 H-20Z', '#3a1c14') + L('M-20 640 Q150 612 360 668 T820 704 T1300 700', '#ffce40', 5) + G(rod27_(), 1150, 568, .6) + G(dic27_(), 1236, 606, .46, 8) + '<rect x="1052" y="652" width="240" height="20" rx="5" fill="#96603c" stroke="#080a18" stroke-width="3"/>'),
+  frentev=lambda: G(rod27_(), 860, 365, .74) + G(dic27_(), 960, 440, .5, 8),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#3a1c14') + L('M660 676 Q900 640 1300 690', '#e8b854', 5) + G(rod27_(), 428, 232, .98) + G(dic27_(), 588, 300, .74, 9)),
 }
 
+COR = {2: '#16dcc4', 3: '#ff5340'}; TIN = '#071420'
+_lg = lambda d: f'border-radius:50%;border:4px solid #fff;background:#fff url(data:image/png;base64,{b64("logo_unb.png")}) no-repeat;width:{d}px;height:{d}px;background-size:{d*1.24:.0f}px {d*1.2:.0f}px;background-position:{-d*.155:.0f}px {-d*.095:.0f}px'
+def html2(o, faixa):
+    """capa 16:9 do PAS 2 e do PAS 3"""
+    e = o['etapa']; c = COR[e]; svg = lambda s, z: f'<svg style="z-index:{z}" viewBox="0 0 1280 720" width="1280" height="720">{s}</svg>'
+    return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1280px;height:720px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}svg{{position:absolute;left:0;top:0}}
+.f{{position:absolute;z-index:2;left:640px;top:26px;height:734px;filter:drop-shadow(0 0 20px rgba(2,4,14,.75)) drop-shadow(0 8px 14px rgba(2,4,14,.6))}}
+.b{{position:absolute;z-index:5;left:0;top:0;width:232px;height:720px;background:{c};clip-path:polygon(0 0,100% 0,84% 100%,0 100%);color:{TIN};text-align:center;font-family:Anton}}.b>*{{position:absolute;left:8px;width:196px}}.b .lg{{{_lg(104)};left:56px;top:24px}}.b .p{{top:130px;font-size:90px;line-height:1.1}}.b .n{{top:214px;left:4px;font-size:360px;line-height:1.06}}.b .e{{top:612px;left:6px;width:188px;font-size:42px;line-height:1.3}}
+.bd{{position:absolute;z-index:6;inset:0;border:10px solid {c}}}
+.t{{position:absolute;z-index:4;left:234px;bottom:48px;font-family:Anton;white-space:nowrap;-webkit-text-stroke:14px {TIN};paint-order:stroke fill;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}}.t div{{font-size:{o["z"]}px;line-height:{o.get("lhh", 1.14)}}}.t small{{display:block;font-size:{52 if len(o["sub"]) < 20 else 42}px;color:{c};line-height:1.24;-webkit-text-stroke:10px {TIN}}}
+.x{{display:inline-block;margin-top:14px;-webkit-text-stroke:0;font-size:44px;line-height:1;background:{c};color:{TIN};padding:12px 26px 15px;border-radius:12px}}.d{{position:absolute;z-index:4;left:222px;bottom:17px;font-size:16px;font-weight:500;color:#e6edf8;text-shadow:0 1px 4px #000}}</style>
+{svg(o["tras"](), 0)}<img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}">{svg(o["frente"](), 3)}<div class="b"><i class="lg"></i><span class="p">PAS</span><span class="n">{e}</span><span class="e">{e}ª ETAPA</span></div><div class="bd"></div>
+<div class="t">{"".join(f"<div>{l}</div>" for l in o["t"])}<small>{o["sub"]}</small><span class="x">{faixa}</span></div><div class="d">material de estudo independente, sem vínculo com a UnB</div>'''
+def html2_v(o, faixa):
+    """capa vertical do PAS 2 e do PAS 3 (o que importa fica entre y=260 e y=1640)"""
+    e = o['etapa']; c = COR[e]; svg = lambda s, z: f'<svg style="position:absolute;left:-330px;top:800px;z-index:{z}" viewBox="0 0 1280 720" width="1740" height="979" overflow="visible">{s}</svg>'
+    return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1080px;height:1920px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
+.f{{position:absolute;z-index:2;left:75px;top:900px;width:930px;filter:drop-shadow(0 0 26px rgba(2,4,14,.8))}}.g{{position:absolute;z-index:3;left:0;right:0;top:1380px;bottom:0;background:linear-gradient(transparent,{TIN} 62%)}}
+.b{{position:absolute;z-index:4;left:0;top:0;width:1080px;height:590px;background:{c};clip-path:polygon(0 0,100% 0,100% 88%,0 100%);color:{TIN};font-family:Anton}}.b>*{{position:absolute}}.b .lg{{{_lg(150)};left:64px;top:276px}}.b .p{{left:236px;top:236px;font-size:230px;line-height:1}}.b .n{{left:592px;top:196px;font-size:310px;line-height:1}}.b .e{{left:800px;top:276px;font-size:88px;line-height:1.06}}
+.bd{{position:absolute;z-index:6;inset:0;border:16px solid {c}}}
+.t{{position:absolute;z-index:4;left:30px;right:30px;top:596px;text-align:center;font-family:Anton;line-height:{o.get("lh", 1.1)};white-space:nowrap;-webkit-text-stroke:18px {TIN};paint-order:stroke fill;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}}.t small{{display:block;font-size:66px;margin-top:4px;color:{c};-webkit-text-stroke:13px {TIN}}}
+.x{{position:absolute;z-index:5;left:90px;right:90px;top:1478px;text-align:center;font:400 80px/1 Anton;padding:20px 0 26px;background:{c};color:{TIN};border-radius:18px}}.d{{position:absolute;z-index:4;left:0;right:0;top:1632px;text-align:center;font-size:27px;font-weight:500;color:#e6edf8}}</style>
+{svg(o.get("trasv", o["tras"])(), 0)}<img class="f" src="data:image/png;base64,{b64("professor-sem-fundo.png")}"><div class="g"></div>{svg(o["frentev"](), 3) if "frentev" in o else ""}<div class="b"><i class="lg"></i><span class="p">PAS</span><span class="n">{e}</span><span class="e">{e}ª<br>ETAPA</span></div><div class="bd"></div>
+<div class="t">{"".join(f'<div style="font-size:{o.get("zv", 200)}px">{l}</div>' for l in o["t"])}<small>{o["sub"]}</small></div><div class="x">{faixa}</div><div class="d">material de estudo independente, sem vínculo com a UnB</div>'''
+
 def html(o, faixa='ANÁLISE COMPLETA'):
+    if o.get('etapa', 1) > 1: return html2(o, faixa)
     tit = ''.join(f'<div style="font-size:{o["z"]}px">{l}</div>' for l in o['t'])
     svg = lambda s, z: f'<svg style="z-index:{z}" viewBox="0 0 1280 720" width="1280" height="720">{s}</svg>'
     return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1280px;height:720px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
@@ -844,6 +871,7 @@ svg,.f{{position:absolute;left:0;top:0}}.f{{z-index:2;left:-62px;top:34px;height
 <div class="t"><div class="s"><i></i><p><span>PAS {o.get("etapa", 1)}</span><span>UnB · {o.get("etapa", 1)}ª ETAPA</span></p></div><div class="n">{tit}<small>{o["sub"]}</small></div><div class="x"><b>{faixa}</b></div><div class="d">material de estudo independente, sem vínculo com a UnB</div></div>'''
 
 def html_v(o, faixa):
+    if o.get('etapa', 1) > 1: return html2_v(o, faixa)
     k = 1080 / 1280; tit = ''.join(f'<div style="font-size:{o.get("zv") or min(o["z"] * 1.28, 300):.0f}px">{l}</div>' for l in o['t'])
     svg = lambda s, z: f'<svg style="position:absolute;left:-330px;top:800px;z-index:{z}" viewBox="0 0 1280 720" width="1740" height="979" overflow="visible">{s}</svg>'
     return f'''<meta charset="utf-8"><style>*{{margin:0;box-sizing:border-box}}body{{width:1080px;height:1920px;overflow:hidden;position:relative;background:{o["bg"]};font-family:Poppins;color:#fff}}
