@@ -1,5 +1,5 @@
 # Capas 16:9 das obras com a foto do professor (sem fundo e sem amarelo atrás dele).
-# IDENTIDADE POR ETAPA (27/12/2026): PAS 1 = amarelo e roxo, foto à esquerda. PAS 2 = turquesa, PAS 3 = coral: faixa lateral com o número gigante, moldura e foto à DIREITA (html2 e html2_v).
+# IDENTIDADE POR ETAPA (27/12/2026): PAS 1 = amarelo e roxo, foto à esquerda. PAS 2 = amarelo cheio, PAS 3 = coral: faixa lateral com o número gigante, moldura e foto à DIREITA (html2 e html2_v).
 # Obra do PAS 2 ou 3: pôr etapa=2 (ou 3) no dicionário; 'z' = letra do título na largura de 520 px (10 letras cabem em 134). Desenhos do tema: entre x=240 e x=640, y=20 e y=390 na 'frente'; o chão ('frente') cobre x=620 a 1300, y>=640. 'frentev' (vertical) como no PAS 1.
 # Uso: python3 capas_obras.py PASTA [chave ...]   -> PASTA/<chave>.jpg (1280x720, YouTube) <chave>-resumo.jpg (vídeo curto do YouTube), <chave>.webp (640x360, app) e <chave>-tiktok.jpg (1080x1920; faixa pela variável FAIXA)
 # Obra nova: acrescentar em OBRAS (título em linhas, subtítulo, fundo, cenário SVG atrás e chão SVG na frente).
@@ -828,7 +828,7 @@ OBRAS = {
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#3a1c14') + L('M660 676 Q900 640 1300 690', '#e8b854', 5) + G(rod27_(), 428, 232, .98) + G(dic27_(), 588, 300, .74, 9)),
 }
 
-COR = {2: '#16dcc4', 3: '#ff5340'}; TIN = '#071420'
+COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
 _lg = lambda d: f'border-radius:50%;border:4px solid #fff;background:#fff url(data:image/png;base64,{b64("logo_unb.png")}) no-repeat;width:{d}px;height:{d}px;background-size:{d*1.24:.0f}px {d*1.2:.0f}px;background-position:{-d*.155:.0f}px {-d*.095:.0f}px'
 def html2(o, faixa):
     """capa 16:9 do PAS 2 e do PAS 3"""
