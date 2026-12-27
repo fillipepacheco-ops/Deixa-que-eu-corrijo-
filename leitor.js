@@ -60,9 +60,11 @@ const CSS=`
 /* capa com título */
 .cv{position:relative;width:100%;height:100%;background:#fff;overflow:hidden}
 .cv img{width:100%;height:100%;object-fit:cover;display:block}
-.cv .ct{position:absolute;left:9%;right:9%;top:84.4%;height:8.8%;background:#000;border:2px solid #fff;border-radius:999px;box-shadow:3px 3px 0 var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.cv .ct b{font:400 1em Anton,sans-serif;color:#fff;letter-spacing:.02em;font-size:calc(var(--cw) * .062)}
-.cv .ct span{font:800 calc(var(--cw) * .021) Poppins,sans-serif;color:var(--c);text-transform:uppercase;margin-top:.25em;letter-spacing:.03em}
+.cv .ct{position:absolute;box-sizing:border-box;left:7%;right:7%;top:80.8%;height:12.6%;background:#000;border:2px solid #fff;border-radius:999px;box-shadow:3px 3px 0 var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cv .ct b{font:400 calc(var(--cw) * .08)/1.2 Anton,sans-serif;color:#fff;letter-spacing:.02em;white-space:nowrap}
+.cv .ct span{font:800 calc(var(--cw) * .028)/1.2 Poppins,sans-serif;color:var(--c);text-transform:uppercase;margin-top:.65em;letter-spacing:.03em;white-space:nowrap}
+/* capa pequena (estante e página de vendas): só o nome da matéria, maior */
+.cv.mini .ct{border-width:1.5px;box-shadow:2px 2px 0 var(--c)}.cv.mini .ct b{font-size:calc(var(--cw) * .115)}.cv.mini .ct span{display:none}
 /* leitor */
 .ld{position:fixed;inset:0;z-index:9000;background:radial-gradient(70% 36% at 100% 0%,rgba(249,210,60,.26),transparent 70%),radial-gradient(60% 28% at 0% 100%,rgba(249,210,60,.12),transparent 70%),#070A14;color:#fff;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;user-select:none;-webkit-user-select:none}
 .ld-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
@@ -174,7 +176,7 @@ function css(){if(cssOk)return;cssOk=true;const s=document.createElement('style'
  const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap';document.head.appendChild(l)}
 const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I={fita:SVG('<path d="M6 3h12v18l-6-4-6 4z"/>'),zoom:SVG('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/>'),menos:SVG('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6"/>'),sum:SVG('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),x:SVG('<path d="M18 6 6 18M6 6l12 12"/>'),p:SVG('<path d="m15 18-6-6 6-6"/>'),n:SVG('<path d="m9 18 6-6-6-6"/>')};
-const capa=(l,w)=>`<div class="cv" style="--c:${l.c};--cw:${w}px"><img src="${l.capa||CAPA(l.e)}" alt=""><div class="ct"><b>${esc(l.t.toUpperCase())}</b><span>${esc(l.a)}</span></div></div>`;
+const capa=(l,w)=>`<div class="cv${w<200?' mini':''}" style="--c:${l.c};--cw:${w}px"><img src="${l.capa||CAPA(l.e)}" alt=""><div class="ct"><b>${esc(l.t.toUpperCase())}</b><span>${esc(l.a)}</span></div></div>`;
 
 /* ---------- estante ---------- */
 const botao=l=>`<button class="lv ${l.ok?'':'off'}" data-livro="${l.k}" style="--c:${l.c}" aria-label="${esc(l.t)}${l.ok?'':', em produção'}"><div class="b3"><div class="fd"></div><div class="fo"></div><div class="lb"><span>${esc(l.t.toUpperCase())} · ${l.en}</span></div><div class="cp">${capa(l,118)}</div></div><div class="et"><b>${esc(l.t)}</b><span class="${l.ok?'ok':''}">${l.ok?'Disponível':'Em produção'}</span></div></button>`;
