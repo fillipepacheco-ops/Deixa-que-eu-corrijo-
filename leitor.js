@@ -1,14 +1,11 @@
 /* Biblioteca da Mentoria PAS: estante 3D e leitor de apostilas com páginas que viram em 3D. */
 (function(){
-/* Catálogo: as 15 matérias se repetem em cada etapa. PRONTOS diz quais apostilas já estão na estante (arquivo livros/<etapa>-<id>.bin, fechado por ferramentas/apostilas_cifra.py). */
+/* Catálogo: as 12 matérias se repetem em cada etapa. Línguas estrangeiras saíram a pedido do professor (27/12/2026); o Inglês do PAS 1 está pronto em livros/pas1-ingles.bin e volta com a linha em MATS e o id em PRONTOS. PRONTOS diz quais apostilas já estão na estante (arquivo livros/<etapa>-<id>.bin, fechado por ferramentas/apostilas_cifra.py). */
 const MATS=[
  {id:'gramatica',t:'Gramática',a:'Língua Portuguesa',c:'#E72F77',p:'Linguagens'},
  {id:'literatura',t:'Literatura',a:'Literaturas e obras do PAS',c:'#E72F77',p:'Linguagens'},
  {id:'redacao',t:'Redação',a:'Prova de redação do PAS',c:'#E72F77',p:'Linguagens'},
  {id:'artes',t:'Artes',a:'Música, artes visuais e teatro',c:'#E72F77',p:'Linguagens'},
- {id:'ingles',t:'Inglês',a:'Língua estrangeira',c:'#E72F77',p:'Linguagens'},
- {id:'espanhol',t:'Espanhol',a:'Língua estrangeira',c:'#E72F77',p:'Linguagens'},
- {id:'frances',t:'Francês',a:'Língua estrangeira',c:'#E72F77',p:'Linguagens'},
  {id:'historia',t:'História',a:'Humanidades',c:'#EFE61F',p:'Humanidades'},
  {id:'geografia',t:'Geografia',a:'Humanidades',c:'#EFE61F',p:'Humanidades'},
  {id:'filosofia',t:'Filosofia',a:'Humanidades',c:'#EFE61F',p:'Humanidades'},
@@ -18,7 +15,7 @@ const MATS=[
  {id:'quimica',t:'Química',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'},
  {id:'biologia',t:'Biologia',a:'Ciências da Natureza',c:'#5DC5E2',p:'Matemática e Natureza'}];
 const ETAPAS=[['pas1','PAS 1'],['pas2','PAS 2'],['pas3','PAS 3']];
-const PRONTOS={pas1:['gramatica','literatura','redacao','artes','ingles','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas2:['gramatica','literatura','redacao','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas3:[]};
+const PRONTOS={pas1:['gramatica','literatura','redacao','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas2:['gramatica','literatura','redacao','artes','matematica','fisica','quimica','biologia','historia','geografia','filosofia','sociologia'],pas3:[]};
 const LIVROS=ETAPAS.flatMap(([e,en])=>MATS.map(m=>({...m,k:e+'-'+m.id,e,en,ok:PRONTOS[e].includes(m.id)})));
 let ETAPA=(()=>{try{return localStorage.getItem('mpas_bib_etapa')||'pas1'}catch(e){return 'pas1'}})();
 const PRAT=['Linguagens','Humanidades','Matemática e Natureza'];
