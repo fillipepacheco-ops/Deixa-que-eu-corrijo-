@@ -11,6 +11,7 @@ Uso:
   no banco (a caixa mostra só esses itens e, no app, o "Próxima" fica dentro da lista). Itens do tipo B (numéricos) também entram.
   A lista pode vir de OUTRA prova com "prova": "enem" (ou unb, ita...): o banco é lido na mesma pasta do BANCO.json.
   ATENÇÃO: quem comprou só uma etapa não tem o banco das outras etapas do PAS. Só use "enem", "unb", "ita", "ime" ou "afa", que vêm com qualquer curso.
+  Língua estrangeira do ENEM: acrescente "lang": "i" (inglês) ou "e" (espanhol), porque o número da questão se repete nas duas línguas.
   Para duas ou mais caixas no mesmo capítulo, use uma lista de listas fechadas: [{...}, {...}].
 - BANCO.json: o arquivo src/data/banco/<etapa>.json do repositório Deixa-que-eu-corrijo-.
 
@@ -46,8 +47,11 @@ def lista(L):
         sys.exit(f'{pv}: quem comprou só o {etapa} não tem esse banco; use enem, unb, ita, ime ou afa')
     if pv not in BANCOS:
         BANCOS[pv] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(banco_f)), pv + '.json')))
-    ct = collections.Counter((x['y'], x['n']) for x in BANCOS[pv])
-    ok = {(x['y'], x['n']) for x in BANCOS[pv] if not x.get('nul') and x.get('type', 'multiple_choice') != 'essay' and x.get('ans')}
+    # "lang": "i" (inglês) ou "e" (espanhol): no ENEM, as questões 1 a 5 existem nas duas línguas com o mesmo número
+    lg = L.get('lang')
+    BL = [x for x in BANCOS[pv] if not lg or x.get('lang') == lg]
+    ct = collections.Counter((x['y'], x['n']) for x in BL)
+    ok = {(x['y'], x['n']) for x in BL if not x.get('nul') and x.get('type', 'multiple_choice') != 'essay' and x.get('ans')}
     r = collections.defaultdict(set)
     for y, n in L['itens']:
         if (y, n) not in ok:
@@ -58,7 +62,7 @@ def lista(L):
     it = {y: sorted(v) for y, v in sorted(r.items(), reverse=True)}
     n = sum(len(v) for v in it.values())
     rows = ''.join(f'<div class="bq-r" data-y="{y}"><b>{y}</b><span>' + ''.join(f'<i>{k}</i>' for k in v) + '</span></div>' for y, v in it.items())
-    ij = json.dumps(L['itens']).replace('"', '&quot;')
+    ij = json.dumps([[y, k, lg] if lg else [y, k] for y, k in L['itens']]).replace('"', '&quot;')
     nm = L['nome']
     cb = pv.startswith('pas') or pv == 'unb'
     tx = (f"{'Itens oficiais' if n > 1 else 'Item oficial'} do {NOMES[pv]} sobre <strong>{nm}</strong> ({n} {'itens' if n > 1 else 'item'}). Toque {'num número' if n > 1 else 'no número'} para resolver o item." if cb else

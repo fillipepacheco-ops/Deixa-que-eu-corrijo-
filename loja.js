@@ -70,7 +70,7 @@ async function acessos(){const [r,m]=await Promise.all([sb.rpc('meus_acessos'),S
 const chama=async corpo=>{const {data,error}=await sb.functions.invoke('loja',{body:corpo});if(error){let j=null;try{j=await error.context.json()}catch(e){}return j||{erro:'Não foi possível falar com o servidor. Confira a internet.'}}return data};
 
 /* ---------- página de vendas ---------- */
-const OFERTA={'PAS 1':['70 obras do PAS 1 explicadas em vídeo','12 apostilas para ler no app, com página que vira','Mais de 1.000 itens de provas anteriores do PAS 1','Plano de estudos diário, montado a partir do dia em que você entra','Modo prova, com a pontuação do PAS'],'PAS 2':[],'PAS 3':[]};
+const OFERTA={'PAS 1':['70 obras do PAS 1 explicadas em vídeo','13 apostilas para ler no app, com página que vira','Mais de 1.000 itens de provas anteriores do PAS 1','Plano de estudos diário, montado a partir do dia em que você entra','Modo prova, com a pontuação do PAS'],'PAS 2':[],'PAS 3':[]};
 const aberto=e=>!!(PG[e]?.ativo&&PG[e]?.preco_cents);
 /* campo de cupom: quem confere e calcula é o servidor */
 function cupomHtml(e){if(CP[e])return `<div class="row lj-cp"><span style="flex:1">Cupom <b>${E(CP[e].codigo)}</b> aplicado.</span><button class="pill" type="button" data-lj="tiraCupom" data-e="${e}">Tirar</button></div>`;

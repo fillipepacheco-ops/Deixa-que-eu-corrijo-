@@ -1,0 +1,1157 @@
+[
+ {
+  "nome": "Primeiro contato: inglês em prova",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    1
+   ],
+   [
+    2019,
+    2
+   ],
+   [
+    2025,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Leitura com método",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2018,
+    2
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Vocabulário e cognatos",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    1
+   ],
+   [
+    2018,
+    3
+   ],
+   [
+    2021,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Palavras pelo contexto",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2021,
+    1
+   ],
+   [
+    2021,
+    2
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2025,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Formação de palavras",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    2
+   ],
+   [
+    2021,
+    1
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2025,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Grupos de palavras",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2018,
+    2
+   ],
+   [
+    2025,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Ideia central e finalidade",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    1
+   ],
+   [
+    2017,
+    3
+   ],
+   [
+    2018,
+    3
+   ],
+   [
+    2021,
+    4
+   ],
+   [
+    2022,
+    3
+   ],
+   [
+    2024,
+    4
+   ],
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Informação específica",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2018,
+    2
+   ],
+   [
+    2019,
+    2
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2025,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Paráfrase",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    2
+   ],
+   [
+    2017,
+    5
+   ],
+   [
+    2019,
+    1
+   ],
+   [
+    2022,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Inferência",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    5
+   ],
+   [
+    2021,
+    3
+   ],
+   [
+    2020,
+    1
+   ],
+   [
+    2026,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Exagero e generalização",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2019,
+    2
+   ],
+   [
+    2019,
+    4
+   ],
+   [
+    2021,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Referência e pronomes",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    3
+   ],
+   [
+    2020,
+    2
+   ],
+   [
+    2020,
+    3
+   ],
+   [
+    2023,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Contraste",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2024,
+    2
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2018,
+    3
+   ],
+   [
+    2025,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Causa, condição e resultado",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    1
+   ],
+   [
+    2026,
+    2
+   ],
+   [
+    2021,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Tempo presente",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    1
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2025,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Tempo passado",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2022,
+    3
+   ],
+   [
+    2022,
+    4
+   ],
+   [
+    2024,
+    5
+   ]
+  ]
+ },
+ {
+  "nome": "Present perfect e past perfect",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2020,
+    2
+   ],
+   [
+    2026,
+    1
+   ],
+   [
+    2021,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Futuro e condições",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2026,
+    2
+   ],
+   [
+    2019,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Modais",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    2
+   ],
+   [
+    2024,
+    2
+   ],
+   [
+    2025,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Voz passiva",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2021,
+    1
+   ],
+   [
+    2022,
+    3
+   ],
+   [
+    2022,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Comparação",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2026,
+    4
+   ],
+   [
+    2020,
+    1
+   ],
+   [
+    2022,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Negação e ênfase",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    2
+   ],
+   [
+    2025,
+    3
+   ],
+   [
+    2023,
+    2
+   ],
+   [
+    2023,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Relativos e frases longas",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    2
+   ],
+   [
+    2019,
+    2
+   ],
+   [
+    2025,
+    5
+   ]
+  ]
+ },
+ {
+  "nome": "Phrasal verbs",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    3
+   ],
+   [
+    2025,
+    2
+   ],
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Vozes, fontes e opinião",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    4
+   ],
+   [
+    2018,
+    3
+   ],
+   [
+    2017,
+    3
+   ],
+   [
+    2025,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Tempo, quantidade e artigos",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    1
+   ],
+   [
+    2022,
+    3
+   ],
+   [
+    2026,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Múltipla escolha",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2023,
+    1
+   ],
+   [
+    2023,
+    3
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Texto informativo",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    2
+   ],
+   [
+    2017,
+    5
+   ],
+   [
+    2022,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Biografia e resenha",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    2
+   ],
+   [
+    2021,
+    1
+   ],
+   [
+    2022,
+    4
+   ],
+   [
+    2024,
+    5
+   ]
+  ]
+ },
+ {
+  "nome": "Opinião e carta do leitor",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    3
+   ],
+   [
+    2019,
+    4
+   ],
+   [
+    2021,
+    4
+   ],
+   [
+    2025,
+    2
+   ],
+   [
+    2026,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Propaganda, campanha e cartaz",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    1
+   ],
+   [
+    2017,
+    4
+   ],
+   [
+    2020,
+    4
+   ],
+   [
+    2020,
+    5
+   ],
+   [
+    2023,
+    3
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Cartum e tirinha",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    1
+   ],
+   [
+    2019,
+    3
+   ],
+   [
+    2021,
+    2
+   ],
+   [
+    2022,
+    5
+   ],
+   [
+    2023,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Poema e letra de música",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    1
+   ],
+   [
+    2019,
+    5
+   ],
+   [
+    2020,
+    2
+   ],
+   [
+    2020,
+    3
+   ],
+   [
+    2022,
+    2
+   ],
+   [
+    2023,
+    2
+   ],
+   [
+    2024,
+    2
+   ],
+   [
+    2025,
+    4
+   ],
+   [
+    2026,
+    5
+   ]
+  ]
+ },
+ {
+  "nome": "Conselhos e vida digital",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2022,
+    1
+   ],
+   [
+    2022,
+    2
+   ],
+   [
+    2024,
+    3
+   ],
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "História e cultura",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    1
+   ],
+   [
+    2021,
+    3
+   ],
+   [
+    2021,
+    5
+   ]
+  ]
+ },
+ {
+  "nome": "Ciência e ambiente",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    2
+   ],
+   [
+    2023,
+    3
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Mulheres, raça e igualdade",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    2
+   ],
+   [
+    2020,
+    1
+   ],
+   [
+    2020,
+    5
+   ],
+   [
+    2021,
+    1
+   ],
+   [
+    2023,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Cidadania e migração",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2020,
+    3
+   ],
+   [
+    2020,
+    4
+   ],
+   [
+    2022,
+    4
+   ],
+   [
+    2023,
+    4
+   ],
+   [
+    2025,
+    3
+   ],
+   [
+    2025,
+    5
+   ],
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Poesia em inglês",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2020,
+    2
+   ],
+   [
+    2023,
+    2
+   ],
+   [
+    2025,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Memória, perda e canção",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    5
+   ],
+   [
+    2020,
+    3
+   ],
+   [
+    2024,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Leitura de texto informativo",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2019,
+    2
+   ]
+  ]
+ },
+ {
+  "nome": "Língua e identidade",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    4
+   ],
+   [
+    2021,
+    5
+   ],
+   [
+    2022,
+    4
+   ],
+   [
+    2023,
+    5
+   ],
+   [
+    2024,
+    5
+   ],
+   [
+    2026,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Temas parecidos com os do PAS",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2019,
+    4
+   ],
+   [
+    2017,
+    2
+   ],
+   [
+    2021,
+    1
+   ],
+   [
+    2025,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Vocabulário e finalidade",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2021,
+    2
+   ],
+   [
+    2022,
+    3
+   ],
+   [
+    2024,
+    4
+   ],
+   [
+    2025,
+    5
+   ]
+  ]
+ },
+ {
+  "nome": "Questões difíceis",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    5
+   ],
+   [
+    2019,
+    4
+   ],
+   [
+    2020,
+    2
+   ],
+   [
+    2021,
+    3
+   ],
+   [
+    2021,
+    4
+   ],
+   [
+    2023,
+    4
+   ],
+   [
+    2025,
+    2
+   ],
+   [
+    2026,
+    1
+   ]
+  ]
+ },
+ {
+  "nome": "Vocabulário em uso",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2017,
+    5
+   ],
+   [
+    2021,
+    1
+   ],
+   [
+    2021,
+    2
+   ],
+   [
+    2026,
+    4
+   ]
+  ]
+ },
+ {
+  "nome": "Revisão de véspera",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2023,
+    2
+   ],
+   [
+    2024,
+    3
+   ],
+   [
+    2026,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Mais treino, nível básico",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    1
+   ],
+   [
+    2018,
+    2
+   ],
+   [
+    2019,
+    1
+   ],
+   [
+    2023,
+    1
+   ],
+   [
+    2023,
+    3
+   ]
+  ]
+ },
+ {
+  "nome": "Mais treino, nível avançado",
+  "prova": "enem",
+  "lang": "i",
+  "itens": [
+   [
+    2018,
+    5
+   ],
+   [
+    2020,
+    1
+   ],
+   [
+    2022,
+    3
+   ],
+   [
+    2024,
+    5
+   ],
+   [
+    2026,
+    1
+   ],
+   [
+    2026,
+    4
+   ],
+   [
+    2026,
+    5
+   ]
+  ]
+ }
+]
