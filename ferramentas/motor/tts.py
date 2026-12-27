@@ -12,6 +12,7 @@ for i, (q, ok, w) in enumerate(QUIZ):
     units[f'q{i}'] = clean(q); units[f'a{i}'] = ('Certo. ' if ok else 'Errado. ') + clean(w)
 for i, (_, s) in enumerate(CURTA): units[f'curta_{i}'] = clean(s)
 for i, s in enumerate(CURTA_CTA): units[f'ccta{i}'] = clean(s)
+units['cctatk'] = clean(CURTA_CTA_TIKTOK)
 old = json.load(open('voz/units.json')) if os.path.exists('voz/units.json') else {}
 async def one(key, text, sem):
     wav = f'voz/{key}.wav'

@@ -1,6 +1,10 @@
-import sys
+# TikTok: rodar sempre com TK=1 (fecho "Comenta MENTORIA", vtimeline_tk.json). Sem TK, os tempos são os do YouTube horizontal.
+import sys, os
 from curta import *
-from captions import CURTA_QUIZ, CURTA_QUIZ_INTRO, CURTA_CTA
+from captions import CURTA_QUIZ, CURTA_QUIZ_INTRO, CURTA_CTA, CURTA_CTA_TIKTOK
+TK = os.environ.get('TK') == '1'
+CTAS = [(f'ccta{i}', s) for i, s in enumerate(CURTA_CTA)]
+if TK: CTAS[-1] = ('cctatk', CURTA_CTA_TIKTOK)
 VW, VH = 1080, 1920; SEGGAP = .35; BAND_Y0 = 400
 SEGS = []; _t0 = 0.0
 def addseg(**kw):
@@ -9,7 +13,7 @@ def addseg(**kw):
 STEPS = list(dict.fromkeys(e for e, _ in CURTA)); SCOL = [YELLOW, ORANGE, RED, CYAN, YELLOW, GREEN, LILAC, ORANGE, CYAN]
 addseg(kind='say', key='curta', dur=CS.dur - SEGGAP); addseg(kind='qi', key='cq', text=CURTA_QUIZ_INTRO, dur=vdur('cq') + .4)
 for qk in CURTA_QUIZ: th = .4 + vdur(f'q{qk}') + COUNT; rv = max(6.0, .5 + vdur(f'a{qk}') + 1.6); addseg(kind='quiz', k=qk, th=th, rv=rv, dur=th + rv)
-for i, s in enumerate(CURTA_CTA): addseg(kind='cta', key=f'ccta{i}', text=s, dur=vdur(f'ccta{i}') + (.3 if i == 0 else 2.4), idx=i)
+for i, (ck, s) in enumerate(CTAS): addseg(kind='cta', key=ck, text=s, dur=vdur(ck) + (.3 if i == 0 else 2.4), idx=i)
 VTOT = _t0 + .3
 def cap_at(lt): return max([i for i, s in enumerate(CS.starts) if s - .15 <= lt] or [0])
 def step_of(i): return STEPS.index(CURTA[i][0])
@@ -66,7 +70,7 @@ def band(fr, lt):
 def cta_card(fr, lt, idx):
     def f(im): rrect(im, 60, 420, 1020, 1100, 40, YELLOW); T(im, 'MENTORIA PAS', 540, 540, 130, INK, 'anton'); T(im, 'análise completa de todas as obras', 540, 655, 42, INK); T(im, '+ treinos no estilo do PAS', 540, 715, 42, INK); rrect(im, 120, 800, 960, 900, 50, INK); T(im, 'mentoria-pas.vercel.app', 540, 850, 52, YELLOW)
     layer(fr, eo(ramp(lt, 0, .4)) if idx == 0 else 1.0, f)
-    if idx == 1: pop(fr, 'LINK NO PERFIL', 540, 980, 72, INK, lt, .5); T(fr, 'segue para mais obras!', 540, 1055, 40, (150, 40, 40), 'bold', P(lt, .5))
+    if idx == 1: pop(fr, 'COMENTA “MENTORIA”', 540, 980, 84, INK, lt, .5); T(fr, 'segue para mais obras!', 540, 1055, 40, (150, 40, 40), 'bold', P(lt, .5))
 def fades(fr, t):
     for s in SEGS[1:]:
         d = t - s['start']
@@ -90,5 +94,5 @@ def render(lo, hi, out, fn, size):
 if __name__ == '__main__':
     if sys.argv[1] == 'info':
         _f = [next(i for i, c in enumerate(CURTA) if c[0] == e) for e in STEPS]; _O = [0.0] + [CS.starts[i] - .3 for i in _f[1:]] + [s['start'] for s in SEGS[1:]]; _K = ['say'] * len(_f) + [{'qi': 'say'}.get(s['kind'], s['kind']) for s in SEGS[1:]]
-        print('VTOT', VTOT, [round(x, 1) for x in _O]); json.dump({'total': VTOT, 'offs': _O, 'durs': [y - x for x, y in zip(_O, _O[1:] + [VTOT])], 'keys': _K, 'voice': voice_list(), 'quizmarks': [(0, s['th'], s['rv'], QUIZ[s['k']][1], s['start']) for s in SEGS if s['kind'] == 'quiz']}, open('vtimeline.json', 'w'))
+        print('VTOT', VTOT, [round(x, 1) for x in _O]); json.dump({'total': VTOT, 'offs': _O, 'durs': [y - x for x, y in zip(_O, _O[1:] + [VTOT])], 'keys': _K, 'voice': voice_list(), 'quizmarks': [(0, s['th'], s['rv'], QUIZ[s['k']][1], s['start']) for s in SEGS if s['kind'] == 'quiz']}, open('vtimeline_tk.json' if TK else 'vtimeline.json', 'w'))
     elif sys.argv[1] == 'part': render(float(sys.argv[2]), float(sys.argv[3]), sys.argv[4], vframe, (VW, VH))

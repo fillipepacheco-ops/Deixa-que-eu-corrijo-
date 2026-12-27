@@ -86,7 +86,7 @@ Salva pra revisar antes da prova 📌 e marca aquele amigo que vai fazer o PAS!
 
 Quem deveria pagar a conta da crise do clima? Comenta aqui 👇
 
-Mentoria PAS: link no perfil 🔗
+💬 Quer entrar na Mentoria PAS? Comenta MENTORIA que eu te explico como!
 Segue para mais obras do PAS 👊
 
 #UnB #PASUnB #PAS1 #VestibularUnB #ClimaDeRisco'''

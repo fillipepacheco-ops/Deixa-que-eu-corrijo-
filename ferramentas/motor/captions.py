@@ -132,8 +132,10 @@ CURTA_QUIZ = [2]
 CURTA_QUIZ_INTRO = 'Agora, teste se você entendeu. *Certo ou errado?*'
 CURTA_CTA = [
   'Quer a análise completa das obras, com treinos no estilo do PAS? Conheça a *Mentoria PAS*.',
-  'O link está na *descrição* e no *perfil*. Bons estudos, e até a próxima obra!',
+  'O link está na *descrição*. Bons estudos, e até a próxima obra!',
 ]
+# fecho só do TikTok (o perfil ainda não tem link clicável): troca a última fala
+CURTA_CTA_TIKTOK = 'Comenta *MENTORIA* aqui embaixo que eu te explico como entrar. Bons estudos, e até a próxima obra!'
 # ---------- exemplos sonoros (nenhum nesta obra) ----------
 DEMO = {}
 PAUSA = {}
