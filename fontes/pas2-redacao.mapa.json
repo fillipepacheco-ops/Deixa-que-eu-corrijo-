@@ -1,0 +1,1624 @@
+[
+ {
+  "nome": "Finalidade e ideia central do texto",
+  "itens": [
+   [
+    2016,
+    69
+   ],
+   [
+    2020,
+    57
+   ],
+   [
+    2024,
+    16
+   ]
+  ]
+ },
+ {
+  "nome": "Tema central e organização do texto",
+  "itens": [
+   [
+    2017,
+    106
+   ],
+   [
+    2018,
+    66
+   ],
+   [
+    2022,
+    64
+   ]
+  ]
+ },
+ {
+  "nome": "Correção gramatical na reescrita",
+  "itens": [
+   [
+    2020,
+    19
+   ],
+   [
+    2020,
+    84
+   ],
+   [
+    2023,
+    77
+   ],
+   [
+    2025,
+    22
+   ]
+  ]
+ },
+ {
+  "nome": "Ideia central e informações de apoio",
+  "itens": [
+   [
+    2016,
+    72
+   ],
+   [
+    2017,
+    48
+   ],
+   [
+    2024,
+    70
+   ]
+  ]
+ },
+ {
+  "nome": "A escrita à mão e o texto de cada dia",
+  "itens": [
+   [
+    2025,
+    6
+   ],
+   [
+    2025,
+    7
+   ],
+   [
+    2025,
+    8
+   ],
+   [
+    2025,
+    9
+   ],
+   [
+    2025,
+    10
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Compreensão atenta do que o texto afirma",
+  "itens": [
+   [
+    2016,
+    66
+   ],
+   [
+    2020,
+    98
+   ],
+   [
+    2022,
+    62
+   ],
+   [
+    2023,
+    96
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Charge e cartum",
+   "itens": [
+    [
+     2022,
+     55
+    ],
+    [
+     2024,
+     72
+    ],
+    [
+     2021,
+     65
+    ]
+   ]
+  },
+  {
+   "nome": "Comparação entre textos",
+   "itens": [
+    [
+     2021,
+     34
+    ],
+    [
+     2024,
+     29
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Tipos de texto",
+   "itens": [
+    [
+     2016,
+     69
+    ],
+    [
+     2019,
+     77
+    ],
+    [
+     2020,
+     57
+    ]
+   ]
+  },
+  {
+   "nome": "Gêneros e suas marcas",
+   "itens": [
+    [
+     2018,
+     18
+    ],
+    [
+     2020,
+     7
+    ],
+    [
+     2026,
+     7
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Organização das ideias",
+   "itens": [
+    [
+     2017,
+     106
+    ],
+    [
+     2018,
+     66
+    ]
+   ]
+  },
+  {
+   "nome": "Como o texto avança",
+   "itens": [
+    [
+     2017,
+     16
+    ],
+    [
+     2024,
+     45
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ {
+  "nome": "Tese e o que a sustenta",
+  "itens": [
+   [
+    2026,
+    26
+   ],
+   [
+    2026,
+    28
+   ],
+   [
+    2024,
+    29
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Jeitos de começar e prender o leitor",
+  "itens": [
+   [
+    2018,
+    40
+   ],
+   [
+    2025,
+    29
+   ],
+   [
+    2024,
+    22
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Estratégias de argumentação",
+  "itens": [
+   [
+    2018,
+    41
+   ],
+   [
+    2021,
+    42
+   ],
+   [
+    2023,
+    40
+   ],
+   [
+    2024,
+    33
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Razões e finalidade no parágrafo",
+  "itens": [
+   [
+    2023,
+    11
+   ],
+   [
+    2025,
+    38
+   ],
+   [
+    2026,
+    21
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Causa, generalização e explicação única",
+  "itens": [
+   [
+    2024,
+    93
+   ],
+   [
+    2025,
+    59
+   ],
+   [
+    2021,
+    33
+   ],
+   [
+    2023,
+    79
+   ]
+  ]
+ },
+ {
+  "nome": "Conclusão, consequência e explicação",
+  "itens": [
+   [
+    2020,
+    58
+   ],
+   [
+    2024,
+    66
+   ],
+   [
+    2025,
+    26
+   ]
+  ]
+ },
+ {
+  "nome": "Carta e conversa com o leitor",
+  "itens": [
+   [
+    2019,
+    9
+   ],
+   [
+    2024,
+    35
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Mensagem e interlocução",
+  "itens": [
+   [
+    2017,
+    9
+   ],
+   [
+    2019,
+    26
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Vocativo, pessoa do discurso e tratamento",
+  "itens": [
+   [
+    2016,
+    37
+   ],
+   [
+    2019,
+    15
+   ],
+   [
+    2023,
+    80
+   ],
+   [
+    2017,
+    16
+   ]
+  ]
+ },
+ {
+  "nome": "Personagens e vozes",
+  "itens": [
+   [
+    2016,
+    34
+   ],
+   [
+    2016,
+    35
+   ],
+   [
+    2016,
+    36
+   ],
+   [
+    2023,
+    75
+   ],
+   [
+    2025,
+    18
+   ]
+  ]
+ },
+ {
+  "nome": "Gêneros e finalidades",
+  "itens": [
+   [
+    2018,
+    9
+   ],
+   [
+    2018,
+    18
+   ],
+   [
+    2022,
+    20
+   ],
+   [
+    2026,
+    7
+   ],
+   [
+    2026,
+    21
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Voz, narrador e ponto de vista",
+  "itens": [
+   [
+    2016,
+    60
+   ],
+   [
+    2022,
+    17
+   ],
+   [
+    2025,
+    35
+   ]
+  ]
+ },
+ {
+  "nome": "Adjetivo, descrição e sentido",
+  "itens": [
+   [
+    2025,
+    84
+   ],
+   [
+    2025,
+    20
+   ],
+   [
+    2022,
+    11
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Retomada de termos",
+   "itens": [
+    [
+     2017,
+     70
+    ],
+    [
+     2018,
+     96
+    ],
+    [
+     2018,
+     106
+    ],
+    [
+     2019,
+     14
+    ],
+    [
+     2021,
+     31
+    ],
+    [
+     2022,
+     12
+    ],
+    [
+     2023,
+     78
+    ],
+    [
+     2024,
+     14
+    ],
+    [
+     2025,
+     85
+    ]
+   ]
+  },
+  {
+   "nome": "Coesão e referência",
+   "itens": [
+    [
+     2021,
+     20
+    ],
+    [
+     2025,
+     43
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ {
+  "nome": "Conectivos e relações de sentido",
+  "itens": [
+   [
+    2018,
+    38
+   ],
+   [
+    2018,
+    65
+   ],
+   [
+    2019,
+    17
+   ],
+   [
+    2020,
+    58
+   ],
+   [
+    2023,
+    76
+   ],
+   [
+    2024,
+    15
+   ],
+   [
+    2024,
+    65
+   ],
+   [
+    2024,
+    66
+   ],
+   [
+    2025,
+    26
+   ],
+   [
+    2025,
+    87
+   ]
+  ]
+ },
+ {
+  "nome": "Progressão e unidade do texto",
+  "itens": [
+   [
+    2017,
+    16
+   ],
+   [
+    2023,
+    17
+   ],
+   [
+    2024,
+    45
+   ],
+   [
+    2025,
+    13
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Estrutura da frase e voz verbal",
+  "itens": [
+   [
+    2016,
+    19
+   ],
+   [
+    2020,
+    43
+   ],
+   [
+    2020,
+    45
+   ],
+   [
+    2021,
+    23
+   ],
+   [
+    2022,
+    67
+   ],
+   [
+    2024,
+    17
+   ],
+   [
+    2025,
+    86
+   ]
+  ]
+ },
+ {
+  "nome": "Pontuação",
+  "itens": [
+   [
+    2019,
+    79
+   ],
+   [
+    2021,
+    16
+   ],
+   [
+    2021,
+    25
+   ],
+   [
+    2022,
+    16
+   ],
+   [
+    2022,
+    17
+   ],
+   [
+    2023,
+    81
+   ],
+   [
+    2025,
+    19
+   ],
+   [
+    2025,
+    21
+   ]
+  ]
+ },
+ {
+  "nome": "Concordância",
+  "itens": [
+   [
+    2016,
+    67
+   ],
+   [
+    2020,
+    19
+   ],
+   [
+    2023,
+    77
+   ],
+   [
+    2024,
+    19
+   ]
+  ]
+ },
+ {
+  "nome": "Regência, crase e pronomes",
+  "itens": [
+   [
+    2018,
+    38
+   ],
+   [
+    2018,
+    105
+   ],
+   [
+    2019,
+    18
+   ],
+   [
+    2021,
+    32
+   ],
+   [
+    2022,
+    13
+   ],
+   [
+    2024,
+    18
+   ],
+   [
+    2025,
+    28
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Sentido das palavras",
+   "itens": [
+    [
+     2018,
+     104
+    ],
+    [
+     2021,
+     22
+    ],
+    [
+     2024,
+     71
+    ],
+    [
+     2017,
+     25
+    ],
+    [
+     2019,
+     13
+    ]
+   ]
+  },
+  {
+   "nome": "Fala e escrita",
+   "itens": [
+    [
+     2018,
+     23
+    ],
+    [
+     2020,
+     50
+    ],
+    [
+     2017,
+     16
+    ]
+   ]
+  }
+ ],
+ [
+  {
+   "nome": "Diálogo entre obras",
+   "itens": [
+    [
+     2025,
+     18
+    ],
+    [
+     2021,
+     68
+    ]
+   ]
+  },
+  {
+   "nome": "Outros textos dentro do texto",
+   "itens": [
+    [
+     2024,
+     22
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Mulher, escravidão e racismo nas obras",
+   "itens": [
+    [
+     2016,
+     36
+    ],
+    [
+     2019,
+     31
+    ],
+    [
+     2021,
+     40
+    ],
+    [
+     2021,
+     41
+    ],
+    [
+     2024,
+     22
+    ],
+    [
+     2024,
+     25
+    ]
+   ]
+  },
+  {
+   "nome": "Mulher e trabalho",
+   "itens": [
+    [
+     2020,
+     70
+    ],
+    [
+     2021,
+     77
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Ambiente, fome e vacinas",
+   "itens": [
+    [
+     2024,
+     73
+    ],
+    [
+     2024,
+     74
+    ],
+    [
+     2021,
+     81
+    ],
+    [
+     2024,
+     92
+    ],
+    [
+     2024,
+     95
+    ],
+    [
+     2025,
+     57
+    ],
+    [
+     2020,
+     85
+    ]
+   ]
+  }
+ ],
+ {
+  "nome": "Arte, aparência e indústria cultural",
+  "itens": [
+   [
+    2025,
+    106
+   ],
+   [
+    2025,
+    107
+   ],
+   [
+    2018,
+    22
+   ],
+   [
+    2020,
+    16
+   ],
+   [
+    2016,
+    24
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Kant, Thoreau e a autonomia",
+   "itens": [
+    [
+     2017,
+     51
+    ],
+    [
+     2017,
+     52
+    ],
+    [
+     2017,
+     53
+    ],
+    [
+     2017,
+     54
+    ],
+    [
+     2019,
+     44
+    ],
+    [
+     2020,
+     39
+    ],
+    [
+     2022,
+     24
+    ]
+   ]
+  },
+  {
+   "nome": "Indústria cultural e controle",
+   "itens": [
+    [
+     2023,
+     76
+    ],
+    [
+     2024,
+     50
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Leis, direitos e políticas públicas",
+   "itens": [
+    [
+     2020,
+     71
+    ],
+    [
+     2020,
+     72
+    ],
+    [
+     2024,
+     24
+    ]
+   ]
+  },
+  {
+   "nome": "Dados que viram argumento",
+   "itens": [
+    [
+     2024,
+     33
+    ],
+    [
+     2023,
+     40
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Propaganda e cultura como mercadoria",
+   "itens": [
+    [
+     2025,
+     106
+    ],
+    [
+     2025,
+     107
+    ],
+    [
+     2025,
+     108
+    ]
+   ]
+  },
+  {
+   "nome": "Consumo e indústria cultural",
+   "itens": [
+    [
+     2023,
+     76
+    ],
+    [
+     2024,
+     50
+    ],
+    [
+     2025,
+     63
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Trabalho, favor e herança da escravidão",
+   "itens": [
+    [
+     2019,
+     31
+    ],
+    [
+     2024,
+     22
+    ],
+    [
+     2024,
+     24
+    ],
+    [
+     2024,
+     26
+    ]
+   ]
+  },
+  {
+   "nome": "Trabalho e desigualdade no Brasil",
+   "itens": [
+    [
+     2017,
+     63
+    ],
+    [
+     2019,
+     75
+    ],
+    [
+     2020,
+     70
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ {
+  "nome": "Vozes que mobilizam a sociedade",
+  "itens": [
+   [
+    2023,
+    85
+   ],
+   [
+    2026,
+    87
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Cidadania e participação",
+  "itens": [
+   [
+    2022,
+    52
+   ],
+   [
+    2023,
+    73
+   ],
+   [
+    2022,
+    20
+   ]
+  ],
+  "prova": "enem"
+ },
+ {
+  "nome": "Kant e o esclarecimento",
+  "itens": [
+   [
+    2017,
+    51
+   ],
+   [
+    2017,
+    52
+   ],
+   [
+    2017,
+    53
+   ],
+   [
+    2017,
+    54
+   ],
+   [
+    2017,
+    55
+   ],
+   [
+    2022,
+    23
+   ],
+   [
+    2022,
+    24
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Violência contra a mulher",
+   "itens": [
+    [
+     2020,
+     70
+    ],
+    [
+     2020,
+     71
+    ],
+    [
+     2020,
+     72
+    ],
+    [
+     2021,
+     57
+    ]
+   ]
+  },
+  {
+   "nome": "A ópera Carmen",
+   "itens": [
+    [
+     2024,
+     43
+    ],
+    [
+     2024,
+     44
+    ]
+   ]
+  },
+  {
+   "nome": "Violência de gênero",
+   "itens": [
+    [
+     2022,
+     50
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ {
+  "nome": "Queimadas e desmatamento",
+  "itens": [
+   [
+    2019,
+    59
+   ],
+   [
+    2021,
+    81
+   ],
+   [
+    2024,
+    73
+   ],
+   [
+    2024,
+    74
+   ],
+   [
+    2023,
+    54
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Mulheres e ciência",
+   "itens": [
+    [
+     2022,
+     62
+    ],
+    [
+     2022,
+     63
+    ],
+    [
+     2022,
+     64
+    ]
+   ]
+  },
+  {
+   "nome": "Representação das mulheres",
+   "itens": [
+    [
+     2017,
+     57
+    ],
+    [
+     2021,
+     77
+    ],
+    [
+     2026,
+     26
+    ],
+    [
+     2026,
+     87
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ [
+  {
+   "nome": "Esperança e utopia",
+   "itens": [
+    [
+     2019,
+     51
+    ],
+    [
+     2025,
+     72
+    ]
+   ],
+   "prova": "enem"
+  },
+  {
+   "nome": "Dizer a verdade: Um inimigo do povo",
+   "itens": [
+    [
+     2019,
+     35
+    ],
+    [
+     2024,
+     47
+    ],
+    [
+     2022,
+     24
+    ]
+   ]
+  }
+ ],
+ {
+  "nome": "O alienista e a ideia de loucura",
+  "itens": [
+   [
+    2016,
+    20
+   ],
+   [
+    2016,
+    23
+   ],
+   [
+    2016,
+    24
+   ],
+   [
+    2020,
+    16
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Reescrita com correção",
+   "itens": [
+    [
+     2022,
+     15
+    ],
+    [
+     2023,
+     73
+    ],
+    [
+     2025,
+     22
+    ]
+   ]
+  },
+  {
+   "nome": "Participação e pressão social",
+   "itens": [
+    [
+     2021,
+     59
+    ],
+    [
+     2022,
+     52
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ {
+  "nome": "Oficina: reescritas que caíram",
+  "itens": [
+   [
+    2018,
+    38
+   ],
+   [
+    2020,
+    84
+   ],
+   [
+    2021,
+    22
+   ],
+   [
+    2021,
+    23
+   ],
+   [
+    2023,
+    74
+   ],
+   [
+    2023,
+    76
+   ]
+  ]
+ },
+ {
+  "nome": "Assuntos das propostas recentes",
+  "itens": [
+   [
+    2017,
+    54
+   ],
+   [
+    2019,
+    31
+   ],
+   [
+    2020,
+    71
+   ],
+   [
+    2022,
+    63
+   ],
+   [
+    2024,
+    73
+   ],
+   [
+    2025,
+    106
+   ]
+  ]
+ },
+ {
+  "nome": "Assuntos das propostas mais antigas",
+  "itens": [
+   [
+    2016,
+    20
+   ],
+   [
+    2017,
+    54
+   ],
+   [
+    2018,
+    22
+   ],
+   [
+    2022,
+    24
+   ],
+   [
+    2024,
+    74
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "Fome, garimpo e vacinas",
+   "itens": [
+    [
+     2024,
+     92
+    ],
+    [
+     2024,
+     95
+    ],
+    [
+     2025,
+     57
+    ],
+    [
+     2025,
+     59
+    ],
+    [
+     2021,
+     81
+    ],
+    [
+     2020,
+     85
+    ]
+   ]
+  },
+  {
+   "nome": "Fome e desigualdade",
+   "itens": [
+    [
+     2019,
+     78
+    ],
+    [
+     2023,
+     87
+    ],
+    [
+     2026,
+     76
+    ]
+   ],
+   "prova": "enem"
+  }
+ ],
+ {
+  "nome": "Revisão de verbos e vírgulas",
+  "itens": [
+   [
+    2020,
+    19
+   ],
+   [
+    2023,
+    77
+   ],
+   [
+    2019,
+    79
+   ],
+   [
+    2022,
+    16
+   ]
+  ]
+ },
+ {
+  "nome": "Correção e sentido na reescrita",
+  "itens": [
+   [
+    2020,
+    84
+   ],
+   [
+    2023,
+    73
+   ],
+   [
+    2025,
+    22
+   ],
+   [
+    2021,
+    22
+   ]
+  ]
+ },
+ {
+  "nome": "Leitura da ideia central",
+  "itens": [
+   [
+    2017,
+    48
+   ],
+   [
+    2022,
+    64
+   ],
+   [
+    2024,
+    16
+   ],
+   [
+    2018,
+    66
+   ]
+  ]
+ },
+ {
+  "nome": "Revisão rápida de conectivos",
+  "itens": [
+   [
+    2023,
+    76
+   ],
+   [
+    2024,
+    15
+   ],
+   [
+    2025,
+    26
+   ],
+   [
+    2025,
+    87
+   ]
+  ]
+ },
+ {
+  "nome": "Revisão: leitura e gênero",
+  "itens": [
+   [
+    2016,
+    66
+   ],
+   [
+    2016,
+    69
+   ],
+   [
+    2020,
+    98
+   ],
+   [
+    2022,
+    62
+   ]
+  ]
+ },
+ [
+  {
+   "nome": "O caso da vara",
+   "itens": [
+    [
+     2024,
+     22
+    ],
+    [
+     2024,
+     23
+    ],
+    [
+     2024,
+     25
+    ],
+    [
+     2025,
+     19
+    ],
+    [
+     2025,
+     22
+    ]
+   ]
+  },
+  {
+   "nome": "Redes e propaganda",
+   "itens": [
+    [
+     2018,
+     22
+    ],
+    [
+     2025,
+     106
+    ]
+   ]
+  }
+ ],
+ {
+  "nome": "Revisão final de língua e texto",
+  "itens": [
+   [
+    2018,
+    106
+   ],
+   [
+    2021,
+    25
+   ],
+   [
+    2023,
+    80
+   ],
+   [
+    2024,
+    17
+   ],
+   [
+    2024,
+    18
+   ],
+   [
+    2025,
+    85
+   ],
+   [
+    2025,
+    87
+   ]
+  ]
+ }
+]
