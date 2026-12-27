@@ -516,6 +516,15 @@ def mun10_():
 def par11_(a=20, c='#ccd6e0'):
     return f'<g transform="rotate({a})">' + P('M-9 0H9V70L0 92L-9 70Z', '#9aa4b2') + ''.join(L(f'M-13 {14+13*k}L13 {8+13*k}', '#e8eef4', 5) for k in range(5)) + C(0, -8, 27, c) + L('M-17 -8H17', '#1a1e2a', 6) + '</g>'
 
+def cort27_(n=9, w=190):
+    """cortina de teatro"""
+    f = lambda a: ''.join(P(f'M{a(k*w/n):.0f} -10 H{a((k+1)*w/n+1):.0f} V730 H{a(k*w/n):.0f}Z', '#801828' if k % 2 else '#5c0e1e') for k in range(n))
+    return f(lambda x: 1290 - x) + f(lambda x: x - 10) + ''.join(P(f'M{160*k-10} -10 H{160*k+150} Q{160*k+70} 96 {160*k-10} -10Z', '#8f2032' if k % 2 else '#801828') + L(f'M{160*k-10} -4 Q{160*k+70} 100 {160*k+150} -4', '#e8b854', 5) for k in range(9))
+def rod27_():
+    """senhor Rodrigues com o dicionário"""
+    return P('M-130 190 Q-134 20 -40 4 H40 Q134 20 130 190Z', '#48383e') + P('M-44 6 H44 L22 150 H-22Z', '#f6f0e4') + P('M0 24 L-36 6 V42Z', '#a81e34') + P('M0 24 L36 6 V42Z', '#a81e34') + '<ellipse cx="0" cy="-90" rx="68" ry="78" fill="#e4b48e"/>' + '<ellipse cx="-60" cy="-112" rx="17" ry="34" fill="#4a3830"/><ellipse cx="60" cy="-112" rx="17" ry="34" fill="#4a3830"/>' + C(-26, -90, 16, '#fff') + C(26, -90, 16, '#fff') + C(-19, -88, 7, '#080a18') + C(33, -88, 7, '#080a18') + L('M-46 -124 L-12 -116M12 -122 L46 -132', '#4a3830', 9) + L('M4 -84 L14 -62 L0 -60', '#a07050', 5) + P('M0 -64 L-64 -82 Q-44 -38 0 -48 Q44 -38 64 -82Z', '#4a3830') + '<ellipse cx="0" cy="-34" rx="13" ry="9" fill="#781e2c"/>'
+def dic27_():
+    return '<g><rect x="-72" y="-96" width="150" height="192" rx="8" fill="#4a0a16"/><rect x="-64" y="-88" width="140" height="176" rx="4" fill="#faf1dc"/><rect x="-78" y="-96" width="144" height="192" rx="8" fill="#a81e34"/><rect x="-78" y="-96" width="20" height="192" rx="6" fill="#5c0e1e"/><rect x="-46" y="-62" width="100" height="58" rx="4" fill="#e8b854"/><text x="4" y="-37" font-family="Anton" font-size="24" text-anchor="middle" fill="#2c1c24">DICIO-</text><text x="4" y="-11" font-family="Anton" font-size="24" text-anchor="middle" fill="#2c1c24">NÁRIO</text><text x="4" y="66" font-family="Anton" font-size="46" text-anchor="middle" fill="#e8b854">A-Z</text></g>'
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -811,6 +820,11 @@ OBRAS = {
   tras=lambda: '<circle cx="820" cy="440" r="120" fill="#ffd890" opacity=".85"/>' + P('M-20 440 H1300 V620 H-20Z', '#1a6a90') + L('M-20 480 Q140 460 300 480 T620 480 T940 480 T1300 480', '#a0d2e0', 6) + L('M-20 530 Q140 510 300 530 T620 530 T940 530 T1300 530', '#7cc0d4', 6) + P('M-20 590 Q640 550 1300 590 V740 H-20Z', '#7a5a4a') + L('M-20 590 Q640 550 1300 590', '#ffffff', 8),
   frentev=lambda: G(ogp_(), 870, 420, .82),
   frente=lambda: G(ogp_(), 1196, 612, .55)),
+ 'plebiscito': dict(etapa=2, t=['PLEBISCITO'], z=146, zv=200, lh=1.12, lhh=1.12, sub='ARTHUR AZEVEDO', cor='#ffce40', bg='linear-gradient(#2c0e26,#6c1c34 72%,#784a2e 73%)',
+  trasv=lambda: '',
+  tras=lambda: P('M640 -60 L240 600 H1060Z', '#ffecb4', 'opacity=".14"') + cort27_(),
+  frentev=lambda: G(rod27_(), 830, 370, .95) + G(dic27_(), 960, 470, .7, 8),
+  frente=lambda: P('M-20 640 Q150 612 360 668 T820 704 T1300 700 V740 H-20Z', '#3a1c14') + L('M-20 640 Q150 612 360 668 T820 704 T1300 700', '#ffce40', 5) + G(rod27_(), 1150, 568, .6) + G(dic27_(), 1236, 606, .46, 8) + '<rect x="1052" y="652" width="240" height="20" rx="5" fill="#96603c" stroke="#080a18" stroke-width="3"/>'),
 }
 
 def html(o, faixa='ANÁLISE COMPLETA'):
