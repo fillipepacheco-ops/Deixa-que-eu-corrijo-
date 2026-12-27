@@ -532,6 +532,17 @@ def rod27_():
     return P('M-130 190 Q-134 20 -40 4 H40 Q134 20 130 190Z', '#48383e') + P('M-44 6 H44 L22 150 H-22Z', '#f6f0e4') + P('M0 24 L-36 6 V42Z', '#a81e34') + P('M0 24 L36 6 V42Z', '#a81e34') + '<ellipse cx="0" cy="-90" rx="68" ry="78" fill="#e4b48e"/>' + '<ellipse cx="-60" cy="-112" rx="17" ry="34" fill="#4a3830"/><ellipse cx="60" cy="-112" rx="17" ry="34" fill="#4a3830"/>' + C(-26, -90, 16, '#fff') + C(26, -90, 16, '#fff') + C(-19, -88, 7, '#080a18') + C(33, -88, 7, '#080a18') + L('M-46 -124 L-12 -116M12 -122 L46 -132', '#4a3830', 9) + L('M4 -84 L14 -62 L0 -60', '#a07050', 5) + P('M0 -64 L-64 -82 Q-44 -38 0 -48 Q44 -38 64 -82Z', '#4a3830') + '<ellipse cx="0" cy="-34" rx="13" ry="9" fill="#781e2c"/>'
 def dic27_():
     return '<g><rect x="-72" y="-96" width="150" height="192" rx="8" fill="#4a0a16"/><rect x="-64" y="-88" width="140" height="176" rx="4" fill="#faf1dc"/><rect x="-78" y="-96" width="144" height="192" rx="8" fill="#a81e34"/><rect x="-78" y="-96" width="20" height="192" rx="6" fill="#5c0e1e"/><rect x="-46" y="-62" width="100" height="58" rx="4" fill="#e8b854"/><text x="4" y="-37" font-family="Anton" font-size="24" text-anchor="middle" fill="#2c1c24">DICIO-</text><text x="4" y="-11" font-family="Anton" font-size="24" text-anchor="middle" fill="#2c1c24">NÁRIO</text><text x="4" y="66" font-family="Anton" font-size="46" text-anchor="middle" fill="#e8b854">A-Z</text></g>'
+def prat28_(q=6, tal=1):
+    """prato visto de cima (raio 200); q = porções"""
+    por = [''.join(f'<ellipse cx="{x}" cy="{y}" rx="13" ry="6" fill="{c}" transform="rotate({r} {x} {y})"/>' for x, y, r, c in ((-20, -96, 20, '#fff'), (4, -110, 70, '#e4d6b4'), (22, -92, 130, '#f3ead6'), (-4, -80, 0, '#e4d6b4'), (-26, -74, 60, '#fff'), (26, -70, 30, '#e4d6b4'), (6, -60, 100, '#fff'), (-34, -108, 110, '#e4d6b4'), (36, -110, 0, '#fff'))),
+      C(82, -46, 44, '#4a2418') + ''.join(f'<ellipse cx="{82+x}" cy="{-46+y}" rx="11" ry="7" fill="#8a4a32" transform="rotate({r} {82+x} {-46+y})"/>' for x, y, r in ((-20, -14, 20), (4, -24, 80), (22, -8, 120), (-6, 2, 0), (14, 18, 50), (-22, 16, 140))),
+      ''.join(f'<ellipse cx="{80+x}" cy="{48+y}" rx="28" ry="15" fill="{c}" transform="rotate({r} {80+x} {48+y})"/>' for x, y, r, c in ((-14, -8, 20, '#5cb058'), (14, -12, 110, '#2f8a4c'), (12, 14, 40, '#5cb058'), (-12, 16, 150, '#2f8a4c'))),
+      ''.join(f'<rect x="{x-14}" y="{88+y}" width="30" height="26" rx="5" fill="{c}"/>' for x, y, c in ((-26, 0, '#f49634'), (4, -10, '#d8781e'), (26, 6, '#f49634'), (-8, 20, '#d8781e'), (14, 26, '#f49634'))),
+      ''.join(C(-80 + x, 46 + y, 22, '#e2463e') + C(-80 + x, 46 + y, 14, '#f4826e') for x, y in ((-18, -8), (16, -14), (4, 18))),
+      f'<ellipse cx="-80" cy="-46" rx="52" ry="42" fill="#fff" stroke="#e8e2d8" stroke-width="3"/>' + C(-78, -48, 21, '#fcce46')]
+    t = L('M-272 -20V190', '#d6dce6', 16) + L('M-298 -186V-96M-281 -186V-96M-263 -186V-96M-246 -186V-96', '#d6dce6', 9) + '<rect x="-304" y="-108" width="64" height="70" rx="26" fill="#d6dce6"/>' + L('M272 0V190', '#d6dce6', 16) + P('M260 10 V-190 Q300 -150 296 -40 L286 10Z', '#d6dce6') if tal else ''
+    return C(8, 12, 202, '#000', 'opacity=".35"') + C(0, 0, 200, '#f0eee8') + C(0, 0, 148, '#fbfaf6', 'stroke="#ded8d0" stroke-width="4"') + L('M-160 -70 A175 175 0 0 1 -70 -160', '#fff', 10) + ''.join(por[:q]) + t
+def xad28_(c='#8a2a40'): return ''.join(f'<rect x="{x}" y="-900" width="90" height="2400" fill="{c}" opacity=".5"/>' for x in range(-400, 1700, 180)) + ''.join(f'<rect x="-400" y="{y}" width="2200" height="90" fill="{c}" opacity=".5"/>' for y in range(-900, 1400, 180))
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -837,6 +848,11 @@ OBRAS = {
   tras=lambda: mata27_() + G(cavl27_(), 336, 268, .62),
   frentev=lambda: G(fuga27_(), 850, 470, 1.0) + G(elo27_(-104, 0) + elo27_(0, 0, q=1) + elo27_(104, 0), 480, 455, .8),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0b1424') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(fuga27_(), 528, 268, .82)),
+ 'historias-da-fome': dict(etapa=2, t=['HISTÓRIAS DA', 'FOME NO BRASIL'], z=88, zv=126, lh=1.08, sub='ONU BRASIL · CAMILO TAVARES', bg='linear-gradient(#5a1a2c,#3a101e)',
+  trasv=lambda: xad28_(),
+  tras=lambda: xad28_(),
+  frentev=lambda: G(prat28_(3, 0), 872, 352, .56),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#240a14') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(prat28_(3), 452, 186, .72)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
