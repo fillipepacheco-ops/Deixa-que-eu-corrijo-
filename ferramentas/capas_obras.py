@@ -823,7 +823,7 @@ OBRAS = {
  'plebiscito': dict(etapa=2, t=['PLEBISCITO'], z=146, zv=200, lh=1.12, lhh=1.12, sub='ARTHUR AZEVEDO', cor='#ffce40', bg='linear-gradient(#2c0e26,#6c1c34 72%,#784a2e 73%)',
   trasv=lambda: '',
   tras=lambda: P('M640 -60 L240 600 H1060Z', '#ffecb4', 'opacity=".14"') + cort27_(),
-  frentev=lambda: G(rod27_(), 830, 370, .95) + G(dic27_(), 960, 470, .7, 8),
+  frentev=lambda: G(rod27_(), 860, 365, .74) + G(dic27_(), 975, 440, .52, 8),
   frente=lambda: P('M-20 640 Q150 612 360 668 T820 704 T1300 700 V740 H-20Z', '#3a1c14') + L('M-20 640 Q150 612 360 668 T820 704 T1300 700', '#ffce40', 5) + G(rod27_(), 1150, 568, .6) + G(dic27_(), 1236, 606, .46, 8) + '<rect x="1052" y="652" width="240" height="20" rx="5" fill="#96603c" stroke="#080a18" stroke-width="3"/>'),
 }
 
