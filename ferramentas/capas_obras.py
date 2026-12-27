@@ -521,6 +521,12 @@ def cort27_(n=9, w=190):
     """cortina de teatro"""
     f = lambda a: ''.join(P(f'M{a(k*w/n):.0f} -10 H{a((k+1)*w/n+1):.0f} V730 H{a(k*w/n):.0f}Z', '#801828' if k % 2 else '#5c0e1e') for k in range(n))
     return f(lambda x: 1290 - x) + f(lambda x: x - 10) + ''.join(P(f'M{160*k-10} -10 H{160*k+150} Q{160*k+70} 96 {160*k-10} -10Z', '#8f2032' if k % 2 else '#801828') + L(f'M{160*k-10} -4 Q{160*k+70} 100 {160*k+150} -4', '#e8b854', 5) for k in range(9))
+# "Eu só peço a Deus" (PAS 2): homem que corre, capitão do mato a cavalo e corrente partida
+def fuga27_(): sk, c, p = '#7a4e34', '#ece0c0', '#96805a'; return L('M-14 -112L-60 -70L-112 -96', p, 28) + L('M10 -112L52 -76L36 -14', p, 28) + L('M-112 -96l-8 -16', sk, 18) + L('M36 -14h22', sk, 18) + L('M-8 -196L-52 -160L-30 -112', '#cfc19c', 24) + L('M-30 -112l14 8', sk, 18) + P('M-34 -204Q2 -222 40 -204L26 -100H-32Z', c) + P('M-2 -212L20 -212L14 -176Z', sk) + L('M-31 -112H26', '#7a5434', 8) + L('M34 -192L78 -160L112 -198', c, 24) + L('M92 -176L112 -198', sk, 19) + C(114, -202, 13, sk) + f'<rect x="2" y="-232" width="22" height="26" fill="{sk}"/>' + ''.join(C(18 + 33 * math.cos(a), -262 + 31 * math.sin(a), 13, '#1e1618') for a in [math.pi * (.92 + .145 * k) for k in range(9)]) + C(18, -254, 36, sk) + P('M-18 -262Q-14 -292 18 -292Q50 -292 54 -262Q36 -276 18 -272Q0 -276 -18 -262Z', '#1e1618') + C(16, -252, 5, '#0a0a14') + C(40, -252, 5, '#0a0a14') + L('M8 -266L22 -264M34 -264L48 -266', '#1e1618', 5) + L('M20 -234H38', '#0a0a14', 4.5)
+def cavl27_(c='#0c1526'): return f'<ellipse cx="0" cy="-120" rx="104" ry="42" fill="{c}"/>' + L('M-78 -104L-116 -56L-156 -40M-58 -100L-46 -50L-84 -16M70 -100L112 -72L104 -26M84 -106L136 -92L168 -56', c, 21) + P('M58 -146L98 -100L142 -190L112 -222Z', c) + L('M126 -204L176 -176', c, 34) + P('M112 -216l8 -30l12 26Z', c) + L('M-96 -132Q-140 -132 -166 -96', c, 19) + L('M4 -150L6 -236', c, 56) + L('M12 -150L40 -108L28 -62', c, 24) + L('M20 -222L58 -186L84 -176', c, 17) + C(12, -284, 25, c) + f'<ellipse cx="12" cy="-300" rx="50" ry="8" fill="{c}"/><rect x="-12" y="-330" width="48" height="32" rx="10" fill="{c}"/>'
+def elo27_(x, y, c='#b8c2d2', q=0): return G('<rect x="-52" y="-25" width="104" height="50" rx="25" fill="none" stroke="#2a3444" stroke-width="22"/>' + f'<rect x="-52" y="-25" width="104" height="50" rx="25" fill="none" stroke="{c}" stroke-width="14"/>', x, y) if not q else G(''.join(L(f'M{d*16} {-25+3*d}H{d*28}A25 25 0 0 {1 if d>0 else 0} {d*28} {25+3*d}H{d*16}', cc, w) for cc, w in (('#2a3444', 22), ('#F9D23C', 14)) for d in (-1, 1)), x, y)
+def mata27_(): return C(520, 120, 74, '#e8e6d2') + C(520, 120, 104, '#e8e6d2', 'opacity=".12"') + ''.join(P(f'M{x} -20H{x+w}L{x+w-4} 740H{x+3}Z', c) for x, w, c in ((250, 26, '#182a42'), (372, 34, '#122036'), (612, 28, '#182a42'), (700, 40, '#122036'), (860, 30, '#182a42'), (1010, 42, '#122036'), (1150, 30, '#182a42'), (1236, 34, '#122036'))) + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="130" ry="46" fill="#0f1b30"/>' for x, y in ((260, -6), (430, -16), (640, -4), (820, -14), (1010, -6), (1200, -14)))
+
 def rod27_():
     """senhor Rodrigues com o dicionário"""
     return P('M-130 190 Q-134 20 -40 4 H40 Q134 20 130 190Z', '#48383e') + P('M-44 6 H44 L22 150 H-22Z', '#f6f0e4') + P('M0 24 L-36 6 V42Z', '#a81e34') + P('M0 24 L36 6 V42Z', '#a81e34') + '<ellipse cx="0" cy="-90" rx="68" ry="78" fill="#e4b48e"/>' + '<ellipse cx="-60" cy="-112" rx="17" ry="34" fill="#4a3830"/><ellipse cx="60" cy="-112" rx="17" ry="34" fill="#4a3830"/>' + C(-26, -90, 16, '#fff') + C(26, -90, 16, '#fff') + C(-19, -88, 7, '#080a18') + C(33, -88, 7, '#080a18') + L('M-46 -124 L-12 -116M12 -122 L46 -132', '#4a3830', 9) + L('M4 -84 L14 -62 L0 -60', '#a07050', 5) + P('M0 -64 L-64 -82 Q-44 -38 0 -48 Q44 -38 64 -82Z', '#4a3830') + '<ellipse cx="0" cy="-34" rx="13" ry="9" fill="#781e2c"/>'
@@ -826,6 +832,11 @@ OBRAS = {
   tras=lambda: P('M640 -60 L240 600 H1060Z', '#ffecb4', 'opacity=".14"') + cort27_(),
   frentev=lambda: G(rod27_(), 860, 365, .74) + G(dic27_(), 960, 440, .5, 8),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#3a1c14') + L('M660 676 Q900 640 1300 690', '#e8b854', 5) + G(rod27_(), 428, 232, .98) + G(dic27_(), 588, 300, .74, 9)),
+ 'eu-so-peco-a-deus': dict(etapa=2, t=['EU SÓ PEÇO', 'A DEUS'], z=112, zv=116, lh=1.02, sub='INQUÉRITO', bg='linear-gradient(#0c1230,#1e3148 62%,#5a2e26 100%)',
+  trasv=lambda: '',
+  tras=lambda: mata27_() + G(cavl27_(), 336, 268, .62),
+  frentev=lambda: G(fuga27_(), 850, 470, 1.0) + G(elo27_(-104, 0) + elo27_(0, 0, q=1) + elo27_(104, 0), 480, 455, .8),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0b1424') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(fuga27_(), 528, 268, .82)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
