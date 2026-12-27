@@ -543,6 +543,16 @@ def prat28_(q=6, tal=1):
     t = L('M-272 -20V190', '#d6dce6', 16) + L('M-298 -186V-96M-281 -186V-96M-263 -186V-96M-246 -186V-96', '#d6dce6', 9) + '<rect x="-304" y="-108" width="64" height="70" rx="26" fill="#d6dce6"/>' + L('M272 0V190', '#d6dce6', 16) + P('M260 10 V-190 Q300 -150 296 -40 L286 10Z', '#d6dce6') if tal else ''
     return C(8, 12, 202, '#000', 'opacity=".35"') + C(0, 0, 200, '#f0eee8') + C(0, 0, 148, '#fbfaf6', 'stroke="#ded8d0" stroke-width="4"') + L('M-160 -70 A175 175 0 0 1 -70 -160', '#fff', 10) + ''.join(por[:q]) + t
 def xad28_(c='#8a2a40'): return ''.join(f'<rect x="{x}" y="-900" width="90" height="2400" fill="{c}" opacity=".5"/>' for x in range(-400, 1700, 180)) + ''.join(f'<rect x="-400" y="{y}" width="2200" height="90" fill="{c}" opacity=".5"/>' for y in range(-900, 1400, 180))
+# Amazônia sem garimpo (PAS 2): mata refletida no rio, gota de mercúrio com rosto e tucunaré com pontos de mercúrio
+def mata29_(y0=330):
+    r = random.Random(5); s = ''
+    for c, a, z in (('#2c7a5c', 200, 46), ('#1c5f48', 150, 62), ('#114636', 96, 78)):
+        for x in range(-400, 1720, int(z * 1.25)): h = a + r.randint(-30, 40); s += f'<rect x="{x-6}" y="{y0-h}" width="12" height="{h}" fill="#0c2e2a"/>' + C(x, y0 - h, z, c) + C(x - z * .7, y0 - h + 26, z * .72, c) + C(x + z * .7, y0 - h + 26, z * .72, c)
+    return s + f'<rect x="-420" y="{y0-34}" width="2160" height="44" fill="#114636"/><rect x="-420" y="{y0+6}" width="2160" height="700" fill="#0b4456"/>' + ''.join(L(f'M{x} {y} h{w}', '#4fb0bd', 4, 'opacity=".45"') for x, y, w in ((r.randint(-380, 1600), r.randint(y0 + 26, y0 + 380), r.randint(40, 170)) for _ in range(70)))
+def pt29_(x, y, r=11): return C(x, y, r + 3, '#37425c') + C(x, y, r, '#e4ecf8') + C(x - r * .3, y - r * .35, r * .34, '#fff')
+def gota29_(): return P('M0 -186 C34 -110 96 -56 96 14 A96 96 0 0 1 -96 14 C-96 -56 -34 -110 0 -186Z', '#c3cddb', 'stroke="#0b1c28" stroke-width="9"') + P('M0 -186 C34 -110 96 -56 96 14 A96 96 0 0 1 20 107 C70 60 60 -30 0 -186Z', '#8794ac') + '<ellipse cx="-46" cy="-34" rx="14" ry="34" fill="#fff" transform="rotate(20 -46 -34)"/>' + ''.join(f'<ellipse cx="{d*32}" cy="14" rx="19" ry="23" fill="#fff"/>' + C(d * 32 + 6, 17, 11, '#0a1420') + L(f'M{d*12} -8 L{d*54} -24', '#0a1420', 10) for d in (-1, 1)) + L('M-26 54 Q8 78 34 48', '#0a1420', 8)
+def tucu29_(): return P('M-176 0 L-272 -84 L-248 0 L-272 84Z', '#e9813c') + P('M-120 -66 L-62 -122 L30 -130 L92 -80Z', '#8f8436') + P('M-104 66 L-40 122 L10 74Z', '#e2703a') + P('M218 8 Q170 -62 92 -86 Q0 -100 -106 -70 L-190 -20 V24 L-106 70 Q0 94 100 78 Q176 56 210 28 L164 12Z', '#dcc64a', 'stroke="#0b1c28" stroke-width="8"') + ''.join(P(f'M{x-16} -88 h32 l-10 118 h-14Z', '#4a5636') for x in (-86, 0, 80)) + C(-204, 0, 22, '#f6d060') + C(-204, 0, 14, '#0a1420') + C(140, -26, 21, '#e0483e') + C(142, -26, 12, '#0a1420') + ''.join(pt29_(x, y) for x, y in ((-60, 20), (-34, -10), (-14, 34), (10, 6), (34, 40), (46, -8), (70, 22), (-88, -6), (-44, 50), (4, -34), (28, -42), (-64, -34), (92, 48)))
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -853,6 +863,11 @@ OBRAS = {
   tras=lambda: xad28_(),
   frentev=lambda: G(prat28_(3, 0), 872, 352, .56),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#240a14') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(prat28_(3), 452, 186, .72)),
+ 'amazonia-sem-garimpo': dict(etapa=2, t=['AMAZÔNIA', 'SEM GARIMPO'], z=108, zv=164, lh=1.06, sub='T. CARVALHO E J. BERNSTEIN', bg='linear-gradient(#123a4c,#0d5560 46%,#0a3e4e 47%,#06202e)',
+  trasv=lambda: P('M-400 60 H1700 V760 H-400Z', '#0c4a5c') + mata29_(250),
+  tras=lambda: mata29_(),
+  frentev=lambda: G(tucu29_(), 868, 418, .54, -5) + G(gota29_(), 356, 400, .62),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#06202e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(tucu29_(), 556, 170, .6, -5) + G(gota29_(), 312, 158, .66)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
