@@ -22,7 +22,8 @@ const PRAT=['Linguagens','Humanidades','Matemática e Natureza'];
 const BASE=(document.currentScript&&document.currentScript.src)?new URL('.',document.currentScript.src).href:'';
 const CAPA=e=>BASE+'capa-'+e+'.webp';
 /* Livros particulares (área SEDF): o conteúdo vem na memória, e não entram na estante das etapas. */
-const PRIV=[];
+const PRIV=[],CONC=[]; /* CONC: apostilas de Meus Concursos (concursos.js), fora da estante da SEDF */
+function juntar(ls){ls.forEach(l=>{const n={p:'',c:'#F9D23C',ok:true,...l},i=CONC.findIndex(x=>x.k===l.k);if(i<0)CONC.push(n);else CONC[i]=n})}
 function registrar(ls){PRIV.splice(0,PRIV.length,...ls.map(l=>({p:'',c:'#F9D23C',ok:true,...l})));for(const k in CACHE)if(!LIVROS.some(l=>k.startsWith(l.k+'|')))delete CACHE[k]}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={get(k){try{return JSON.parse(localStorage.getItem('mpas_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('mpas_'+k,JSON.stringify(v))}catch(e){}}};
@@ -177,7 +178,7 @@ const capa=(l,w)=>`<div class="cv${w<200?' mini':''}" style="--c:${l.c};--cw:${w
 
 /* ---------- estante ---------- */
 const botao=l=>`<button class="lv ${l.ok?'':'off'}" data-livro="${l.k}" style="--c:${l.c}" aria-label="${esc(l.t)}${l.ok?'':', em produção'}"><div class="b3"><div class="fd"></div><div class="fo"></div><div class="lb"><span>${esc(l.t.toUpperCase())} · ${l.en}</span></div><div class="cp">${capa(l,118)}</div></div><div class="et"><b>${esc(l.t)}</b><span class="${l.ok?'ok':''}">${l.ok?'Disponível':'Em produção'}</span></div></button>`;
-function prateleira(){css();return `<div class="bib"><div class="fila">${PRIV.map(botao).join('')}</div><div class="tab"></div></div>`}
+function prateleira(ls=PRIV){css();return `<div class="bib"><div class="fila">${ls.map(botao).join('')}</div><div class="tab"></div></div>`}
 function estante(){css();const LS=LIVROS.filter(l=>l.e===ETAPA),en=ETAPAS.find(x=>x[0]===ETAPA)[1],prontas=LS.filter(l=>l.ok).length;
  return `<div class="bib"><div class="top"><div class="logo">Mentoria <b>PAS</b></div><a class="pill" href="#inicio">Voltar</a></div>
 <h1>Estante <b>${en}</b></h1><p class="sub">Toque num livro para abrir e folhear. Cada capítulo termina com as questões do PAS sobre o tema, direto no banco de questões.</p>
@@ -308,7 +309,7 @@ function vai(alvo,anim=true){alvo=Math.max(0,Math.min(nSpreads()-1,alvo));if(alv
   else{p=fase(0,'left center',pagHtml(nw[0]),-90,0,'ease-out')}}
  p.then(fim,fim)}
 /* foco = {so:[títulos], rot, fim}: abre só esses capítulos, sem capa, sumário nem marcação; o botão da última página chama fim() */
-async function abrir(id,pagina,foco){const l=LIVROS.find(x=>x.k===id)||PRIV.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;if(l.html==null&&window.MPLivros.pode&&!window.MPLivros.pode(l.en)){location.hash='comprar';return}css();fechar(true);
+async function abrir(id,pagina,foco){const l=LIVROS.find(x=>x.k===id)||PRIV.find(x=>x.k===id)||CONC.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;if(l.html==null&&window.MPLivros.pode&&!window.MPLivros.pode(l.en)){location.hash='comprar';return}css();fechar(true);
  const el=document.createElement('div');el.className='ld';el.setAttribute('role','dialog');el.setAttribute('aria-label','Apostila de '+l.t);
  el.innerHTML=`<div class="ld-top"><div class="tt"><small>${esc(l.t)} · ${l.en}</small><b>Abrindo…</b></div>
 ${foco?'<span class="pl-clk"></span>':''}<button class="ld-bt" data-a="fita">${I.fita}<span class="lt">Marcar página</span></button><button class="ld-bt" data-a="zoom">${I.zoom}<span class="lt">Ampliar</span></button><button class="ld-bt" data-a="sum">${I.sum}<span class="lt">Sumário</span></button><button class="ld-bt x" data-a="x" aria-label="Fechar">${I.x}</button></div>
@@ -394,5 +395,5 @@ function treinar(bx,y,n,q){if(R.l.treinar){const f=R.l.treinar,o={lista:bx.datas
  const volta={id:R.l.k,p:pagesOf(R.s).filter(i=>i>=0)[0]};fechar();
  if(window.MPTreinar)window.MPTreinar({f,y,n,p:pr,volta,ids,nome})}
 function fechar(silencioso){if(!R)return;document.removeEventListener('keydown',R.onkey);removeEventListener('resize',R.onrs);R.el.remove();R=null;document.body.style.overflow=''}
-window.MPLivros={capa:(l,w)=>{css();return capa(l,w)},aberto:()=>R?R.l.k:null,estante,abrir,fechar,LIVROS,registrar,prateleira};
+window.MPLivros={capa:(l,w)=>{css();return capa(l,w)},aberto:()=>R?R.l.k:null,estante,abrir,fechar,LIVROS,registrar,juntar,prateleira};
 })();
