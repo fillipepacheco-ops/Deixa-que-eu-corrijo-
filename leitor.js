@@ -242,7 +242,7 @@ function sumarioPags(caps,d){const PIH=d.H-d.PY-44;
  const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;--pw:${d.W}px;--ph:${d.H}px;--px:${d.PX}px;--py:${d.PY}px;--pih:${PIH}px`;document.body.appendChild(host);
  const out=[];let cur;const novo=()=>{const pg=document.createElement('div');pg.className='pg';pg.lang='pt-BR';cur=document.createElement('div');cur.className='pgin';pg.appendChild(cur);host.appendChild(pg);out.push(cur)};
  novo();cur.innerHTML=`<div class="sumh">SUMÁRIO</div><div class="sumb"></div>`;
- caps.slice(1).forEach((c,k)=>{const t=document.createElement('div');t.innerHTML=`<div class="suml" data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>${c.p+1}</em></div>`;const el=t.firstChild;
+ caps.slice(1).forEach((c,k)=>{const t=document.createElement('div');t.innerHTML=`<div class="suml" data-go="${c.p}"><b>${k?String(R?.l.e==='bacen'?k:k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>${c.p+1}</em></div>`;const el=t.firstChild;
   cur.appendChild(el);if(cur.scrollHeight>cur.clientHeight+1&&cur.children.length>1){cur.removeChild(el);novo();cur.innerHTML=`<div class="sumh" style="font-size:22px">SUMÁRIO <span style="color:#888;font-size:15px">(continuação)</span></div><div class="sumb"></div>`;cur.appendChild(el)}});
  const r=out.map(x=>x.innerHTML);host.remove();return r}
 function spreadOf(i){return R.two?(i===0?0:Math.floor((i+1)/2)):i}
@@ -329,7 +329,7 @@ async function montar(pagina){const el=R.el,st0=el.querySelector('.ld-st');const
    const ha=x=>pg.findIndex(q=>[...(q.h||'').matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].some(m=>m[1].replace(/<[^>]+>/g,'').trim().startsWith(x)));const fi=R.foco.ate?ha(R.foco.ate):-1,co=R.foco.de?ha(R.foco.de):-1;if(fi>=0)pg=pg.slice(0,fi+1);if(co>0)pg=pg.slice(co);all.push(...pg)}
   if(!all.length)throw new Error('Não achei esse capítulo na apostila.');R.all=all;R.caps=caps=cs;pagina=R.foco.pos||0}
  const bk=el.querySelector('.ld-bk');bk.style.setProperty('--pw',R.d.W+'px');bk.style.setProperty('--ph',R.d.H+'px');bk.style.setProperty('--px',R.d.PX+'px');bk.style.setProperty('--py',R.d.PY+'px');bk.style.setProperty('--pih',(R.d.H-R.d.PY-44)+'px');
- el.querySelector('.ld-sum ol').innerHTML=caps.map((c,k)=>`<li><button data-go="${c.p}"><b>${k?String(k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>pág. ${c.p+1}</em></button></li>`).join('');
+ el.querySelector('.ld-sum ol').innerHTML=caps.map((c,k)=>`<li><button data-go="${c.p}"><b>${k?String(R?.l.e==='bacen'?k:k-1).padStart(2,'0'):'·'}</b><span>${esc(c.t)}</span><em>pág. ${c.p+1}</em></button></li>`).join('');
  el.querySelector('.ld-load').remove();
  if(typeof pagina==='string'){const c=caps.find(x=>x.t===pagina);pagina=c?c.p:null}
  R.fita=acha(R.fita);const ini=acha(pagina!=null?pagina:st.get('pos_'+R.l.k))||0;R.s=spreadOf(Math.min(ini,R.all.length-1));layout();desenha()}
