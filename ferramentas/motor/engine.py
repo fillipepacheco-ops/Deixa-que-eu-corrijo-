@@ -57,6 +57,7 @@ def rich(s, size=42, maxw=1500, f='med', color=WHITE, accent=YELLOW, align='c', 
     return np.array(im)
 def blit(fr, spr, x, y, alpha=1.0, anchor='c', scale=1.0):
     if alpha <= 0.003 or scale <= 0.02: return
+    alpha = min(1.0, alpha)
     if abs(scale - 1) > .004: spr = cv2.resize(spr, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR if scale > .5 else cv2.INTER_AREA)
     h, w = spr.shape[:2]; FH, FW = fr.shape[:2]; x = int(round(x)); y = int(round(y))
     if anchor[0] == 'c': x -= w // 2

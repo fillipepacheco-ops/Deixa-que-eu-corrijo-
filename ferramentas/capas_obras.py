@@ -647,6 +647,22 @@ def bilh36_(): return '<rect x="-96" y="-60" width="192" height="120" rx="6" fil
 def sala36_(y=430):
     v = lambda x: '<rect x="%d" y="%d" width="34" height="110" rx="6" fill="#f6ead0"/>' % (x - 17, y - 90) + C(x, y - 128, 60, '#ffce40', 'opacity=".22"') + P(f'M{x} {y-160} Q{x+22} {y-120} {x} {y-100} Q{x-22} {y-120} {x} {y-160}Z', '#ff9a30') + P(f'M{x} {y-138} Q{x+10} {y-116} {x} {y-104} Q{x-10} {y-116} {x} {y-138}Z', '#fff0a0')
     return estrelas(70, '#ecbe5c') + P(f'M-400 {y+10} Q440 {y-110} 1700 {y+10} V760 H-400Z', '#125456') + L(f'M-400 {y+10} Q440 {y-110} 1700 {y+10}', '#ecbe5c', 5) + v(1210) + v(262)
+# ---------- O caso da vara (PAS 2): renda, vara, Lucrécia, Damião e bilros ----------
+def renda37_(c='#faf2de', n=16, w=5):
+    """rosácea de renda (raio 200)"""
+    o = C(0, 0, 20, 'none', f'stroke="{c}" stroke-width="{w}"')
+    for i in range(n): o += G(L('M0 -20 V-124 M0 -40 Q-22 -80 0 -124 Q22 -80 0 -40', c, w) + C(0, -142, 24, 'none', f'stroke="{c}" stroke-width="{w}"') + L('M-34 -166 Q-30 -204 0 -204 Q30 -204 34 -166', c, w + 1) + C(0, -212, 5, c) + C(-20, -206, 5, c) + C(20, -206, 5, c), 0, 0, 1, 360 / n * i)
+    return o
+def vara37_(): return L('M-330 14 Q-180 -14 -40 8 T330 -10', '#4a2a18', 30) + L('M-330 14 Q-180 -14 -40 8 T330 -10', '#b87a42', 20) + ''.join(C(x, y, 11, '#d89c62') for x, y in ((-190, -4), (-10, 8), (190, 8)))
+def rosto37_(e, sk, hc): return ''.join(C(x, -34, 13, '#fff') + C(x + 3, -32, 7, '#0a141e') + L(f'M{x-15} {-60 if x < 0 else -70} L{x+15} {-70 if x < 0 else -60}', hc, 7) for x in (-24, 26)) + L('M2 -24 L9 -6 L-1 -4', e, 5)
+def lucr37_():
+    """Lucrécia, busto (centro no peito; desenho nosso)"""
+    sk, hc = '#70482f', '#1a1416'
+    return P('M-120 190 Q-120 72 -56 56 H56 Q120 72 120 190Z', '#ded0ac') + P('M-28 54 H28 L0 92Z', sk) + f'<rect x="-18" y="18" width="36" height="46" rx="10" fill="#573723"/>' + ''.join(C(round(66 * math.cos(a)), round(-44 + 62 * math.sin(a)), 26, hc) for a in [math.pi * (.92 + .13 * k) for k in range(10)]) + f'<ellipse cx="0" cy="-32" rx="64" ry="68" fill="{sk}"/>' + P('M-62 -44 Q-54 -98 0 -100 Q54 -98 62 -44 Q30 -72 0 -72 Q-30 -72 -62 -44Z', hc) + rosto37_('#4a2e1e', sk, hc) + L('M-14 16 Q2 4 18 16', '#2a1410', 7)
+def dami37_():
+    """Damião de batina, busto"""
+    sk, hc = '#eabc96', '#4e3026'
+    return P('M-130 200 Q-130 72 -60 54 H60 Q130 72 130 200Z', '#2c283c') + L('M0 74V200', '#1c1828', 6) + ''.join(C(0, y, 6, '#6a6484') for y in (100, 132, 164)) + f'<rect x="-18" y="18" width="36" height="46" rx="10" fill="#c99a76"/>' + P('M-40 52 L0 62 L40 52 L30 82 L0 70 L-30 82Z', '#fff') + f'<ellipse cx="0" cy="-32" rx="62" ry="70" fill="{sk}"/>' + P('M-64 -30 Q-74 -112 0 -114 Q74 -112 64 -30 Q52 -66 10 -78 Q-40 -66 -64 -30Z', hc) + rosto37_('#c0906c', sk, hc) + '<ellipse cx="2" cy="16" rx="11" ry="13" fill="#7a2430"/>'
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -997,6 +1013,11 @@ OBRAS = {
   tras=lambda: sala36_(),
   frentev=lambda: G(cartom36_(), 346, 372, .62) + G(cart36_(verso=True), 872, 285, .72, -8) + G(cart36_('V', olho36_()), 950, 300, .84, 8) + G(bilh36_(), 905, 440, .78, -7),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#125456') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(cartom36_(), 390, 226, .84) + G(cart36_(verso=True), 570, 124, .7, -10) + G(cart36_('V', olho36_()), 628, 140, .8, 9) + G(bilh36_(), 592, 296, .74, -7)),
+ 'o-caso-da-vara': dict(etapa=2, t=['O CASO DA VARA'], z=100, lhh=1.14, zv=152, lh=1.14, sub='MACHADO DE ASSIS', bg='radial-gradient(circle at 34% 40%,#8a2c44,#2a0c28 72%)',
+  trasv=lambda: G(renda37_('#c86a72', 18, 4), 640, 260, 1.9),
+  tras=lambda: G(renda37_('#c86a72', 18, 4), 440, 236, 1.5),
+  frentev=lambda: G(lucr37_(), 352, 352, .74) + G(dami37_(), 916, 352, .70) + G(vara37_(), 640, 466, .92, -3),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#240a1e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(dami37_(), 584, 214, 1.0) + G(lucr37_(), 372, 232, 1.1) + G(vara37_(), 478, 378, .72, -4)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
