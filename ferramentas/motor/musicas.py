@@ -1,0 +1,41 @@
+from base import *
+VC = {'v1': YELLOW, 'v2': CYAN, 'c': ORANGE, 'r': LILAC}
+def ds(key): return vdur(key) + DS
+def rolo(im, nome_, d, x0, x1, y0, y1, a=1.0, aviso=True):
+    """notas como barras: tempo na horizontal, altura do som na vertical"""
+    q, V = DEMO[nome_]; Tt = ddur(nome_); V = [v for v in V if v[3]]; M = [m for v in V for m, _ in v[4] if m]; lo, hi = min(M) - 1, max(M) + 1; Y = lambda m: lerp(y1 - 24, y0 + 24, (m - lo) / (hi - lo)); X = lambda t: lerp(x0 + 20, x1 - 20, t / Tt); h = min(15, (y1 - y0 - 48) / (hi - lo) * .85)
+    def f(v):
+        rrect(v, x0, y0, x1, y1, 22, DARK); rrect(v, x0, y0, x1, y1, 22, MID, 3)
+        for inst, n, g, c, notas in V:
+            t = 0
+            for m, k in notas:
+                t1 = t + k * q
+                if m: on = t <= d < t1; z = h * (1.35 if on else 1); rrect(v, X(t) + 2, Y(m) - z, X(t1) - 3, Y(m) + z, 6, WHITE if on else VC[c] if d >= t else mix(VC[c], DARK, .72))
+                t = t1
+        if 0 <= d <= Tt: line(v, (X(d), y0 + 8), (X(d), y1 - 8), WHITE, 4)
+        if aviso: T(v, 'exemplo nosso: não é a melodia da obra', (x0 + x1) / 2, y1 + 26, 27, SILVER, 'it')
+    layer(im, a, f)
+def quem(nome_, d):
+    """(trio toca, orquestra toca) no instante d do exemplo"""
+    if d < 0 or d > ddur(nome_): return 0, 0
+    b = d / DEMO[nome_][0]; t = b < 8 if nome_ == 'abre' else (b % 8) < 4; return int(t), int(not t)
+
+def grade(im, nome_, d, x0, x1, y0, dy, labs, a=1.0):
+    """ritmo em passos: cada bolinha é uma batida"""
+    q, V = DEMO[nome_]
+    def f(v):
+        for r, ((inst, n, g, c, notas), lab) in enumerate(zip(V, labs)):
+            y = y0 + r * dy; cc = VC[c]; T(v, lab, x0 - 24, y, 38, cc, 'bold', 1, 'rc'); k0 = int(d / q) if 0 <= d < ddur(nome_) else -1
+            for k in range(16): x = lerp(x0 + 20, x1 - 20, k / 15); z = notas[k][0]; on = k0 % 16 == k and k0 >= 0; circ(v, (x, y), 9 + (17 * z if z else 0) + (7 if on and z else 0), (WHITE if on else cc) if z else (GREY if on else MID))
+        T(v, 'exemplo nosso: ritmo inspirado, não copiado', (x0 + x1) / 2, y0 + dy * len(labs) - 14, 28, SILVER, 'it')
+    layer(im, a, f)
+def bate(nome_, d, inst):
+    """força da batida (0..1) do instrumento no instante d"""
+    q, V = DEMO[nome_]; b = 0
+    for v in V:
+        if v[0] == inst:
+            t = 0
+            for m, k in v[4]:
+                if m and t <= d < t + .16: b = max(b, 1 - (d - t) / .16)
+                t += k * q
+    return b

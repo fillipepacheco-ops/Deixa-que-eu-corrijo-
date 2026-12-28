@@ -596,6 +596,29 @@ toco33 = P('M-66 8 L-46 -20 V-70 H46 V-20 L66 8Z', '#6e4630') + '<ellipse cx="0"
 def clar33_(y=430): return C(300, 110, 62, '#ffe0a0') + mata33_(y) + f'<rect x="-420" y="{y}" width="2160" height="800" fill="#7a4a34"/>' + ''.join(G(toco33, x, y + d, k) for x, d, k in ((280, 46, .5), (420, 100, .7), (700, 50, .5), (640, 160, .9), (880, 90, .6), (1010, 40, .45), (1190, 110, .7), (60, 60, .5), (1320, 60, .6), (-120, 90, .7)))
 def mata33_(y): return ''.join(f'<rect x="{x-5}" y="{y-96}" width="10" height="98" fill="#3a2a2a"/>' + C(x, y - 104, 40, '#2f6a50') for x in range(900, 1720, 52))
 
+# ---------- A Queda (PAS 2): circo, corda bamba e marionete, desenhos nossos ----------
+def tenda34_(v=0):
+    n = 16; s = ''.join(P(f'M640 -140 L{-460+k*138} 300 L{-460+(k+1)*138} 300Z', ('#a01c38', '#e8ccA6')[k % 2]) for k in range(n)); s += ''.join(P(f'M{-460+k*138} 298 q69 74 138 0Z', ('#8a1630', '#d8b98e')[k % 2]) + C(-391+k*138, 336, 7, '#F9D23C') for k in range(n))
+    s += ''.join(f'<rect x="{-460+k*138}" y="330" width="138" height="{260 if not v else 700}" fill="{("#4a1030", "#5a2038")[k % 2]}" opacity=".9"/>' for k in range(n)) if 0 else ''
+    pes = ''.join(C(-420 + 52 * i + (26 if j % 2 else 0), 420 + 52 * j, 19, ('#3c1838', '#4a2146', '#331432')[(i + j) % 3]) + f'<rect x="{-446 + 52 * i + (26 if j % 2 else 0)}" y="{440 + 52 * j}" width="52" height="60" rx="18" fill="{("#3c1838", "#4a2146", "#331432")[(i + j) % 3]}"/>' for j in range(5 if not v else 8) for i in range(42))
+    luz = P('M300 -40 L380 -40 L640 760 L100 760Z', '#ffe9a8', 'opacity=".20"') + P('M960 -40 L1030 -40 L1190 760 L760 760Z', '#ffe9a8', 'opacity=".14"')
+    return pes + s + luz
+def mestre34_():
+    """mestre de cerimônias mascarado, original (centro no peito)"""
+    s = L('M-22 150 L-30 236', '#efe4cf', 34) + L('M22 150 L40 232', '#efe4cf', 34) + L('M-30 200 L-34 244', '#1c121e', 36) + L('M38 196 L44 240', '#1c121e', 36)
+    s += P('M-58 120 L-92 208 L-34 166 L0 128 L34 166 L92 208 L58 120Z', '#6a1028') + P('M-62 -22 Q0 -46 62 -22 L52 134 H-52Z', '#a01c38') + P('M-20 -34 H20 L6 100 H-6Z', '#fff') + P('M-20 -34 L-46 -20 L-8 100Z', '#F9D23C') + P('M20 -34 L46 -20 L8 100Z', '#F9D23C') + P('M-22 -26 L0 -14 L22 -26 V0 L0 -14 L-22 0Z', '#1c121e')
+    s += L('M56 -8 L112 -36 L128 -96', '#a01c38', 32) + C(128, -106, 17, '#fff') + L('M-56 -8 L-116 -30 L-150 -84', '#a01c38', 32) + C(-152, -92, 17, '#fff') + ''.join(C(x, 112, 6, '#F9D23C') for x in (-26, 26))
+    s += '<ellipse cx="0" cy="-98" rx="52" ry="60" fill="#fbf4e6"/>' + ''.join(P(f'M{e*20-13} -104 L{e*20} -128 L{e*20+13} -104 L{e*20} -70Z', '#a01c38') + C(e*20, -102, 8, '#14101c') for e in (-1, 1)) + P('M-26 -72 Q0 -36 26 -72Z', '#7c1428') + L('M-26 -72H26', '#fff', 6)
+    return s + '<rect x="-78" y="-150" width="156" height="15" rx="7" fill="#1c121e"/>' + P('M-48 -146 L-56 -246 H56 L48 -146Z', '#1c121e') + P('M-49 -148 L-51 -174 H51 L49 -148Z', '#F9D23C')
+def bobo34_():
+    """marionete em preto e branco, original"""
+    fio = ''.join(L(d, '#ffe296', 4) for d in ('M-96 -262 L-104 -40', 'M96 -262 L104 -78', 'M-34 -262 L-28 -128', 'M34 -262 L28 -128')); cz = L('M-118 -262H118', '#9a6238', 16) + L('M0 -300V-226', '#b87a48', 14)
+    s = L('M-18 104 L-46 158 L-22 212', '#1e1a28', 28) + L('M18 104 L50 150 L38 206', '#f2f0f4', 28) + '<ellipse cx="-14" cy="220" rx="24" ry="10" fill="#1e1a28"/><ellipse cx="48" cy="214" rx="24" ry="10" fill="#f2f0f4"/>' + L('M-42 -8 L-92 20 L-104 -32', '#1e1a28', 25) + C(-104, -42, 14, '#fff') + L('M42 -8 L94 -12 L104 -66', '#f2f0f4', 25) + C(104, -76, 14, '#fff')
+    s += P('M0 -30 L-46 -20 L-38 110 H0Z', '#1e1a28') + P('M0 -30 L46 -20 L38 110 H0Z', '#f2f0f4') + ''.join(P(f'M{x} {y-16} l11 16 l-11 16 l-11 -16Z', c) for x, y, c in ((-19, 16, '#f2f0f4'), (-19, 62, '#f2f0f4'), (19, 16, '#1e1a28'), (19, 62, '#1e1a28')))
+    s += P('M-60 -22 L-44 4 L-28 -16 L-12 8 L4 -16 L20 8 L34 -16 L48 4 L60 -22 Q0 -44 -60 -22Z', '#dcd8e4') + P('M0 -128 L-46 -88 L-100 -106 L-78 -152 L-26 -160Z', '#1e1a28') + P('M0 -128 L46 -88 L100 -106 L78 -152 L26 -160Z', '#f2f0f4') + C(-102, -100, 12, '#F9D23C') + C(102, -100, 12, '#F9D23C')
+    s += '<ellipse cx="0" cy="-80" rx="45" ry="50" fill="#fbf9f7"/>' + C(-17, -82, 7, '#14101c') + C(17, -82, 7, '#14101c') + L('M-28 -100 L-10 -106 M28 -100 L10 -106', '#14101c', 5) + L('M-16 -46 Q0 -60 16 -46', '#14101c', 5) + P('M-21 -74 l6 14 l-6 14 l-6 -14Z', '#14101c')
+    return fio + cz + s
+def cel34_(): return '<rect x="-46" y="-78" width="92" height="156" rx="16" fill="#e6e8f2"/><rect x="-39" y="-70" width="78" height="140" rx="10" fill="#1a1430"/>' + ''.join(f'<rect x="-32" y="{-58+34*k}" width="64" height="25" rx="8" fill="#fff"/>' + C(-20, -45 + 34 * k, 8, c) + C(26, -56 + 34 * k, 9, '#ee4248') for k, c in enumerate(('#ffce40', '#fa82a0', '#40c4e0', '#cea0fa')))
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -931,6 +954,11 @@ OBRAS = {
   tras=lambda: clar33_(),
   frentev=lambda: G(arv33_(), 344, 372, .56) + G(serra33_(), 850, 440, .66),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#2a1a1c') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(arv33_(), 416, 236, .84) + G(serra33_(), 662, 306, .5)),
+ 'a-queda': dict(etapa=2, t=['A QUEDA'], z=172, zv=262, lh=1.12, sub='GLORIA GROOVE', bg='linear-gradient(#2a0c26,#5a1434 60%,#2a0c26)',
+  trasv=lambda: tenda34_(1),
+  tras=lambda: tenda34_(),
+  frentev=lambda: G(bobo34_(), 330, 400, .74) + G(mestre34_(), 920, 350, .78) + G(cel34_(), 780, 520, .8, 10),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#24101e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(mestre34_(), 372, 232, .78) + G(bobo34_(), 622, 242, .72)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'

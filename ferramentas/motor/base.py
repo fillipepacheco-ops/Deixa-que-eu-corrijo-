@@ -1,7 +1,7 @@
 # Núcleo do scenes.py (Scene, shots, w, card, cols, head), separado para os arquivos de desenho importarem.
 from engine import *
 import wave, unicodedata
-from captions import QUIZ, CAPS
+from captions import QUIZ, CAPS, DEMO, PAUSA, ddur
 GAP, LEAD, TAIL = .55, .9, 1.5
 def vdur(key): w = wave.open(f'voz/{key}.wav'); return w.getnframes() / w.getframerate()
 def norm(s): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
@@ -15,8 +15,10 @@ def wt(key, word, n=0):
 class Scene:
     def __init__(self, key, tag, caps, vis, fixed=None, color=PURPLE):
         self.key, self.tag, self.caps, self.vis, self.color = key, tag, caps, vis, color; self.starts, self.voice = [], []; t = LEAD
-        for i, c in enumerate(caps): self.starts.append(t); self.voice.append((t, f'{key}_{i}')); t += vdur(f'{key}_{i}') + GAP
+        for i, c in enumerate(caps): self.starts.append(t); self.voice.append((t, f'{key}_{i}')); t += vdur(f'{key}_{i}') + GAP + (ddur(PAUSA[f'{key}_{i}']) + .7 if f'{key}_{i}' in PAUSA else 0)
         self.capend = t - GAP; self.dur = fixed if fixed else self.capend + TAIL
+DS = .3
+def demos_of(sc): return [(st + vdur(k) + DS, PAUSA[k]) for st, (_, k) in zip(sc.starts, sc.voice) if k in PAUSA]
 def shots(lst):
     def vis(fr, t, sc):
         for n, (i0, fn) in enumerate(lst):
@@ -51,6 +53,7 @@ def card(im, x0, y0, x1, y1, c, q, fn=None, bw=5, fill=DARK):
 def cols(im, u, items, y0=270, y1=790, size=62, gap=36, x0=130, x1=1790, dy=62):
     """cartões lado a lado: (rótulo, instante, cor, desenho(v, x, meio), sub)"""
     n = len(items); wd = (x1 - x0 - gap * (n - 1)) / n
+    layer(im, .3, lambda v: [rrect(v, x0 + k * (wd + gap), y0, x0 + k * (wd + gap) + wd, y1, 28, (190, 170, 220), 4) for k in range(n)])
     for k, it in enumerate(items):
         x = x0 + wd / 2 + k * (wd + gap); q = P(u, it[1] - .15); sub = it[4] if len(it) > 4 else None; yy = y1 - (max(dy + 44, 76 + size * .68) if sub else dy)
         card(im, x - wd / 2, y0, x + wd / 2, y1, it[2], q, lambda v, it=it, x=x: it[3](v, x) if it[3] else None); T(im, it[0], x, yy, size, it[2], 'anton', q, maxw=int(wd - 40))

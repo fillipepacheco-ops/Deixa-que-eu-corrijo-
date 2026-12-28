@@ -6,8 +6,8 @@ from scipy.signal import fftconvolve
 from captions import DEMO, ddur
 SR = 44100; TLF = sys.argv[1] if len(sys.argv) > 1 else 'timeline.json'; OUTF = sys.argv[2] if len(sys.argv) > 2 else 'audio.wav'
 tl = json.load(open(TLF)); TOT = tl['total']; N = int(TOT * SR) + SR; rng = np.random.RandomState(0)
-lp = lambda x, a: lfilter([a], [1, a - 1], x); mf = lambda m: 440 * 2 ** ((m - 69) / 12); BEAT = 60 / 98; BAR = 4 * BEAT; nb = int(BAR * SR)
-CH = [(45, [57, 60, 64, 69]), (41, [53, 57, 60, 64]), (48, [55, 60, 64, 67]), (43, [55, 59, 62, 67]), (45, [57, 60, 64, 69]), (50, [57, 62, 65, 69]), (41, [53, 57, 60, 65]), (43, [55, 59, 62, 67])]
+lp = lambda x, a: lfilter([a], [1, a - 1], x); mf = lambda m: 440 * 2 ** ((m - 69) / 12); BEAT = 60 / 116; BAR = 6 * BEAT; nb = int(BAR * SR)
+CH = [(45, [57, 60, 64]), (50, [57, 62, 65]), (40, [56, 59, 64]), (45, [57, 60, 64]), (41, [57, 60, 65]), (50, [57, 62, 65]), (40, [56, 59, 62]), (45, [57, 60, 64])]
 def add(b, x, pos):
     i = int(pos)
     if i < 0: x = x[-i:]; i = 0
@@ -97,6 +97,10 @@ def toca(nome):
             for m, d in notas:
                 if m: n_ = int(.20 * SR); add(o, nylon(mf(m), .9)[:n_] * np.exp(-np.arange(n_) / SR * 11) * np.minimum(1, (n_ - np.arange(n_)) / 900) * g * .7, p * SR)
                 p += d * q
+        elif inst == 'caixinha':
+            for m, d in notas:
+                if m: add(o, kalimba(m + 12, 1.6) * g * .6, p * SR)
+                p += d * q
         elif inst == 'xilo':
             for m, d in notas:
                 if m: add(o, xilo_(m) * g * .6, p * SR)
@@ -119,25 +123,20 @@ _NY = {}
 def ny(m, d=.9):
     if (m, d) not in _NY: _NY[(m, d)] = nylon(mf(m), d)
     return _NY[(m, d)]
-MEL = [[(0, 76), (3, 72), (6, 69), (8, 72), (12, 76)], [(0, 77), (4, 76), (8, 72), (12, 69)], [(0, 79), (3, 76), (6, 72), (8, 74), (12, 76)], [(0, 74), (4, 71), (8, 74), (11, 79), (14, 76)]]
 def sopro(m, d, g=1.0): n = int((d + .15) * SR); t = np.arange(n) / SR; f = mf(m) * (1 + .006 * np.minimum(1, t / .5) * np.sin(2 * np.pi * 4.8 * t) - .03 * np.exp(-t * 22)); ph = 2 * np.pi * np.cumsum(f) / SR; x = np.sin(ph) + .22 * np.sin(2 * ph) + .1 * np.sin(3 * ph) + .10 * (lp(rng.randn(n), .3) - lp(rng.randn(n), .05)); return x * np.minimum(1, t / .07) * np.clip((d + .13 - t) / .16, 0, 1) * g
 def maraca(g=1.0): t = np.arange(int(.12 * SR)) / SR; n = rng.randn(len(t)); return (n - lp(n, .4)) * np.minimum(1, t / .02) * np.exp(-t * 34) * g
 def sistro(g=1.0): t = np.arange(int(.22 * SR)) / SR; n = rng.randn(len(t)); return ((n - lp(n, .5)) * .5 + sum(np.sin(2 * np.pi * f * t) for f in (4300, 5650, 7100)) * .12) * np.minimum(1, t / .012) * np.exp(-t * 20) * g
 def orgao(f, n): t = np.arange(n) / SR; return sum(q * np.sin(2 * np.pi * f * h * t + h) for h, q in ((1, 1), (2, .3), (3, .16), (4, .05))) * (1 + .02 * np.sin(2 * np.pi * 4.6 * t))
+MEL = [[(0, 76, 1), (1, 81, 1), (2, 80, 1), (3, 81, 2), (5, 76, 1)], [(0, 77, 2), (2, 76, 1), (3, 74, 3)], [(0, 71, 1), (1, 74, 1), (2, 76, 1), (3, 80, 2), (5, 76, 1)], [(0, 76, 2), (2, 72, 1), (3, 69, 3)], [(0, 72, 1), (1, 77, 1), (2, 81, 1), (3, 79, 2), (5, 77, 1)], [(0, 77, 1), (1, 76, 1), (2, 74, 1), (3, 77, 3)], [(0, 76, 1), (1, 74, 1), (2, 71, 1), (3, 68, 2), (5, 71, 1)], [(0, 69, 4)]]
 def bar(ci, lv):
-    """trilha original "órbita, menor e aberta": dedilhado, flauta e pulso"""
-    b = np.zeros(nb + 2 * SR); S = BEAT / 4 * SR; x = np.arange(nb) / SR; e = np.minimum(1, x / .35) * np.minimum(1, (nb / SR - x) / .35); r, c = CH[ci]
-    b[:nb] += (orgao(mf(r - 12), nb) * .020 + sum(orgao(mf(m), nb) for m in c[:3]) * .0085) * e
+    """trilha original: valsa sombria de circo (caixinha de música, baixo de tuba e órgão), dois compassos de 3/4"""
+    b = np.zeros(nb + 2 * SR); S = BEAT * SR; x = np.arange(nb) / SR; e = np.minimum(1, x / .3) * np.minimum(1, (nb / SR - x) / .3); r, c = CH[ci]
+    b[:nb] += (orgao(mf(r - 12), nb) * .016 + sum(orgao(mf(m), nb) for m in c) * .0055) * e
     if not lv: return b
     g = 1.0 if lv == 1 else 1.5
-    for k, n_ in zip(range(0, 16, 2), (0, 2, 1, 3, 2, 1, 3, 2)): add(b, ny(c[n_], 1.4) * .050 * g * (1.25 if k % 8 == 0 else .85), k * S)
-    add(b, ny(r - 12, 1.8) * .07 * g, 0); add(b, ny(r - 5, 1.8) * .045 * g, 8 * S)
-    if ci % 4 != 1 or lv == 2:
-        L_ = MEL[(ci // 2) % 4]
-        for q, (k, m) in enumerate(L_): nx = L_[q + 1][0] if q + 1 < len(L_) else 16; add(b, orgao(mf(m), int((nx - k) * BEAT / 4 * .92 * SR)) * np.hanning(int((nx - k) * BEAT / 4 * .92 * SR)) ** .4 * .013 * g, k * S)
-    for k, v in ((0, 1), (3, .4), (6, .75), (10, .8), (12, .4)): add(b, tum(60, .15 * g * v, 6), k * S)
-    for k in (6, 14): add(b, atab(150, .04 * g, 14), k * S)
-    for k in (4, 12): add(b, sistro(.022 * g), k * S)
+    for k in (0, 3): n = int(BEAT * .8 * SR); t = np.arange(n) / SR; f = mf((r if k == 0 else r - 5) - (0 if r > 41 else 0)); add(b, (np.sin(2 * np.pi * f * t) + .5 * np.sin(4 * np.pi * f * t) + .25 * np.sin(6 * np.pi * f * t)) * np.minimum(1, t / .02) * np.exp(-t * 3.2) * .034 * g, k * S); add(b, tum(58, .10 * g, 7), k * S)
+    for k in (1, 2, 4, 5): [add(b, ny(m, .5) * .020 * g, k * S) for m in c]; add(b, sistro(.010 * g), k * S)
+    for k, m, d in MEL[ci]: add(b, kalimba(m + 12, 1.3) * .026 * g, k * S)
     return b
 def level(t):
     for o, k, d in zip(tl['offs'], tl['keys'], tl['durs']):
@@ -402,18 +401,35 @@ def monit_(a, b, g=.035):
     """monitor de hospital"""
     t = a
     while t < b: tone(t, 980, .12, g, 14); t += .95
+def rufo_(a, b, g=.10):
+    """rufo de caixa que cresce, com prato no fim"""
+    t = a
+    while t < b: q = (t - a) / (b - a); add(sfx, caixa_(g * (.25 + .75 * q)), t * SR); t += .052
+    prato_(b, g)
+def prato_(at, g=.10): n = int(1.6 * SR); t = np.arange(n) / SR; x = rng.randn(n); add(sfx, (x - lp(x, .6)) * np.exp(-t * 3.4) * np.minimum(1, t / .003) * g * 1.5, at * SR)
+def palmas_(a, b, g=.05):
+    """aplauso: muitas palmas curtas"""
+    r = np.random.RandomState(8); n = np.arange(int(.03 * SR)) / SR
+    for t in r.uniform(a, b, int((b - a) * 42)): q = min(1, (t - a) / .5, (b - t) / .9); x = r.randn(len(n)); add(sfx, (lp(x, .7) - lp(x, .15)) * np.exp(-n * 160) * g * max(0, q) * r.uniform(.4, 1.3), t * SR)
+def ohh_(at, g=.06): murm(at, at + 1.6, g)
+def cx_(at, n=6, g=.10): [add(sfx, kalimba(m + 12, 1.2) * g, (at + .24 * k) * SR) for k, m in enumerate((69, 72, 76, 81, 80, 76)[:n])]
+def rang_(at, g=.05): n = int(.7 * SR); t = np.arange(n) / SR; f = 230 + 60 * np.sin(2 * np.pi * 1.7 * t) + 9 * np.sin(2 * np.pi * 31 * t); add(sfx, np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * t / .7) * g * .4, at * SR)
 if TLF[0] == 'v':
-    bip_(.2); mata_(.4, VO['curta_0'] + 4); folha(V0('curta_1', 'artigo')); [clique_(V0('curta_2', 'cinco') + .15 * k, 1, .08) for k in range(5)]; bip_(V0('curta_3', 'registra')); bip_(V0('curta_4', 'radar'), .08, 3); [clique_(V0('curta_5', 'compara') + .3 * k, 1, .09) for k in range(3)]; sirene_(V0('curta_6', 'deter')); rac_(V0('curta_7', 'caiu'), .4); boi_(V0('curta_7', 'pasto')); tone(V0('curta_8', '37'), 240, .3, .08, 8); luz_(V0('curta_9', 'cerrado')); contas_(V0('curta_10', 'acao')); bip_(V0('curta_11', 'mostra')); pancada(V0('curta_11', 'gente'), .4); folha(V0('curta_12', 'artigo'))
+    [ping_(V0('curta_0', 'comentarios') + .15 * k, .06) for k in range(5)]; prato_(VO['curta_1'], .06); [ping_(V0('curta_2', 'junta') + .22 * k, .05) for k in range(6)]; [clique_(V0('curta_2', 'cinco') + .16 * k, 1, .08) for k in range(5)]; palmas_(VO['curta_3'] + .3, VO['curta_3'] + 4, .04); corda_(V0('curta_3', 'corda'), .07); contas_(V0('curta_4', 'alegoria')); prato_(V0('curta_5', 'convite'), .06); tone(V0('curta_6', 'denuncia'), 220, .5, .09, 6); [gota_(VO['curta_7'] + 1.5 * k, 1) for k in range(4)]; passos_c(V0('curta_7', 'perseguida'), V0('curta_7', 'perseguida') + 2.5, .09); tone(V0('curta_8', 'criticar'), 660, .3, .08, 8); tone(V0('curta_8', 'linchar'), 200, .5, .09, 6); rang_(V0('curta_9', 'cordas')); rang_(V0('curta_9', 'fios')); clique_(V0('curta_10', 'artista')); clique_(V0('curta_10', 'publico', 1)); folha(V0('curta_11', 'ingresso')); queda_(V0('curta_12', 'tombo') - .3, .9); vira_(V0('curta_12', 'recomeca')); palmas_(VO['curta_13'] + .2, VO['curta_13'] + 3, .035); luz_(V0('curta_14', 'performance'))
 else:
-    bip_(.4, .07, 3); vento(.2, 8, .05); mata_(VO['par_0'], VO['par_0'] + 6); [clique_(V0('par_1', z), 1, .1) for z in ('pe', 'carro', 'aviao')]; bip_(V0('par_2', 'satelites')); [tone(V0('par_3', 'tres') + .2 * k, 520 + 80 * k, .2, .07, 9) for k in range(3)]; vento(VO['par_4'], VO['par_4'] + 6, .06); contas_(V0('aut_0', 'claudio')); bip_(V0('aut_1', 'espaciais')); mata_(VO['aut_2'], VO['aut_2'] + 5); murm(VO['aut_3'], VO['aut_3'] + 7, .06); murm(VO['aut_4'], VO['aut_4'] + 7, .05)
-    folha(VO['ctx_0'] + .5); luz_(V0('ctx_1', 'ceu')); rac_(V0('ctx_2', 'cai'), .4); vento(V0('ctx_2', 'carbono'), V0('ctx_2', 'carbono') + 3, .06); mata_(VO['ctx_3'], VO['ctx_3'] + 7); rac_(V0('ctx_4', 'desmatamento'), .4); vento(V0('ctx_5', 'decolar') - .4, V0('ctx_5', 'decolar') + 1.6, .12); [bip_(O_ + .9, .06, 3) for O_ in [D[f'f{k}'][0] for k in range(1, 7)]]; [vento(O_ + .1, O_ + 3.2, .06) for O_ in [D[f'f{k}'][0] for k in range(1, 7)]]
-    luz_(V0('f1_1', 'nome')); bip_(V0('f1_2', 'registra')); [tone(V0('f1_3', z), 440 + 80 * k, .2, .07, 9) for k, z in enumerate(('mata', 'pasto', 'agua', 'plantacao'))]; chuva_(VO['f1_4'], VO['f1_4'] + 7, .06); bip_(V0('f1_5', 'radar'), .08, 4); [clique_(V0('f1_6', 'olhos') + .3 * k, 1, .09) for k in range(4)]
-    mata_(VO['f2_1'], VO['f2_1'] + 5); tone(V0('f2_2', 'quanto'), 660, .3, .08, 8); [clique_(V0('f2_3', 'compara') + .35 * k, 1, .09) for k in range(5)]; folha(V0('f2_4', 'boletim')); mata_(V0('f2_5', 'cerrado'), V0('f2_5', 'cerrado') + 4); folha(V0('f2_6', 'jornal'))
-    maquina(VO['f3_1'], VO['f3_1'] + 4, .05); rac_(V0('f3_1', 'caiu'), .5); sirene_(V0('f3_2', 'deter')); sirene_(V0('f3_3', 'alerta')); fogo(VO['f3_4'] + 1, VO['f3_4'] + 6); tone(V0('f3_5', '83'), 780, .4, .08, 6); tone(V0('f3_6', 'pegadinha'), 240, .3, .08, 8)
-    rac_(V0('f4_1', 'caiu'), .5); contas_(V0('f4_2', 'terraclass')); boi_(V0('f4_3', 'pasto')); boi_(V0('f4_3', 'boi'), .08); maquina(V0('f4_4', 'plantacoes'), V0('f4_4', 'plantacoes') + 3, .04); mata_(V0('f4_4', 'renascendo'), V0('f4_4', 'renascendo') + 2); mata_(VO['f4_5'], VO['f4_5'] + 8); [tone(V0('f4_6', z), 520 + 80 * k, .2, .07, 9) for k, z in enumerate(('cobertura', 'uso'))]
-    tone(V0('f5_1', '37'), 240, .4, .08, 6); tone(V0('f5_2', '71'), 220, .5, .09, 5); [tone(V0('f5_3', z), 300, .25, .07, 8) for z in ('60', 'metade')]; [tone(V0('f5_4', z), 330 + 40 * k, .25, .07, 8) for k, z in enumerate(('43', 'pantanal', '20'))]; luz_(V0('f5_5', 'surpresa')); mata_(VO['f5_6'], VO['f5_6'] + 7)
-    sirene_(V0('f6_1', 'fiscalizar'), 1.4, .05); folha(V0('f6_2', 'leis')); [clique_(V0('f6_3', z), 1, .1) for z in ('soja', 'carne')]; boi_(V0('f6_3', 'carne') + .2, .07); vento(VO['f6_4'], VO['f6_4'] + 7, .05); [clique_(V0('f6_5', 'terrabrasilis') + .1 * k, 1, .08) for k in range(8)]; murm(VO['f6_6'], VO['f6_6'] + 6, .06)
-    vento(VO['conc_0'], VO['conc_0'] + 3, .08); [tone(V0('conc_1', z), 520 + 80 * k, .25, .08, 8) for k, z in enumerate(('quanto', 'onde', 'virou'))]; bip_(V0('conc_2', 'mostra')); mata_(VO['conc_3'], VO['conc_3'] + 8); folha(VO['gen_1'] + .3); [tone(VO[f'gen_{k}'], 880, .3, .09, 7) for k in (4, 5, 6)]; mata_(VO['gen_7'], VO['gen_7'] + 6)
+    rufo_(.3, 1.5, .09); palmas_(1.6, 5, .05); queda_(3.0, 1.0, .06); rufo_(V0('par_0', 'tambor') - .1, V0('par_0', 'alguem'), .10); corda_(V0('par_1', 'equilibrio'), .07); queda_(V0('par_1', 'tombo') - .3, .8); [ping_(V0('par_2', 'comentarios') + .15 * k, .05) for k in range(6)]; prato_(V0('par_3', 'a'), .06); palmas_(V0('par_4', 'aplaude') - .3, V0('par_4', 'aplaude') + 2, .06); queda_(V0('par_4', 'queda') - .5, 1.0)
+    luz_(V0('aut_0', 'dona')); luz_(V0('aut_1', 'gloria')); add(sfx, pand_(.08), V0('aut_2', 'grupo') * SR); atabq_(VO['aut_2'] + 1, VO['aut_2'] + 5, .07); [clique_(V0('aut_3', z), 1, .1) for z in ('propaganda', 'grupo', 'novela', 'dublador')]; sino(V0('aut_4', 'igreja') - .3, 440, .07); [clique_(V0('aut_5', z), 1, .1) for z in ('figurino', 'maquiagem', 'gesto', 'voz')]; luz_(V0('aut_5', 'personagem'))
+    folha(VO['ctx_0'] + .3); vento(VO['ctx_1'], VO['ctx_1'] + 5, .05); [ping_(V0('ctx_2', 'virava') + .15 * k, .05) for k in range(6)]; [ping_(V0('ctx_3', 'odio') + .14 * k, .05) for k in range(5)]; luz_(V0('ctx_3', 'reflexao')); contas_(V0('ctx_4', 'billboard')); cresce_(V0('ctx_4', 'cem') - .4); tranca_(V0('ctx_5', 'protegida'), .3); [clique_(V0('ctx_6', 'seis') + .2 * k, 1, .08) for k in range(6)]; clique_(V0('ctx_6', 'apagar') + .2, 1, .2)
+    [(rufo_(O_ + .1, O_ + 1.1, .06), prato_(O_ + 1.1, .06)) for O_ in [D[f'f{k}'][0] for k in range(1, 7)]]
+    palmas_(VO['f1_1'], VO['f1_1'] + 3, .04); clique_(V0('f1_2', 'erros')); corda_(V0('f1_3', 'corda'), .08); queda_(V0('f1_3', 'abismo') - .4, 1.3); tone(V0('f1_4', 'denuncia'), 220, .5, .09, 6); tone(V0('f1_5', 'microfone'), 1500, .25, .03, 9); contas_(V0('f1_6', 'alegoria'))
+    [clique_(V0('f2_1', z), 1, .1) for z in ('provocacao', 'exposicao', 'perseguicao', 'linchamento')]; vento(VO['f2_2'], VO['f2_2'] + 7, .07); folha(V0('f2_2', 'arrancam'), .2); folha(V0('f2_2', 'roupa'), .2); vidro_(V0('f2_3', 'protecao') - .3, .07); flash_(V0('f2_3', 'print')); risada_(V0('f2_3', 'piada'), 4, .05); ping_(V0('f2_3', 'assunto')); clique_(V0('f2_4', '2017')); murm(V0('f2_4', 'me'), V0('f2_4', 'me') + 3, .06); tone(V0('f2_5', 'cobrar'), 660, .3, .08, 8); pancada(V0('f2_5', 'dano'), .4); [pancada(V0('f2_6', z), .35) for z in ('ameaca', 'humilhacao', 'nenhuma')]; tone(V0('f2_7', 'pegadinha'), 240, .3, .08, 8)
+    [gota_(VO['f3_1'] + 1.3 * k, 1) for k in range(5)]; passos_c(V0('f3_1', 'foge'), V0('f3_1', 'foge') + 4.5, .10); queda_(V0('f3_2', 'manda') - .2, 1.1); [gota_(VO['f3_2'] + 3 + 1.1 * k, 1) for k in range(3)]; clique_(V0('f3_3', 'primeira')); martel_(V0('f3_4', 'juiz'), 2, .35); pancada(V0('f3_4', 'punicao'), .5); pulso_(VO['f3_5'] + 1, V0('f3_5', 'compaixao'), .04); murm(V0('f3_5', 'pertencer'), V0('f3_5', 'pertencer') + 2, .06); soco_(V0('f3_6', 'venceu')); palmas_(V0('f3_7', 'superacao') - .1, V0('f3_7', 'superacao') + 4, .05)
+    rang_(V0('f4_1', 'cordas')); rang_(V0('f4_1', 'marionete')); rang_(V0('f4_2', 'puxa')); risada_(V0('f4_2', 'mestre'), 5, .05); [rang_(V0('f4_3', z), .035) for z in ('publico', 'midia', 'mercado')]; maquina(VO['f4_4'] + .3, VO['f4_4'] + 7, .03); moeda_(V0('f4_4', 'mercadoria')); queda_(V0('f4_5', 'queda') - .2, .7); clique_(V0('f4_5', 'clique')); ping_(V0('f4_5', 'anuncio')); moeda_(V0('f4_5', 'lucra'), 5); murm(V0('f4_6', 'repete'), V0('f4_6', 'repete') + 3, .06); rang_(V0('f4_6', 'corda')); luz_(V0('f4_7', 'pista'))
+    clique_(V0('f5_1', 'vira'), 1, .25); ohh_(V0('f5_1', 'vira') + .2); folha(V0('f5_2', 'ingresso')); [vira_(V0('f5_3', z)) for z in ('proximo', 'ciclo')]; palmas_(VO['f5_4'], VO['f5_4'] + 2.5, .035); tone(V0('f5_4', 'voce'), 300, .8, .08, 4); bip_(V0('f5_5', 'imagens')); votos_(V0('f5_6', 'votacao'), 5)
+    cx_(V0('f6_1', 'caixinha')); tone(V0('f6_1', 'arrepio'), 180, .9, .08, 3); [add(sfx, tum(56, .4, 6), (V0('f6_4', 'batida') + .3 * k) * SR) for k in range(4)]; beat_(V0('f6_4', 'rap') - .4, V0('f6_4', 'rap') + 1.6, .05); [add(sfx, tum(56, .4 - .08 * k, 6), (VO['f6_5'] + .4 * k) * SR) for k in range(5)]; rang_(V0('f6_5', 'marionete')); [clique_(V0('f6_6', z), 1, .1) for z in ('ze', 'o', 'american', 'tim')]; vento(VO['f6_7'], VO['f6_7'] + 4, .07); luz_(V0('f6_7', 'mensagem'))
+    palmas_(VO['conc_0'], VO['conc_0'] + 4, .06); risada_(V0('conc_1', 'entretenimento'), 5, .04); tone(V0('conc_2', 'sente'), 440, .6, .07, 5); corda_(V0('conc_3', 'corda'), .08)
+    luz_(V0('gen_0', 'olho')); clique_(V0('gen_1', 'videoclipe')); [clique_(V0('gen_2', z), 1, .1) for z in ('metafora', 'alegoria', 'ironia', 'funcao')]; [clique_(V0('gen_3', z), 1, .1) for z in ('personagem', 'mascara', 'exagero')]; [clique_(V0('gen_4', z), 1, .1) for z in ('sociologia', 'historia', 'portugues')]; contas_(V0('gen_5', 'mal'))
+    folha(VO['ofi_0'] + .2); martel_(V0('ofi_1', 'tribunal'), 2, .3); clique_(V0('ofi_3', 'palavra')); tone(V0('ofi_4', 'nao'), 220, .3, .08, 8); luz_(V0('ofi_4', 'metafora')); [clique_(V0('ofi_5', z), 1, .1) for z in ('acusar', 'defender', 'convivencia')]; tone(V0('ofi_6', 'certo'), 880, .6, .14); tone(V0('ofi_6', 'certo') + .12, 1320, .8, .14); palmas_(V0('out', 'bons') - .2, V0('out', 'bons') + 5, .06)
 if TLF[0] != 'v':
     for k in range(3): add(sfx, tum(52, .55, 4), (.5 + .45 * k) * SR)
     for k, o in zip(tl['keys'], tl['offs']):
