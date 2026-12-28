@@ -570,6 +570,19 @@ def lira31_():
 def noite31_(y0=0):
     r = random.Random(31); return ''.join(C(r.randint(-400, 1700), r.randint(-560 if y0 else 0, 470), round(r.uniform(1, 3), 1), '#dfe8ff', f'opacity="{r.uniform(.4, 1):.2f}"') for _ in range(260 if y0 else 170)) + P('M-420 560 Q-100 420 240 500 T820 470 T1300 440 T1720 500 V1000 H-420Z', '#3a2c66') + P('M-420 640 Q0 540 420 600 T1100 560 T1720 620 V1000 H-420Z', '#231c4a') + ''.join(C(x, y, 34, '#1c2c48') + C(x - 26, y + 14, 26, '#1c2c48') + C(x + 26, y + 14, 26, '#1c2c48') + L(f'M{x} {y + 20}V{y + 70}', '#141a34', 9) for x, y in ((330, 540), (420, 556), (700, 530), (1180, 510), (1250, 530)))
 luav31 = C(0, 0, 118, '#f6f0dc', 'opacity=".12"') + C(0, 0, 90, '#f6f0dc', 'opacity=".18"') + C(0, 0, 66, '#f6f0dc') + C(-24, -20, 13, '#d9d4d2') + C(22, 12, 16, '#d9d4d2') + C(2, 38, 8, '#d9d4d2') + C(28, -34, 8, '#d9d4d2')
+# A canção do africano: parede de taipa à noite, braseiro, homem que canta e mãe com o filho no colo
+def _fogo32(k=1.0): return G(P('M-62 0 Q-78 -50 -44 -86 Q-40 -60 -26 -66 Q-34 -130 8 -178 Q6 -128 32 -100 Q40 -116 38 -132 Q80 -80 62 -20 Q58 0 44 6 H-46Z', '#ee4248') + P('M-42 2 Q-54 -40 -26 -64 Q-20 -48 -10 -56 Q-12 -96 10 -124 Q12 -88 32 -66 Q52 -36 38 2Z', '#ff7a30') + P('M-22 2 Q-28 -26 -8 -46 Q0 -56 4 -72 Q24 -40 20 2Z', '#ffce40'), 0, 0, k)
+def brasa32_(): return '<ellipse cx="0" cy="0" rx="122" ry="26" fill="#6e3e2c"/><ellipse cx="0" cy="0" rx="104" ry="18" fill="#2c1a1c"/>' + _fogo32() + ''.join(f'<ellipse cx="{x}" cy="{2 + (i % 2) * 6}" rx="20" ry="12" fill="{c}"/>' for i, (x, c) in enumerate(((-74, '#ff8c3c'), (-42, '#e64a24'), (-8, '#ffb04a'), (28, '#e64a24'), (64, '#ff8c3c')))) + P('M-122 0 A122 26 0 0 0 122 0 L74 62 H-74Z', '#965434') + L('M-122 0 A122 26 0 0 0 122 0', '#c4764e', 7) + L('M-70 50 L-88 92M70 50 L88 92', '#6a3c2a', 15)
+def homem32_():
+    cab = ''.join(C(round(66 * math.cos(math.radians(a))), round(-22 + 62 * math.sin(math.radians(a))), 24, '#1a1316') for a in range(172, 369, 15)); sk = '#7a4e34'
+    olho = ''.join(L(f'M{e * 28 - 14} -2 Q{e * 28} 10 {e * 28 + 14} -2', '#0a141e', 6) + L(f'M{e * 28 - 15} {-28 - (6 if e > 0 else -2)} L{e * 28 + 15} {-28 - (6 if e < 0 else -2)}', '#1a1316', 7) + P(f'M{e * 32} 12 q-7 16 0 20 q7 -4 0 -20Z', '#aad6f0') for e in (-1, 1))
+    return P('M-120 210 Q-118 100 -46 86 H46 Q118 100 120 210Z', '#e2d0ac') + P('M-28 86 H28 L4 150Z', sk) + f'<rect x="-22" y="52" width="44" height="50" rx="14" fill="#694530"/>' + cab + f'<ellipse cx="0" cy="0" rx="68" ry="76" fill="{sk}"/>' + P('M-68 -14 A68 64 0 0 1 68 -14 Q40 -42 0 -46 Q-40 -42 -68 -14Z', '#1a1316') + olho + '<ellipse cx="2" cy="42" rx="17" ry="13" fill="#601c24"/>' + L('M4 6 Q14 22 0 24', '#58361f', 5)
+def mae32_():
+    sk = '#5c3a28'; o = ''.join(f'<ellipse cx="{e * 27 - 8}" cy="4" rx="13" ry="9" fill="#eeeae6"/>' + C(e * 27 - 12, 6, 7, '#0a141e') + L(f'M{e * 27 - 24} -18 L{e * 27 + 8} -22', '#1a1316', 6) for e in (-1, 1))
+    return P('M-126 220 Q-118 98 -44 84 H44 Q118 98 126 220Z', '#5c7e96') + f'<rect x="-20" y="50" width="40" height="48" rx="13" fill="#4c3022"/><ellipse cx="0" cy="0" rx="64" ry="73" fill="{sk}"/>' + P('M-72 -10 A72 74 0 0 1 72 -10 L46 -36 H-46Z', '#f0d6a0') + '<ellipse cx="64" cy="-56" rx="28" ry="18" fill="#f0d6a0" transform="rotate(-24 64 -56)"/>' + L('M-60 -34 Q0 -74 60 -34M-46 -54 Q0 -84 46 -54', '#d28c5c', 5) + o + L('M-18 42 Q-4 38 10 42', '#7c3c3c', 6) + '<ellipse cx="26" cy="168" rx="104" ry="46" fill="#f0e2c4" transform="rotate(8 26 168)"/>' + C(-66, 146, 42, '#f0e2c4') + C(-66, 148, 32, '#7a4e34') + P('M-94 138 A30 30 0 0 1 -38 138 Q-66 128 -94 138Z', '#1c1416') + L('M-84 150 q6 6 12 0M-60 150 q6 6 12 0', '#0a141e', 4) + L('M112 150 Q90 206 6 196', '#5c7e96', 40) + C(0, 196, 19, sk)
+def noite32_(w=0):
+    r = random.Random(9); return ''.join(f'<ellipse cx="{r.randint(-300, 1600)}" cy="{r.randint(0, 700)}" rx="{r.randint(30, 90)}" ry="{r.randint(12, 34)}" fill="{r.choice(["#5a3426", "#3a2024", "#6a3e2a"])}" opacity=".4"/>' for _ in range(110)) + G('<rect x="-90" y="-120" width="180" height="240" rx="6" fill="#5e3a28"/><rect x="-72" y="-102" width="144" height="204" fill="#141a48"/>' + C(20, -40, 30, '#f2ecd2') + C(34, -48, 26, '#141a48') + ''.join(C(x, y, 3, '#fff') for x, y in ((-50, -70), (-30, 10), (40, 40), (-54, 60), (10, 76), (56, -84))), 1160 if not w else 200, 170 if not w else -60)
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -894,7 +907,12 @@ OBRAS = {
   trasv=lambda: noite31_(1),
   tras=lambda: noite31_() + G(luav31, 640, 112, .8),
   frentev=lambda: G(lira31_(), 880, 388, .62) + G(luav31, 350, 400, .72),
-  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#14122e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(lira31_(), 430, 148, .5)),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#14122e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(lira31_(), 430, 148, .5)), 
+ 'cancao-do-africano': dict(etapa=2, t=['A CANÇÃO', 'DO AFRICANO'], z=104, lhh=1.2, zv=140, lh=1.14, sub='CASTRO ALVES', bg='radial-gradient(circle at 34% 40%,#7a4028,#2a1424 70%)',
+  trasv=lambda: noite32_(1),
+  tras=lambda: noite32_(),
+  frentev=lambda: G(homem32_(), 340, 330, .72) + G(mae32_(), 900, 330, .72) + G(brasa32_(), 620, 470, .8),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#24121c') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(homem32_(), 330, 118, .72) + G(mae32_(), 610, 118, .72) + G(brasa32_(), 472, 244, .62)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
