@@ -18,12 +18,13 @@ def f0(s):
     return re.sub(r'(?<!\d)1/12(?!\d)','<math><mfrac><mn>1</mn><mn>12</mn></mfrac></math>',re.sub(r'(?<![\d.])([345]|3,5|12)/12(?!\d)',r'<math><mfrac><mn>\1</mn><mn>12</mn></mfrac></math>',s))
 BT={'pas':'pas','dica':'dica','pega':'pega','ex':'ex'};rnd=random.Random(8112);bag=[]
 def lista(ls):return '<ul>'+''.join(f'<li>{f(x)}</li>' for x in ls)+'</ul>'
+vf=lambda c:'<td style="text-align:center;font-weight:800;color:%s;background:%s">%s</td>'%(('#0B7A43','#E3F6EC' if '*' in c else 'transparent','V') if 'V' in c else ('#C2334B','#FBE3E7' if '*' in c else 'transparent','F'))
 caps=[];cap=None;nq=0
 def fecha():
     global tab,ul
     if tab:
         n=len(tab[0]);assert all(len(r)==n for r in tab),(cap['t'],tab)
-        cap['h'].append('<table><thead><tr>'+''.join(f'<th>{f(c)}</th>' for c in tab[0])+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{f(c)}</td>' for c in r)+'</tr>' for r in tab[1:])+'</tbody></table>');tab=[]
+        cap['h'].append('<table><thead><tr>'+''.join(f'<th>{f(c)}</th>' for c in tab[0])+'</tr></thead><tbody>'+''.join('<tr>'+''.join(vf(c) if K=='raciocinio' and c in('V','F','**V**','**F**') else f'<td>{f(c)}</td>' for c in r)+'</tr>' for r in tab[1:])+'</tbody></table>');tab=[]
     if ul:cap['h'].append(lista(ul));ul=[]
 def fechabox():
     global box
@@ -52,6 +53,7 @@ for l in ''.join(open('/home/claude/w/'+x).read()+'\n' for x in SRC).split('\n')
         if l[0]=='!':q['c']=l[1:];continue
         sys.exit('q? '+l)
     fechabox()
+    if l[0]=='~':fecha();cap['h'].append('<div class="dz" style="text-align:center;margin:8px 0">'+l[1:]+'</div>');continue
     if l.startswith('$ '):
         # bloco de comando: linhas seguidas ficam na mesma caixa
         fecha();a='<div class="cdb" style="'+CD+';background:#EEF3F5;border-left:4px solid #077391;border-radius:6px;padding:8px 10px;margin:6px 0 10px;text-align:left;line-height:1.55">';x=esc(l[2:])

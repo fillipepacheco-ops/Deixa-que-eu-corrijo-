@@ -8,7 +8,7 @@ const TGZ=process.env.MP_TGZ||'https://codeload.github.com/fillipepacheco-ops/De
 let buf;for(let i=0;;i++){try{const r=await fetch(TGZ);if(!r.ok)throw new Error('GitHub: '+r.status);buf=Buffer.from(await r.arrayBuffer());break}catch(e){if(i>4)throw e;await new Promise(k=>setTimeout(k,3000))}}
 await writeFile('ramo.tgz',buf);execSync('mkdir -p ramo && tar -xzf ramo.tgz -C ramo --strip-components=1');
 const B='/v/@'+V+'/',D='public'+B;await mkdir(D,{recursive:true});
-for(const f of ['supabase.js','leitor.js','plano.js','loja.js','sedf.js','sedf_plano.js','concursos.js','capa-pas1.webp','capa-pas2.webp','capa-pas3.webp']){
+for(const f of ['supabase.js','leitor.js','plano.js','loja.js','sedf.js','sedf_plano.js','concursos.js','logica.js','capa-pas1.webp','capa-pas2.webp','capa-pas3.webp']){
   if((await stat('ramo/'+f)).size<5000)throw new Error(f+' veio incompleto');await cp('ramo/'+f,D+f)}
 for(const p of ['capas','livros','comentarios','math','sedf','concursos']){
   await cp('ramo/'+p,D+p,{recursive:true,filter:s=>!s.endsWith('.html')});console.log(p,(await readdir(D+p)).length)}
