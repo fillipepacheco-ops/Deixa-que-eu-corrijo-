@@ -12,7 +12,7 @@ def f(s):
     M=[]
     def g(m):M.append(tex(m[1]));return f'\x01{len(M)-1}\x01'
     s=re.sub(r'\[\[(.+?)\]\]',g,s)
-    s=re.sub(r'(?<![\d.,])(\d[\d.,]*\d|\d) / (\d[\d.,]*\d|\d)',lambda m:g([0,r'\dfrac{%s}{%s}'%tuple(x.replace('.','{.}').replace(',','{,}') for x in m.groups())]),s)
+    s=re.sub(r'(?<![\d.,])(\d[\d.,]*\d|\d) / (\d[\d.,]*\d|\d)',lambda m:g([0,r'\dfrac{\text{%s}}{\text{%s}}'%m.groups()]),s)
     return re.sub('\x01(\\d+)\x01',lambda m:M[int(m[1])],f0(s))
 def f0(s):
     s=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',esc(s));s=re.sub(r'(?<![\w*])\*([^*]+?)\*(?!\w)',r'<em>\1</em>',s)
