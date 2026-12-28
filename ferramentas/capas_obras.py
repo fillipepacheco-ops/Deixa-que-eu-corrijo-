@@ -630,6 +630,23 @@ def bras35_():
     return P('M-150 230 Q-150 70 -70 56 H70 Q150 70 150 230Z', '#2c2842') + P('M-34 54 H34 L16 190 H-16Z', '#fff') + ''.join(P(f'M{e*36} 52 L{e*74} 64 L{e*30} 200 L{e*6} 170Z', '#201c32') + P(f'M0 78 L{e*36} 60 V98Z', '#b02a48') for e in (-1, 1)) + C(-92, 112, 15, '#fff') + C(-92, 112, 6, '#F9D23C') + '<rect x="-24" y="20" width="48" height="44" rx="12" fill="#a9b6b4"/>' + f'<ellipse cx="0" cy="-30" rx="78" ry="86" fill="{sk}"/>' + ''.join(f'<ellipse cx="{e*74}" cy="-16" rx="17" ry="42" fill="{hc}"/>' + f'<ellipse cx="{e*30}" cy="-34" rx="17" ry="15" fill="#fff"/>' + C(e * 30 + 5, -32, 8, '#0a141e') + P(f'M0 0 Q{e*26} -6 {e*56} -18 Q{e*40} 16 0 10Z', hc) for e in (-1, 1)) + L('M-50 -60 H-14', '#787c8a', 9) + L('M12 -72 Q34 -84 52 -68', '#787c8a', 9) + L('M-46 -44 H-14', '#a9b6b4', 9) + L('M4 -26 L14 -8 L0 -6', '#a9b6b4', 6) + L('M-18 26 Q10 34 32 16', '#0a141e', 6) + '<ellipse cx="0" cy="-96" rx="122" ry="20" fill="#18141f"/>' + P('M-74 -98 L-82 -238 H82 L74 -98Z', '#26203a') + '<ellipse cx="0" cy="-238" rx="82" ry="14" fill="#3a3354"/>' + P('M-75 -104 L-77 -138 H77 L75 -104Z', '#b02a48')
 def lap35_(l='1869'): return '<rect x="-96" y="-250" width="192" height="250" rx="86" fill="#9696ac"/><rect x="-96" y="-120" width="192" height="120" fill="#9696ac"/><rect x="-118" y="-24" width="236" height="34" rx="6" fill="#74748c"/>' + L('M0 -214V-150M-24 -192H24', '#5c5c76', 12) + f'<text x="0" y="-76" text-anchor="middle" font-family="Anton" font-size="54" fill="#281c28">{l}</text>'
 def noite35_(y=430): return estrelas(120, '#e8dcff') + C(1010, 130, 116, '#f6eed4', 'opacity=".16"') + C(1010, 130, 84, '#f6eed4') + P(f'M-400 {y} L200 {y-70} L520 {y-20} L700 {y-130} L960 {y-30} L1700 {y-60} V760 H-400Z', '#3a2a5c') + P(f'M-400 {y+20} H1700 V760 H-400Z', '#1c2a38')
+# ---------- A Cartomante (PAS 2): cartomante, baralho, bilhete e casa ----------
+def cart36_(num='', des='', verso=False):
+    """carta de baralho (centro em 0,0; 150 x 220)"""
+    if verso: return '<rect x="-75" y="-110" width="150" height="220" rx="14" fill="#6e183a" stroke="#faf0d8" stroke-width="7"/><rect x="-58" y="-93" width="116" height="186" rx="8" fill="none" stroke="#ecbe5c" stroke-width="4"/>' + ''.join(P(f'M{x} {y-20} L{x+18} {y} L{x} {y+20} L{x-18} {y}Z', 'none', 'stroke="#ecbe5c" stroke-width="4"') for x in (-28, 28) for y in (-56, 0, 56))
+    return '<rect x="-75" y="-110" width="150" height="220" rx="14" fill="#faf0d8" stroke="#6e183a" stroke-width="7"/>' + f'<text x="0" y="-62" text-anchor="middle" font-family="Anton" font-size="36" fill="#6e183a">{num}</text>' + des
+def olho36_(): return P('M-54 8 Q0 -48 54 8 Q0 60 -54 8Z', '#fff', 'stroke="#125456" stroke-width="7"') + C(0, 7, 23, '#1c8076') + C(0, 7, 10, '#0a141e') + C(6, 0, 4, '#fff') + ''.join(L(f'M{x*.8:.0f} {-32 - (1-abs(x)/50)*12:.0f} L{x} {-50 - (1-abs(x)/50)*14:.0f}', '#ecbe5c', 6) for x in (-44, -15, 15, 44))
+def cartom36_():
+    """a cartomante, com xale e colar (centro no peito; desenho nosso)"""
+    sk, hc = '#cea078', '#1c141e'
+    s = P('M-74 -40 Q-92 20 -78 62 H78 Q92 20 74 -40Z', hc) + P('M-150 230 Q-150 70 -70 48 H70 Q150 70 150 230Z', '#681f40') + P('M-104 70 Q0 30 104 70 L70 130 L0 190 L-70 130Z', '#1c8076') + ''.join(L(f'M{x} {150 - abs(x)*.55:.0f} v20', '#ecbe5c', 5) for x in (-60, -40, -20, 0, 20, 40, 60))
+    s += '<rect x="-22" y="14" width="44" height="44" rx="12" fill="#b08660"/>' + ''.join(C(round(46 * math.cos(a)), round(54 + 26 * math.sin(a)), 8, '#ecbe5c') for a in (.2, .65, 1.1, 1.57, 2.04, 2.5, 2.94)) + f'<ellipse cx="0" cy="-40" rx="70" ry="80" fill="{sk}"/>' + P('M-72 -30 Q-78 -126 0 -128 Q78 -126 72 -30 Q54 -86 0 -94 Q-54 -86 -72 -30Z', hc) + P('M-72 -92 Q0 -146 72 -92 L70 -76 Q0 -122 -70 -76Z', '#b02a48')
+    s += ''.join(f'<ellipse cx="{e*28}" cy="-38" rx="17" ry="12" fill="#fff"/>' + C(e * 28 + 5, -37, 8, '#0a141e') + L(f'M{e*28-20} {-60 - (e<0)*0} Q{e*28} {-76 if e > 0 else -70} {e*28+20} {-60}', hc, 7) + C(e * 72, 2, 11, 'none', 'stroke="#ecbe5c" stroke-width="6"') for e in (-1, 1)) + L('M2 -28 L10 -8 L-2 -5', '#a07850', 6) + L('M-18 16 Q6 24 28 8', '#7a2430', 7)
+    return s
+def bilh36_(): return '<rect x="-96" y="-60" width="192" height="120" rx="6" fill="#faf0d8" stroke="#d8c090" stroke-width="5"/><text x="0" y="-4" text-anchor="middle" font-family="Poppins" font-style="italic" font-weight="600" font-size="28" fill="#281c28">Vem já, já...</text>' + L('M10 36 q8 -12 16 0 t16 0 t16 0', '#b02a48', 5)
+def sala36_(y=430):
+    v = lambda x: '<rect x="%d" y="%d" width="34" height="110" rx="6" fill="#f6ead0"/>' % (x - 17, y - 90) + C(x, y - 128, 60, '#ffce40', 'opacity=".22"') + P(f'M{x} {y-160} Q{x+22} {y-120} {x} {y-100} Q{x-22} {y-120} {x} {y-160}Z', '#ff9a30') + P(f'M{x} {y-138} Q{x+10} {y-116} {x} {y-104} Q{x-10} {y-116} {x} {y-138}Z', '#fff0a0')
+    return estrelas(70, '#ecbe5c') + P(f'M-400 {y+10} Q440 {y-110} 1700 {y+10} V760 H-400Z', '#125456') + L(f'M-400 {y+10} Q440 {y-110} 1700 {y+10}', '#ecbe5c', 5) + v(1210) + v(262)
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -975,6 +992,11 @@ OBRAS = {
   tras=lambda: noite35_(),
   frentev=lambda: G(caix35_(), 346, 376, .58) + G(bras35_(), 346, 386, .53) + G(lap35_(), 912, 500, .74) + G(borb35_(), 900, 262, .72, 14),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#1a1630') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(caix35_(), 404, 222, .78) + G(bras35_(), 404, 240, .72) + G(lap35_(), 604, 336, .52) + G(borb35_(), 596, 104, .66, 14)),
+ 'a-cartomante': dict(etapa=2, t=['A CARTOMANTE'], z=132, lhh=1.14, zv=176, lh=1.14, sub='MACHADO DE ASSIS', bg='linear-gradient(#260a2c,#6a1a4c)',
+  trasv=lambda: sala36_(330),
+  tras=lambda: sala36_(),
+  frentev=lambda: G(cartom36_(), 346, 372, .62) + G(cart36_(verso=True), 872, 285, .72, -8) + G(cart36_('V', olho36_()), 950, 300, .84, 8) + G(bilh36_(), 905, 440, .78, -7),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#125456') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(cartom36_(), 390, 226, .84) + G(cart36_(verso=True), 570, 124, .7, -10) + G(cart36_('V', olho36_()), 628, 140, .8, 9) + G(bilh36_(), 592, 296, .74, -7)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
