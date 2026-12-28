@@ -619,6 +619,17 @@ def bobo34_():
     s += '<ellipse cx="0" cy="-80" rx="45" ry="50" fill="#fbf9f7"/>' + C(-17, -82, 7, '#14101c') + C(17, -82, 7, '#14101c') + L('M-28 -100 L-10 -106 M28 -100 L10 -106', '#14101c', 5) + L('M-16 -46 Q0 -60 16 -46', '#14101c', 5) + P('M-21 -74 l6 14 l-6 14 l-6 -14Z', '#14101c')
     return fio + cz + s
 def cel34_(): return '<rect x="-46" y="-78" width="92" height="156" rx="16" fill="#e6e8f2"/><rect x="-39" y="-70" width="78" height="140" rx="10" fill="#1a1430"/>' + ''.join(f'<rect x="-32" y="{-58+34*k}" width="64" height="25" rx="8" fill="#fff"/>' + C(-20, -45 + 34 * k, 8, c) + C(26, -56 + 34 * k, 9, '#ee4248') for k, c in enumerate(('#ffce40', '#fa82a0', '#40c4e0', '#cea0fa')))
+# ---------- Memórias póstumas de Brás Cubas (PAS 2) ----------
+def borb35_(c='#1b1524', b='#F9D23C'): return ''.join(P(f'M{e*5} -8 L{e*40} -56 L{e*84} -58 L{e*88} -26 L{e*58} 2 L{e*6} 6Z', c) + P(f'M{e*5} 4 L{e*56} 8 L{e*62} 40 L{e*38} 60 L{e*8} 26Z', c) + C(e * 66, -40, 8, b) + C(e * 44, 34, 7, b) + L(f'M{e*2} -26 L{e*20} -60', c, 4) for e in (-1, 1)) + '<ellipse rx="7" ry="32" fill="#0c0814"/>'
+def caix35_():
+    p = 'M-96 -230 H96 L146 -110 L104 230 H-104 L-146 -110Z'
+    return P(p, '#3c1f1a', 'stroke="#3c1f1a" stroke-width="26" stroke-linejoin="round"') + P(p, '#7a2238') + ''.join(L(f'M{x} -216 V222', '#92304a', 6) for x in (-70, -35, 0, 35, 70))
+def bras35_():
+    """o defunto autor: cartola, bigodes grisalhos e sorriso torto (desenho nosso)"""
+    sk, hc = '#ced8d6', '#a8acb8'
+    return P('M-150 230 Q-150 70 -70 56 H70 Q150 70 150 230Z', '#2c2842') + P('M-34 54 H34 L16 190 H-16Z', '#fff') + ''.join(P(f'M{e*36} 52 L{e*74} 64 L{e*30} 200 L{e*6} 170Z', '#201c32') + P(f'M0 78 L{e*36} 60 V98Z', '#b02a48') for e in (-1, 1)) + C(-92, 112, 15, '#fff') + C(-92, 112, 6, '#F9D23C') + '<rect x="-24" y="20" width="48" height="44" rx="12" fill="#a9b6b4"/>' + f'<ellipse cx="0" cy="-30" rx="78" ry="86" fill="{sk}"/>' + ''.join(f'<ellipse cx="{e*74}" cy="-16" rx="17" ry="42" fill="{hc}"/>' + f'<ellipse cx="{e*30}" cy="-34" rx="17" ry="15" fill="#fff"/>' + C(e * 30 + 5, -32, 8, '#0a141e') + P(f'M0 0 Q{e*26} -6 {e*56} -18 Q{e*40} 16 0 10Z', hc) for e in (-1, 1)) + L('M-50 -60 H-14', '#787c8a', 9) + L('M12 -72 Q34 -84 52 -68', '#787c8a', 9) + L('M-46 -44 H-14', '#a9b6b4', 9) + L('M4 -26 L14 -8 L0 -6', '#a9b6b4', 6) + L('M-18 26 Q10 34 32 16', '#0a141e', 6) + '<ellipse cx="0" cy="-96" rx="122" ry="20" fill="#18141f"/>' + P('M-74 -98 L-82 -238 H82 L74 -98Z', '#26203a') + '<ellipse cx="0" cy="-238" rx="82" ry="14" fill="#3a3354"/>' + P('M-75 -104 L-77 -138 H77 L75 -104Z', '#b02a48')
+def lap35_(l='1869'): return '<rect x="-96" y="-250" width="192" height="250" rx="86" fill="#9696ac"/><rect x="-96" y="-120" width="192" height="120" fill="#9696ac"/><rect x="-118" y="-24" width="236" height="34" rx="6" fill="#74748c"/>' + L('M0 -214V-150M-24 -192H24', '#5c5c76', 12) + f'<text x="0" y="-76" text-anchor="middle" font-family="Anton" font-size="54" fill="#281c28">{l}</text>'
+def noite35_(y=430): return estrelas(120, '#e8dcff') + C(1010, 130, 116, '#f6eed4', 'opacity=".16"') + C(1010, 130, 84, '#f6eed4') + P(f'M-400 {y} L200 {y-70} L520 {y-20} L700 {y-130} L960 {y-30} L1700 {y-60} V760 H-400Z', '#3a2a5c') + P(f'M-400 {y+20} H1700 V760 H-400Z', '#1c2a38')
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -959,6 +970,11 @@ OBRAS = {
   tras=lambda: tenda34_(),
   frentev=lambda: G(bobo34_(), 330, 400, .74) + G(mestre34_(), 920, 350, .78) + G(cel34_(), 780, 520, .8, 10),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#24101e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(mestre34_(), 372, 232, .78) + G(bobo34_(), 622, 242, .72)),
+ 'bras-cubas': dict(etapa=2, t=['MEMÓRIAS PÓSTUMAS', 'DE BRÁS CUBAS'], z=82, lhh=1.24, zv=114, lh=1.18, sub='MACHADO DE ASSIS', bg='linear-gradient(#14123c,#6a4684)',
+  trasv=lambda: noite35_(300),
+  tras=lambda: noite35_(),
+  frentev=lambda: G(caix35_(), 346, 376, .58) + G(bras35_(), 346, 386, .53) + G(lap35_(), 912, 500, .74) + G(borb35_(), 900, 262, .72, 14),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#1a1630') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(caix35_(), 404, 222, .78) + G(bras35_(), 404, 240, .72) + G(lap35_(), 604, 336, .52) + G(borb35_(), 596, 104, .66, 14)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
