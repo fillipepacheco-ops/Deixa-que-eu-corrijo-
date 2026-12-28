@@ -544,6 +544,15 @@ def prat28_(q=6, tal=1):
     return C(8, 12, 202, '#000', 'opacity=".35"') + C(0, 0, 200, '#f0eee8') + C(0, 0, 148, '#fbfaf6', 'stroke="#ded8d0" stroke-width="4"') + L('M-160 -70 A175 175 0 0 1 -70 -160', '#fff', 10) + ''.join(por[:q]) + t
 def xad28_(c='#8a2a40'): return ''.join(f'<rect x="{x}" y="-900" width="90" height="2400" fill="{c}" opacity=".5"/>' for x in range(-400, 1700, 180)) + ''.join(f'<rect x="-400" y="{y}" width="2200" height="90" fill="{c}" opacity=".5"/>' for y in range(-900, 1400, 180))
 # Amazônia sem garimpo (PAS 2): mata refletida no rio, gota de mercúrio com rosto e tucunaré com pontos de mercúrio
+# O canto do Piaga (PAS 2): navio-monstro (nau30_), pajé com maracá (paje30_), noite com estrelas e mar (mar30_)
+def nau30_():
+    v = lambda x, h, w: L(f'M{x} -40V{-h}', '#5a3a26', 13) + L(f'M{x} {-h*.95:.0f}l-34 -26M{x} {-h*.95:.0f}l34 -28M{x} {-h*.88:.0f}l-46 -12', '#5a3a26', 7) + P(f'M{x-w} {-h*.84:.0f} H{x+w} Q{x+w+40} {-h*.5:.0f} {x+w} -76 H{x-w} Q{x-w+40} {-h*.5:.0f} {x-w} {-h*.84:.0f}Z', '#eef2fb') + ''.join(L(f'M{x+a} {-h*.82:.0f}Q{x+a+38} {-h*.5:.0f} {x+a} -80', '#c3cbdc', 3) for a in (-w * .4, w * .3))
+    return v(-128, 270, 58) + v(0, 350, 72) + v(136, 280, 58) + P('M-240 -70 L-190 -48 H180 L226 -80 L276 -90 L236 14 Q210 62 160 64 H-160 Q-212 60 -224 10Z', '#15121c', 'stroke="#4a4560" stroke-width="4"') + L('M-206 -18H226M-200 10H216', '#3a354c', 4) + P('M118 -34 L166 -14 L126 2Z M232 -40 L186 -14 L226 0Z', '#ff4a2e') + ''.join(P(f'M{x} 20h26l-13 28Z', '#fff') for x in (112, 142, 172, 202))
+def paje30_():
+    pe = ''.join(f'<g transform="rotate({a})"><path d="M0 -60 L15 {-96 if k % 2 else -112} L0 {-150 if k % 2 else -178} L-15 {-96 if k % 2 else -112}Z" fill="{c}" stroke="#071420" stroke-width="3"/></g>' for k, (a, c) in enumerate(zip(range(-75, 76, 25), ('#e0362f', '#ffce40', '#2f7bd0', '#e0362f', '#ffce40', '#2f7bd0', '#e0362f'))))
+    mar = G(L('M0 0V120', '#7a5234', 15) + '<ellipse cx="0" cy="-34" rx="46" ry="56" fill="#d9923f" stroke="#071420" stroke-width="4"/>' + L('M-43 -34H43', '#e0362f', 11) + C(-16, -62, 5, '#2b1c0e') + C(0, -62, 5, '#2b1c0e') + C(16, -62, 5, '#2b1c0e'), 176, -150, 1, 16)
+    return G(pe, 0, -110) + P('M-70 -118 L-84 10 L-48 44 H48 L84 10 L70 -118Z', '#cfcfd8') + P('M-30 -30H30L56 4L140 26Q168 40 176 96L186 210H-186L-176 96Q-168 40 -140 26L-56 4Z', '#a5653f') + L('M128 60L186 -20L170 -76', '#a5653f', 42) + mar + C(166, -80, 25, '#a5653f') + '<ellipse cx="0" cy="-84" rx="58" ry="72" fill="#a5653f"/>' + P('M-60 -74 Q-64 -150 0 -154 Q64 -150 60 -74 Q48 -118 0 -122 Q-48 -118 -60 -74Z', '#cfcfd8') + L('M-60 -112 Q0 -160 60 -112', '#ecdcb8', 16) + ''.join(f'<ellipse cx="{e*24}" cy="-84" rx="17" ry="15" fill="#fff"/>' + C(e * 24 + 2, -84, 8, '#071420') + L(f'M{e*10} {-112+6}L{e*40} {-104+4}', '#e6e6ec', 7) for e in (-1, 1)) + L('M-46 -62H-14M14 -62H46', '#d02a26', 12) + L('M-40 -46V-26M-26 -46V-28M40 -46V-26M26 -46V-28', '#d02a26', 5) + '<ellipse cx="0" cy="-34" rx="14" ry="17" fill="#4a1414"/>' + L('M-52 24 Q0 78 52 24', '#ecdcb8', 11, 'stroke-dasharray="1 17"') + L('M-76 30 Q0 128 76 30', '#d02a26', 12, 'stroke-dasharray="1 19"') + L('M-40 100L-90 130M40 100L90 130', '#d02a26', 8)
+def mar30_(y=350): return estrelas(70) + C(330, 90, 46, '#d8302c') + C(330, 90, 62, '#d8302c', 'opacity=".25"') + ''.join(P(f'M-400 {y+52*k} ' + 'q45 -16 90 0 t90 0 ' * 12 + 'V900 H-400Z', c) for k, c in enumerate(('#1c5f7c', '#164c68', '#103a54', '#0b2a40')))
 def mata29_(y0=330):
     r = random.Random(5); s = ''
     for c, a, z in (('#2c7a5c', 200, 46), ('#1c5f48', 150, 62), ('#114636', 96, 78)):
@@ -868,6 +877,11 @@ OBRAS = {
   tras=lambda: mata29_(),
   frentev=lambda: G(tucu29_(), 868, 418, .54, -5) + G(gota29_(), 356, 400, .62),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#06202e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(tucu29_(), 556, 170, .6, -5) + G(gota29_(), 312, 158, .66)),
+ 'canto-do-piaga': dict(etapa=2, t=['O CANTO', 'DO PIAGA'], z=114, zv=158, lh=1.04, sub='GONÇALVES DIAS', bg='linear-gradient(#0c1040,#33255e 48%,#0b2a40 49%)',
+  trasv=lambda: mar30_(300),
+  tras=lambda: mar30_() + '',
+  frentev=lambda: G(nau30_(), 360, 420, .56) + G(paje30_(), 868, 372, .62),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0b2034') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(nau30_(), 582, 236, .5) + G(paje30_(), 356, 196, .64)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
