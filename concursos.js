@@ -9,7 +9,7 @@ const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DIA=['Domingo','Segunda',
 const hoje=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
 const dm=s=>s.slice(8)+'/'+s.slice(5,7),pl=(n,a,b)=>n+' '+(n===1?a:b),tmp=m=>m>=60?`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,'0'):''}`:m+' min';
 const SETA='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-let vivo=true,B=null,UN={},Q={},F={},A={b:{}},carga=null,erro=false,TELA='hub',ABA='hoje',EST=null,CONF={},RAS={},TS=null,TB=null,ocup=false,VOLTAR=0,PV=null,ZERA=false;
+let vivo=true,B=null,UN={},Q={},RQ={},F={},A={b:{}},carga=null,erro=false,TELA='hub',ABA='hoje',EST=null,CONF={},RAS={},TS=null,TB=null,ocup=false,VOLTAR=0,PV=null,ZERA=false;
 
 /* ---------- plano ---------- */
 /* segunda, quarta e sexta, mais a véspera; os outros dias ficam livres para a SEDF */
@@ -38,7 +38,7 @@ function carregar(){if(carga)return carga;erro=false;return carga=(async()=>{
   const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chave),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   const [b]=await Promise.all([fetch(base+'concursos/bacen.bin').then(r=>{if(!r.ok)throw new Error('bacen.bin');return r.arrayBuffer()}),lerProgresso()]);
   const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)),d=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-  d.us.forEach(u=>{UN[u.id]=u;(u.q||[]).forEach((q,i)=>Q[u.id+'-'+i]={...q,u:u.id})});B=d;livros();if(vivo&&location.hash==='#concursos')render()})().catch(e=>{console.warn(e);carga=null;erro=true;if(vivo&&location.hash==='#concursos')render()})}
+  d.us.forEach(u=>{UN[u.id]=u;(u.q||[]).forEach((q,i)=>Q[u.id+'-'+i]={...q,u:u.id})});d.provas.forEach(x=>x.q.forEach(q=>RQ[x.id+'-'+q[0]]={x,n:q[0],m:q[1],g:q[2],c:q[3],u:q[4],e:q[5],o:q[6]}));B=d;livros();if(vivo&&location.hash==='#concursos')render()})().catch(e=>{console.warn(e);carga=null;erro=true;if(vivo&&location.hash==='#concursos')render()})}
 async function atualizar(){if(!B)return;try{await lerProgresso()}catch(e){console.warn(e)}}
 /* apostilas próprias do concurso: concursos/<nome>.bin, abertas no leitor 3D. A capa e o texto só chegam depois de abrir o BACEN. */
 let LIV=[],lendo=null;
@@ -55,13 +55,24 @@ function ultimas(){const m={};Object.values(F).sort((a,b)=>a.em2<b.em2?-1:1).for
 function escolhe(u){if(u.q)return u.q.map((_,i)=>u.id+'-'+i);if(u.k!=='mix'&&u.k!=='err')return[];
   const m=ultimas(),l=Object.keys(Q).filter(q=>F[Q[q].u]),s=[...u.id].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7),h=q=>[...q].reduce((a,c)=>(a*33+c.charCodeAt(0)+s)%7919,s);
   const errou=l.filter(q=>m[q]===false),resto=l.filter(q=>m[q]!==false).sort((a,b)=>h(a)-h(b));
-  return (u.k==='err'?[...errou.slice(0,30),...resto.slice(0,Math.max(0,20-errou.length))]:[...errou.slice(0,8),...resto].slice(0,30))}
+  return (u.k==='err'?[...errou.slice(0,escolheR(u).length?15:30),...resto.slice(0,Math.max(0,(escolheR(u).length?15:20)-errou.length))]:[...errou.slice(0,8),...resto].slice(0,escolheR(u).length?15:30))}
 const ids=u=>{const g=est(u.id);return g.i<0?escolhe(u):(g.ids?.every(q=>Q[q])?g.ids:g.ids=escolhe(u))};
 const conta=g=>{const v=Object.entries(g.r).filter(([q])=>Q[q]),c=v.filter(([q,r])=>r===Q[q].g).length;return{n:v.length,c,e:v.length-c}};
 const MOT={conteudo:'Não sabia',pegadinha:'Caí na pegadinha',leitura:'Li rápido demais',chute:'Chutei'};
 
+/* questões de provas reais dentro do bloco: até 8 do assunto lido (15 nos treinos, só do que já foi lido). A resposta vale também na aba Provas.
+   Item em B.provas[].q: [número, matéria, gabarito, comentário, bloco, enunciado?, alternativas?]. Sem enunciado, a tela manda abrir o caderno da banca. */
+const pvV=k=>{const q=RQ[k],g=A.pv?.[q.x.id];return g?.ok[q.n]?g.r[q.n]===q.g:null};
+function escolheR(u){const l=Object.keys(RQ),jun=a=>a.sort((a,b)=>B.provas.indexOf(RQ[a].x)-B.provas.indexOf(RQ[b].x)||RQ[a].n-RQ[b].n);
+  if(u.q){const n=l.filter(k=>RQ[k].u===u.id&&pvV(k)==null),f=n.filter(k=>RQ[k].x.b==='FGV'),c=n.filter(k=>RQ[k].x.b!=='FGV'),s=[];while(s.length<8&&(f.length||c.length)){if(f.length)s.push(f.shift());if(c.length&&s.length<8)s.push(c.shift())}return jun(s)}
+  if(u.k!=='mix'&&u.k!=='err')return[];
+  const li=l.filter(k=>F[RQ[k].u]),er=li.filter(k=>pvV(k)===false),no=li.filter(k=>pvV(k)==null),s=u.k==='err'?er.slice(0,15):[];
+  for(let i=0;s.length<15&&no.length;i++)s.push(no.splice((i*7+u.id.length*13)%no.length,1)[0]);return jun(s)}
+const idsR=u=>{const g=est(u.id);return g.i<0?escolheR(u):g.rids||=escolheR(u)};
+const contaR=g=>{const v=Object.entries(g.rr||{}),c=v.filter(([k,r])=>r===RQ[k]?.g).length;return{n:v.length,c,e:v.length-c}};
+
 /* ---------- passos de cada bloco ---------- */
-function passos(u){const g=est(u.id),p=[],q=m=>ids(u).length&&p.push({k:'quest',n:'Questões',min:m});if(g.rev)p.push({k:'rev',n:'Lembrar',min:10});
+function passos(u){const g=est(u.id),p=[],R=idsR(u).length,q=m=>{if(ids(u).length)p.push({k:'quest',n:'Questões',min:R?(u.q?10:30):m});if(R)p.push({k:'real',n:'Prova real',min:u.q?10:30})};if(g.rev)p.push({k:'rev',n:'Lembrar',min:10});
   if(u.q){p.push({k:'ler',n:'Ler',min:40},{k:'pausa',n:'Pausa',min:5});q(15);p.push({k:'ensina',n:'Ensinar',min:10})}
   else if(u.k==='red')p.push({k:'lista',n:'Planejar',min:10,h:'Planeje antes de escrever',tema:u.tema,l:['Escrevi a tese em uma frase','Escolhi dois argumentos, cada um com um fato ou exemplo','Sei como vou concluir, sem repetir a tese']},
     {k:'lista',n:'Escrever',min:55,h:'Escreva à mão, de caneta',tema:u.tema,l:['Entre 20 e 30 linhas','Quatro parágrafos: introdução, dois argumentos e conclusão','Cada parágrafo avança, sem repetir o anterior']},
@@ -119,10 +130,15 @@ function estudo(u){const g=est(),ps=passos(u);if(g.i>=ps.length)g.i=ps.length-1;
     if(!g.cur)c=lb()+`<h1>${z.c} de ${z.n} certas</h1>`+prox();
     else{const q=Q[g.cur],r=g.r[g.cur],m=r!=null,certo=r===q.g;c=lb(`Questão ${l.indexOf(g.cur)+1} de ${l.length}`)+`<div class="card"><div class="small mut" style="font-weight:700">Inédita, no estilo da FGV${u.q?'':' · '+E(UN[q.u].m)}</div><div class="cc-q">${q.e}</div><div class="cc-o">${q.o.map((x,k)=>`<button data-cc="marca" data-v="${k}" ${m?'disabled':''} class="${m?(k===q.g?'ok':k===r?'er':'ap'):''}"><b>${LET[k]}</b><span>${x}</span></button>`).join('')}</div></div>`
       +(m?`<div class="card cc-g"><b class="pl-y">${certo?'Acertou!':`Errou. A certa é a ${LET[q.g]}.`}</b><p>${q.c}</p>${certo?'':`<div class="pl-b">${Object.entries(MOT).map(([k,n])=>`<button class="pill ${g.mot[g.cur]===k?'yel':''}" aria-pressed="${g.mot[g.cur]===k}" data-cc="motivo" data-v="${k}">${n}</button>`).join('')}</div>`}</div><button class="pill yel pl-go" data-cc="segue">${z.n<l.length?'Próxima':'Ver resultado'}</button>`:'')}}
+  else if(p.k==='real'){const l=idsR(u),z=contaR(g);g.rr??={};if(!g.rc||(g.rr[g.rc]&&!g.rv))g.rc=l.find(k=>!g.rr[k]);
+    if(!g.rc)c=lb()+`<h1>${z.c} de ${z.n} certas em provas reais</h1>`+prox();
+    else{const q=RQ[g.rc],r=g.rr[g.rc],ce=q.x.b==='Cespe',ops=ce?['C','E']:[...LET],nm=v=>ce?(v==='C'?'Certo':'Errado'):v;
+      c=lb(`Prova real ${l.indexOf(g.rc)+1} de ${l.length}`)+`<div class="card"><div class="small mut" style="font-weight:700">${E(q.x.b)} · ${E(q.x.t)}</div>${q.e?`<div class="cc-q">${q.e}</div>`:`<h2 style="margin:8px 0 12px">${ce?'Item':'Questão'} ${q.n}</h2>${link(q.x.url,'Abrir o caderno')}<p class="small mut" style="margin:10px 0 14px;text-align:left">Leia ${ce?'o item':'a questão'} ${q.n} no caderno e responda aqui.</p>`}${q.o?`<div class="cc-o">`:'<div class="cc-pl"><div>'}${ops.map((o,k)=>`<button data-cc="real" data-v="${o}" aria-label="${nm(o)}" ${r?'disabled':''} class="${r?(o===q.g?'ok':o===r?'er':'ap'):''}">${q.o?`<b>${o}</b><span>${q.o[k]}</span>`:nm(o)}</button>`).join('')}${q.o?'</div>':'</div></div>'}</div>`
+      +(r?`<div class="card cc-g"><b class="pl-y">${r===q.g?'Acertou!':`Errou. Gabarito oficial: ${nm(q.g)}.`}</b><p>${q.c}</p></div><button class="pill yel pl-go" data-cc="rsegue">${z.n<l.length?'Próxima':'Ver resultado'}</button>`:'')}}
   else if(p.k==='ensina')c=lb()+`<h1>${E(u.f)}</h1><p>Escreva como se explicasse para um colega que vai fazer a mesma prova.</p><textarea class="pl-t" data-ens="1" maxlength="8000" aria-label="Sua explicação" style="min-height:170px">${E(g.txt)}</textarea>`+prox();
   else if(p.k==='lista')c=lb()+`<h1>${p.h}</h1>${p.tema?`<div class="card yel"><b style="font-size:17px;line-height:1.5">${E(p.tema)}</b></div>`:''}<div class="pl-ch">${p.l.map((x,j)=>{const on=g.chk[g.i+'-'+j];return `<button data-cc="chk" data-v="${g.i}-${j}" aria-pressed="${!!on}" class="${on?'on':''}"><i></i><span>${E(x)}</span></button>`}).join('')}</div>`+prox();
   else if(p.k==='folha')c=lb()+`<h1>Uma pergunta por bloco</h1><p>Responda de cabeça. Abra só o que travar.</p>${B.us.filter(x=>x.f).map(x=>`<details class="card cc-l"><summary>${E(x.f)}</summary>${resumo(x)}</details>`).join('')}`+prox();
-  else{const z=conta(g);c=lb()+`<h1>Bloco terminado</h1><p>${z.n?`${z.c} de ${z.n} questões certas. `:''}${u.q?'Este assunto volta em 1, 7 e 30 dias, nos seus dias de BACEN.':''}</p><button class="pill yel pl-go" data-cc="conclui">Salvar e concluir</button>`}
+  else{const z=conta(g),y=contaR(g);c=lb()+`<h1>Bloco terminado</h1><p>${z.n?`${z.c} de ${z.n} questões certas. `:''}${y.n?`Em provas reais, ${y.c} de ${y.n}. `:''}${u.q?'Este assunto volta em 1, 7 e 30 dias, nos seus dias de BACEN.':''}</p><button class="pill yel pl-go" data-cc="conclui">Salvar e concluir</button>`}
   return `<div class="pl-f1"><button class="pill" data-cc="sai">Sair</button><div class="pl-pg" role="img" aria-label="Passo ${g.i+1} de ${ps.length}">${ps.map((_,k)=>`<i class="${k<g.i?'ok':k===g.i?'at':''}"></i>`).join('')}</div><span class="pl-clk" role="timer" aria-label="Tempo deste passo"></span></div><div class="pl-in">${c}</div>${g.i?'<button class="pill flat" data-cc="ant" style="width:100%;margin-top:14px">Voltar um passo</button>':''}`}
 
 function bate(){const g=EST&&A.b[EST],u=g&&acha(EST);if(!u||g.i<0||!g.t0)return;const p=passos(u)[g.i];if(!p)return;const s=Math.round(p.min*60-(Date.now()-g.t0)/1000);document.querySelectorAll('.pl-clk').forEach(e=>{e.textContent=s<=0?'Tempo!':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');e.classList.toggle('z',s<=0)})}
@@ -153,18 +169,20 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-cc]');if(
   if(k==='confere')return abreApostila(UN[id],{rot:'Voltar'});
   const u=EST&&acha(EST),g=u&&est();
   if(u){const ps=passos(u),p=ps[g.i];
-    if(k==='vai'){g.ids=escolhe(u);return passo(0)}if(k==='ant')return passo(Math.max(0,g.i-1));
+    if(k==='vai'){g.ids=escolhe(u);g.rids=escolheR(u);return passo(0)}if(k==='ant')return passo(Math.max(0,g.i-1));
     if(k==='prox'){if(p.k==='ensina'&&g.txt.trim().length<20)return toast('Escreva pelo menos uma frase completa.');return passo(Math.min(ps.length-1,g.i+1))}
     if(k==='apostila')return abreApostila(u,{pos:g.leu?0:g.pg||0,rot:'Terminei de ler',em:n=>{g.pg=n;guarda()},fim:()=>{g.leu=1;guarda();render()}});
     if(k==='livro')return abreSedf('sedf-'+b.dataset.l,v);
     if(k==='marca'){if(g.r[g.cur]!=null)return;g.r[g.cur]=+v;g.ver=1;guarda();return render()}
     if(k==='motivo'){g.mot[g.cur]=v;guarda();return render()}
     if(k==='segue'){g.cur=null;g.ver=0;guarda();return cima()}
+    if(k==='real'){const q=RQ[g.rc];if(!q||g.rr[g.rc])return;g.rr[g.rc]=v;g.rv=1;const h=pvE(q.x.id);h.r[q.n]=v;h.ok[q.n]=1;guarda();return render()}
+    if(k==='rsegue'){g.rc=null;g.rv=0;guarda();return cima()}
     if(k==='chk'){g.chk[v]=!g.chk[v];guarda();return render()}}
   if(ocup)return;ocup=true;b.disabled=true;
   try{
     if(k==='rev'){const h=hoje();ok(await sb.from('concurso_revisoes').insert({user_id:uid,concurso:CC,item_id:id,feito_em:h,resultado:v,resposta:(RAS[id]||'').trim()}));F[id].hist.push({data:h,r:v});delete RAS[id];delete CONF[id];cima()}
-    if(k==='conclui'&&u){const z=conta(g),mot={};Object.values(g.mot).forEach(x=>mot[x]=(mot[x]||0)+1);
+    if(k==='conclui'&&u){const z=conta(g),y=contaR(g),mot={};z.c+=y.c;z.e+=y.e;Object.values(g.mot).forEach(x=>mot[x]=(mot[x]||0)+1);
       const row={user_id:uid,concurso:CC,item_id:u.id,feito_em:hoje(),tipo:u.k||'conteudo',materia:u.m,titulo:u.t,certos:z.c,errados:z.e,respostas:g.r,motivos:mot,explicacao:g.txt.trim()},{error}=await sb.from('concurso_feitos').insert(row);
       if(error&&error.code!=='23505')throw error;if(error)await lerProgresso();else F[u.id]=linha({...row,criado_em:new Date().toISOString()});EST=null;ABA='hoje';guarda();toast('Bloco concluído!');cima()}
   }catch(x){console.warn(x);toast('Não salvou. Confira a internet e toque de novo.')}finally{ocup=false;b.disabled=false}
