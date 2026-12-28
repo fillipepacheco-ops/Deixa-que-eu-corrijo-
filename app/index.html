@@ -445,9 +445,13 @@ const META=20;
 
 /* ---------- área SEDF (particular): só existe para quem tem linha em sedf_acesso; para os outros, nada muda ---------- */
 let SEDF=null;
-function fechaSedf(){SEDF?.sair();SEDF=null;delete V.sedf}
+let CONC=null; /* Meus Concursos: entrada com um cartão por concurso (concursos.js) */
+function fechaSedf(){SEDF?.sair();SEDF=null;delete V.sedf;CONC?.sair();CONC=null;delete V.concursos}
+/* a apostila da SEDF é usada também no BACEN: se ainda não foi carregada nesta sessão, carrega e tenta de novo */
+function abreLivroSedf(k,cap,n=0){const L=window.MPLivros;if(!n)SEDF?.tela();L.abrir(k,null,{so:[cap],rot:'Voltar ao bloco'});if(L.aberto())return;if(!n)toast('Abrindo a apostila…');if(n<25&&S.route==='concursos')setTimeout(()=>abreLivroSedf(k,cap,n+1),400);else toast('A apostila não abriu. Confira a internet.')}
 async function ligaSedf(){try{const {data}=await sb.from('sedf_acesso').select('chave').eq('user_id',S.user.id).maybeSingle();if(!data)return;
-  const m=await import('%%MPBASE%%sedf.js');fechaSedf();SEDF=m.default({uid:S.user.id,retorno:VOLTA,sb,app,base:'%%MPBASE%%',chave:data.chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC});V.sedf=SEDF.tela}catch(e){console.warn(e)}}
+  const m=await import('%%MPBASE%%sedf.js');fechaSedf();SEDF=m.default({uid:S.user.id,retorno:VOLTA,sb,app,base:'%%MPBASE%%',chave:data.chave,esc,store,render,esfera,donutMulti,legend,hbars,clock,toast,SVG,IC});V.sedf=SEDF.tela;
+  const c=await import('%%MPBASE%%concursos.js').catch(e=>{console.warn(e);return null});if(c&&S.user){CONC=c.default({uid:S.user.id,sb,app,base:'%%MPBASE%%',chave:data.chave,esc,store,render,toast,abreSedf:abreLivroSedf});V.concursos=CONC.tela}}catch(e){console.warn(e)}}
 
 /* ---------- dados do usuário ---------- */
 /* de_novo: atualização pedida na tela. Se a internet falhar, mantém o que já estava carregado. */
@@ -468,7 +472,7 @@ async function loadUser(de_novo){if(!de_novo)fechaSedf();const uid=S.user.id,t0=
   /* resposta dada enquanto os dados chegavam não pode sumir da tela */
   const agora=S.minhas.filter(x=>+new Date(x.criado_em)>=t0&&!m.slice(0,30).some(y=>y.questao===x.questao&&y.acertou===x.acertou));S.minhas=[...agora,...m];
   S.acessos=ac.v;ajustaAcesso();
-  if(isProf()){if(de_novo&&SEDF)await SEDF.atualizar();else{const l=ligaSedf();if(location.hash==='#sedf'||VOLTA?.sedf)await l;else l.then(()=>{if(V.sedf&&S.route==='inicio'&&!digitando())render()})}}
+  if(isProf()){if(de_novo&&SEDF)await Promise.all([SEDF.atualizar(),CONC?.atualizar()]);else{const l=ligaSedf();if(location.hash==='#sedf'||location.hash==='#concursos'||VOLTA?.sedf)await l;else l.then(()=>{if(V.sedf&&S.route==='inicio'&&!digitando())render()})}}
   if(isProf()||LOJA.tem('PAS 1'))await window.MPPlano?.carregar(plp);else window.MPPlano?.limpar();
   PRONTO=true;
   sb.from('perfis').update({ultimo_acesso:new Date().toISOString()}).eq('id',uid).then(()=>{})}
@@ -523,7 +527,7 @@ V.inicio=()=>{const s=stats(),nome=(S.perfil?.nome||'').split(' ')[0],o=obrasPro
 <a href="#questoes" class="pill yel cta">Começar treino ${SETA}</a></div>
 <div class="vts">${!isProf()&&!LOJA.algum()?`
  <a href="#comprar" class="vt l o"><span class="ci">${IC.b}</span><span class="tt"><b>${S.perfil?.suspenso||S.perfil?.excluido_em?'Seu acesso está suspenso':LOJA.venceu()?'Seu acesso terminou':'Escolha o seu curso'}</b><small>${S.perfil?.suspenso||S.perfil?.excluido_em?'Fale com o professor para voltar a estudar':LOJA.venceu()?'Renove para continuar de onde parou':'PAS 1, PAS 2 ou PAS 3: libere as aulas da sua etapa'}</small></span>${SETA}</a>`:''}${V.sedf?`
- <a href="#sedf" class="vt l"><span class="ci">${IC.b}</span><span class="tt"><b>Estudo SEDF</b><small>Plano de hoje, apostilas, questões e simulados</small></span>${SETA}</a>`:''}
+ <a href="${V.concursos?'#concursos':'#sedf'}" class="vt l"><span class="ci">${IC.b}</span><span class="tt"><b>Meus Concursos</b><small>BACEN e SEDF: plano de hoje, matérias e questões</small></span>${SETA}</a>`:''}
  <a href="#questoes" class="vt o"><span class="ci">${IC.q}</span>${DIAG}<span><b>Questões</b><small>${s.hojeOk}/${s.hoje} acertos hoje</small></span></a>
  <a href="#aulas" class="vt"><span class="ci">${IC.v}</span>${DIAG}<span><b>Obras</b><small>${o.done}/${o.tot} concluídas</small></span></a>
  <a href="#biblioteca" class="vt l"><span class="tt"><b>Apostilas</b><small>Livros para folhear, com as questões de cada tema</small></span><span class="caps" aria-hidden="true"><i>PAS<b>1</b></i><i>PAS<b>2</b></i><i>PAS<b>3</b></i></span></a>
@@ -772,7 +776,7 @@ V.professor=()=>{if(!isProf())return `<div class="card empty" style="max-width:4
   if(S.painel==null){loadPainel();}
   const L=Array.isArray(S.painel)?S.painel:[];const tab=S.ptab||'turma';
   const side=`<aside class="card dark pside"><div class="logo" style="color:#fff;padding:0 8px 12px">Mentoria <b style="background:var(--y);color:var(--n)">PAS</b></div>
-<div class="pnav">${V.sedf?'<a href="#sedf">Estudo SEDF</a>':''}${[['turma','Desempenho da turma'],['plano','Planos de estudo'],['aulas','Obras'],['gestao','Gestão']].map(([k,l])=>`<button data-ptab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<a href="#questoes" data-mode="livre">Banco de questões</a><a href="#simulado">Simulados</a><a href="#biblioteca">Apostilas</a></div>
+<div class="pnav">${V.sedf?`<a href="${V.concursos?'#concursos':'#sedf'}">Meus Concursos</a>`:''}${[['turma','Desempenho da turma'],['plano','Planos de estudo'],['aulas','Obras'],['gestao','Gestão']].map(([k,l])=>`<button data-ptab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<a href="#questoes" data-mode="livre">Banco de questões</a><a href="#simulado">Simulados</a><a href="#biblioteca">Apostilas</a></div>
 <div class="pacts"><a href="#inicio" class="pill yel" style="margin-top:12px;width:100%;box-shadow:none">Ver como aluno</a><button class="pill" data-act="sair" style="margin-top:8px;width:100%;background:transparent;">Sair</button></div></aside>`;
   const head=`<div class="row" style="gap:16px;margin-bottom:16px"><div class="ava" style="width:64px;height:64px"><img src="${PHOTO}" alt="Professor"></div><div><div class="eyebrow">Painel do mentor</div><h1 style="font-size:clamp(28px,4vw,42px)">${tab==='turma'?'Desempenho da turma':tab==='plano'?'Planos de estudo':tab==='gestao'?'Gestão':'Obras'}</h1></div></div>`;
   let body='';
