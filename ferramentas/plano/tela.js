@@ -1,5 +1,5 @@
 /* ---------- tela e gravação (Supabase) ---------- */
-let X,sb,S,P=null,C=1,L=null,F={},CFG=null,ERRO='',MSG='',ABA='hoje',RAS={},OCUP=false,AJ=false;
+let X,sb,S,P=null,C=1,L=null,F={},CFG=null,ERRO='',MSG='',ABA='hoje',RAS={},OCUP=false,AJ=false,PREV=false;
 const UN=Object.fromEntries(PLANO_UNIDADES.map(u=>[u.id,u])),E=s=>X.esc(s);
 const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const dm=s=>s.slice(8)+'/'+s.slice(5,7),dma=s=>dm(s)+'/'+s.slice(0,4),mx=(a,b)=>a>b?a:b,TEMPO=['','1h30','3h','4h30'];
@@ -18,15 +18,20 @@ function monta(){const m=monta1(L);C=m.c;P=m.p;porRevisoes(P,F,hojeL(),C)}
 async function tudo(tab,cols,uid){const o=[];for(let i=0;;i+=1000){let q=sb.from(tab).select(cols).order(tab==='plano_revisoes'?'id':'criado_em').order(tab==='plano_revisoes'?'user_id':'item_id').range(i,i+999);if(uid)q=q.eq('user_id',uid);const{data,error}=await q;if(error)throw error;o.push(...data);if(data.length<1000)return o}}
 const CF='user_id,item_id,feito_em,tipo,materia,titulo,obras,pergunta,itens,acertos,duvida,motivos,criado_em',CR='user_id,item_id,feito_em,resultado';
 
-async function carregar(){ERRO='';const uid=S.user.id;if(!vale()){P=null;L=null;return}
-  try{const[c,a,f,r]=await Promise.all([sb.from('plano_config').select('*').eq('etapa','PAS 1').maybeSingle(),sb.from('plano_aluno').select('*').eq('user_id',uid).maybeSingle(),tudo('plano_feitos',CF,uid),tudo('plano_revisoes',CR,uid)]);
+/* busca: só lê, para o app pedir tudo de uma vez na abertura; nunca rejeita (o erro aparece em carregar) */
+const busca=uid=>Promise.all([sb.from('plano_config').select('*').eq('etapa','PAS 1').maybeSingle(),sb.from('plano_aluno').select('*').eq('user_id',uid).maybeSingle(),tudo('plano_feitos',CF,uid),tudo('plano_revisoes',CR,uid)]).catch(erro=>({erro}));
+/* foto e previa: o plano guardado no aparelho só alimenta o cartão do Início; a tela do plano espera os dados novos */
+const foto=()=>P&&L&&!PREV&&!ERRO?{L,F,CFG}:null;
+function previa(x){try{if(!x||!vale())return;L=x.L;F=x.F;CFG=x.CFG;PREV=true;if(hojeL()>=L.prova||atraso(L,F,hojeL())){P=null;return}monta()}catch(e){P=null}}
+async function carregar(pre){ERRO='';const uid=S.user.id;if(!vale()){P=null;L=null;PREV=false;return}
+  try{const q=await(pre||busca(uid));if(q.erro)throw q.erro;const[c,a,f,r]=q;
     if(c.error)throw c.error;if(a.error)throw a.error;if(S.user?.id!==uid)return;
-    CFG=c.data;L=a.data;F=linhas(f,r);const h=hojeL(),pv=provaDe(CFG,h);
+    PREV=false;CFG=c.data;L=a.data;F=linhas(f,r);const h=hojeL(),pv=provaDe(CFG,h);
     if(!L){const d=mx(h,(S.perfil.criado_em||h).slice(0,10));const n=await sb.from('plano_aluno').insert({user_id:uid,compra:h,base:d,prova:pv}).select().single();if(n.error)throw n.error;L=n.data;if(L.compra>L.base)await recalcula('')}
     else if(L.prova!==pv){const ant=L.prova;L.prova=pv;await recalcula(ant<=h?'Novo plano montado para a próxima prova.':`A data da prova mudou para ${dma(pv)} e o plano foi recalculado.`)}
     else if(L.compra>L.base)await recalcula('Plano recalculado a partir da data da sua compra.');
     await confere()}
-  catch(e){console.warn(e);ERRO='Não foi possível carregar o seu plano. Confira a internet e tente de novo.'}}
+  catch(e){PREV=false;console.warn(e);ERRO='Não foi possível carregar o seu plano. Confira a internet e tente de novo.'}}
 
 /* novo ponto de partida: hoje, ou amanhã se já houve tarefa concluída hoje */
 async function recalcula(msg,mud){const h=hojeL(),fh=Object.values(F).some(f=>f.em===h),n={ciclos:L.ciclos,folga:L.folga,prova:L.prova,...mud,ja:jaDe(F),base:mx(L.compra,fh?soma(h,1):h)};
@@ -188,10 +193,10 @@ function intensivo(){if(!P.intensivo)return'';const f={};P.fora.forEach(x=>{cons
 return `<div class="card pl-c" style="margin-bottom:14px"><div class="lbl pl-y">Plano intensivo</div><h2>Pouco tempo? Primeiro, o que mais cai.</h2><p style="margin:0">Em 3h por dia não dá para ver tudo até a prova. Seu plano ficou com os capítulos ligados a cerca de ${P.resumo.cob}% das questões que já caíram, e mais tempo para treinar.</p><details class="pl-m" style="padding:0"><summary>${n===1?'1 bloco ficou':n+' blocos ficaram'} para depois<span class="pl-y">Ver</span></summary><div class="stack">${Object.entries(f).map(([m,l])=>`<div class="small"><b>${E(m)}:</b> ${l.map(E).join('; ')}</div>`).join('')}<p class="small mut" style="margin:0">Eles continuam na estante. Leia se sobrar tempo.</p></div></details><button class="pill" data-pl="carga" data-v="3">Quero ver mais: 4h30 por dia</button></div>`}
 /* antiga: tela "Plano da semana" do professor, que continua igual na aba "Da turma" */
 function tela(antiga){css();if(!vale())return `<div class="card pl-c" style="margin-bottom:14px"><h2>Plano diário em preparação</h2><p style="margin:0">O plano de estudos automático está pronto para o PAS 1. O da sua etapa entra quando as apostilas dela ficarem prontas.</p></div>`+antiga();
-if(EST&&P&&!ERRO){const t=achaT(EST);if(t&&!F[EST])return estudo(t);EST=null}
+if(EST&&P&&!ERRO&&!PREV){const t=achaT(EST);if(t&&!F[EST])return estudo(t);EST=null}
 const top=`<div class="top"><h1 style="font-size:36px">Meu plano</h1></div>`;
 if(ABA==='prof')return top+abas()+antiga();
-if(ERRO||!P)return top+`<div class="card empty"><h2 style="font-size:24px">${ERRO?'O plano não abriu':'Montando o seu plano…'}</h2>${ERRO?`<p>${ERRO}</p><button class="pill yel" data-pl="tenta">Tentar de novo</button>`:''}</div>`+(ERRO?antiga():'');
+if(ERRO||!P||PREV)return top+`<div class="card empty"><h2 style="font-size:24px">${ERRO?'O plano não abriu':'Montando o seu plano…'}</h2>${ERRO?`<p>${ERRO}</p><button class="pill yel" data-pl="tenta">Tentar de novo</button>`:''}</div>`+(ERRO?antiga():'');
 const h=hojeL(),falta=difd(h,L.prova),conf=CFG?.confirmada&&CFG.prova===L.prova,cf=P.fora.filter(x=>x.tipo==='conteudo').length,of=P.fora.length-cf,ja=mapa(jaDe(F)),nU=PLANO_UNIDADES.filter(u=>ja[u.id]).length,nO=PLANO_OBRAS.filter(o=>ja[o.id]).length;
 return top+(MSG?`<div class="card yel pl-av" role="status"><b>${E(MSG)}</b><button class="pill yel" data-pl="ok">Entendi</button></div>`:'')+
 `<div class="pl-g"><div class="pl-lado">${intensivo()}<div class="card pl-c"><div class="pl-n"><div><b>${falta}</b><span>dias até a prova</span></div><div><b>${nU}/${PLANO_UNIDADES.length}</b><span>tarefas de conteúdo</span></div><div><b>${nO}/70</b><span>obras estudadas</span></div></div>${mapaH()}<p class="small mut" style="margin:0">Prova em ${dma(L.prova)}${conf?'':' (previsão, até sair o edital)'}. ${P.intensivo?'':P.fora.length?`Em ${TEMPO[C]} por dia não cabe tudo: ${[cf?(cf===1?'1 tarefa de capítulo que menos cai':cf+' tarefas de capítulos que menos caem'):'',of?(of===1?'1 aula de obra':of+' aulas de obras'):''].filter(Boolean).join(' e ')} ${P.fora.length===1?'ficou':'ficaram'} de fora.`:'Cabem todos os capítulos e todas as obras.'}</p>
@@ -260,6 +265,6 @@ function iniciar(x){X=x;sb=x.sb;S=x.S;
   x.app.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b){e.stopImmediatePropagation();acao(b)}},true);
   x.app.addEventListener('input',e=>{const i=e.target.id||'';if(i.startsWith('plr-'))(RAS.rev??={})[i]=e.target.value;else if(EST&&/^pl-(txt|duv)$/.test(i)){const g=est();g[i.slice(3)]=e.target.value;guarda()}})}
 /* virada do dia com o app aberto */
-let ULT=hojeL();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hojeL()!==ULT){ULT=hojeL();if(S?.user&&P&&!ERRO)confere().then(()=>{if(S.route==='plano'||S.route==='inicio')X.render()}).catch(()=>{})}});
-const limpar=()=>{P=L=null;F={};EST=null;PT=null;MSG='';RAS={};ABA='hoje';ERRO='';AJ=false};
-window.MPPlano={iniciar,depois,carregar,tela,resumo,professor,limpar,relerTurma:()=>{PT=null},css,_:{soma,dsem,difd,espalha,gerarPlano,porRevisoes,proximaRevisao,provaPrevista,cargaIdeal,eIntensivo,PLANO_UNIDADES,PLANO_OBRAS}};
+let ULT=hojeL();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hojeL()!==ULT){ULT=hojeL();if(S?.user&&P&&!ERRO&&!PREV)confere().then(()=>{if(S.route==='plano'||S.route==='inicio')X.render()}).catch(()=>{})}});
+const limpar=()=>{PREV=false;P=L=null;F={};EST=null;PT=null;MSG='';RAS={};ABA='hoje';ERRO='';AJ=false};
+window.MPPlano={iniciar,depois,carregar,busca,foto,previa,tela,resumo,professor,limpar,relerTurma:()=>{PT=null},css,_:{soma,dsem,difd,espalha,gerarPlano,porRevisoes,proximaRevisao,provaPrevista,cargaIdeal,eIntensivo,PLANO_UNIDADES,PLANO_OBRAS}};
