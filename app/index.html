@@ -9,6 +9,16 @@
 <link rel="apple-touch-icon" href="professor.jpg"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Mentoria PAS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+/* Vigia da abertura: se a tela ficar presa em "Carregando", mostra uma saída (com o motivo, para o professor mandar foto). */
+window.MPErro='';addEventListener('error',function(e){if(e.target&&/^(LINK|IMG)$/.test(e.target.tagName))return;if(!window.MPErro)window.MPErro=e.message||('arquivo '+String((e.target&&(e.target.src||e.target.href))||'').split('/').pop())},true);
+addEventListener('unhandledrejection',function(e){if(!window.MPErro)window.MPErro=String((e.reason&&e.reason.message)||e.reason||'')});
+setTimeout(function(){var c=document.getElementById('carrega');if(!c)return;
+c.innerHTML='Está demorando para abrir.<br><button type="button" class="pill yel" style="margin:16px 0" onclick="location.reload()">Tentar de novo</button><br><span style="font-weight:600;font-size:14px">Se continuar, toque nos três pontinhos (•••) e escolha abrir no navegador.</span><br><small id="motivo" style="opacity:.6;font-weight:500;overflow-wrap:anywhere"></small>';
+document.getElementById('motivo').textContent=(window.supabase?'':'sem login · ')+(window.MPLoja?'':'sem loja · ')+(window.MPErro||'').slice(0,120)},12000);
+</script>
+<script src="%%MPBASE%%supabase.js"></script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="%%MPBASE%%leitor.js"></script>
 <script src="%%MPBASE%%plano.js"></script>
 <script src="%%MPBASE%%loja.js"></script>
@@ -337,14 +347,20 @@ body.entrada .app>:not(.bv):not(.logo){max-width:600px;margin-left:auto!importan
 </style>
 </head>
 <body>
-<div class="app" id="app"><p style="padding:40px 0;text-align:center;font-weight:800">Carregando a Mentoria…</p></div>
+<div class="app" id="app"><p id="carrega" style="padding:40px 0;text-align:center;font-weight:800">Carregando a Mentoria…</p></div>
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+const { createClient }=window.supabase;
 const SUPA_URL='https://uhnslcxmvykrertwxpvk.supabase.co', SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVobnNsY3htdnlrcmVydHd4cHZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mzk1MDMsImV4cCI6MjExMjIxNTUwM30.HOvgJeWfu-jav14QuIUfh6qB2mV8KFnjifQnOl7HP1A';
 const RAW='https://raw.githubusercontent.com/fillipepacheco-ops/Deixa-que-eu-corrijo-/main';
 const PHOTO='professor.jpg';
-const sb=createClient(SUPA_URL,SUPA_KEY);
+/* A trava entre abas (navigator.locks) pode nunca responder em navegador de aplicativo, como o do Instagram: lá não usa; nos outros, espera no máximo 4 s. */
+const EM_APP=/Instagram|FBAN|FBAV|musical_ly|TikTok|BytedanceWebview/i.test(navigator.userAgent);
+const trava=(nome,t,fn)=>{if(EM_APP||!navigator.locks?.request)return fn();
+  if(t===0)return navigator.locks.request(nome,{ifAvailable:true},l=>{if(l)return fn();const e=new Error('trava ocupada');e.isAcquireTimeout=true;throw e});
+  return new Promise((ok,no)=>{let foi=false;const vai=()=>{if(foi)return;foi=true;clearTimeout(tm);return Promise.resolve().then(fn).then(ok,no)},tm=setTimeout(vai,4000);
+    navigator.locks.request(nome,vai).catch(vai)})};
+const sb=createClient(SUPA_URL,SUPA_KEY,{auth:{lock:trava}});
 const app=document.getElementById('app'),tabs=document.getElementById('tabs');
 const S={user:null,perfil:null,banco:null,textos:{},loading:null,loadMsg:'',minhas:[],simulados:[],plano:[],aulas:[],painel:null,conteudos:null,recovery:false};
 const store={get(k,d){try{const v=localStorage.getItem('mpas_'+k);const x=v?JSON.parse(v):null;return x??d}catch(e){return d}},set(k,v){try{localStorage.setItem('mpas_'+k,JSON.stringify(v))}catch(e){}}};
@@ -971,6 +987,8 @@ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY')S.recovery=
   if(!u){fechaSedf();window.MPPlano?.limpar();S.perfil=null;S.acessos=null;S.minhas=[];LOJA.reler();render();return}
   if(changed||!booted){booted=true;setTimeout(async()=>{await loadUser();LOJA.depoisDeEntrar();if(isProf()&&!location.hash)location.hash='professor';if(VOLTA?.q&&!S.banco){loadBanco();S.loading?.then(()=>{const q=S.banco?.find(x=>x.i===VOLTA.q);if(q){QCUR=q;QPICK=VOLTA.pick??null;render()}})}render();if(VOLTA?.livro&&!VOLTA.livro.startsWith('sedf-')&&LOJA.algum())window.MPLivros?.abrir(VOLTA.livro)},0)}});
 sb.auth.getSession().then(({data})=>{if(!data.session)render()});
+/* sem resposta do login em 6 s: mostra a página inicial mesmo assim */
+setTimeout(()=>{if(!booted&&!S.user&&document.getElementById('carrega'))render()},6000);
 </script>
 </body>
 </html>
