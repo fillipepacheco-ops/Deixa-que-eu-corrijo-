@@ -562,6 +562,14 @@ def pt29_(x, y, r=11): return C(x, y, r + 3, '#37425c') + C(x, y, r, '#e4ecf8') 
 def gota29_(): return P('M0 -186 C34 -110 96 -56 96 14 A96 96 0 0 1 -96 14 C-96 -56 -34 -110 0 -186Z', '#c3cddb', 'stroke="#0b1c28" stroke-width="9"') + P('M0 -186 C34 -110 96 -56 96 14 A96 96 0 0 1 20 107 C70 60 60 -30 0 -186Z', '#8794ac') + '<ellipse cx="-46" cy="-34" rx="14" ry="34" fill="#fff" transform="rotate(20 -46 -34)"/>' + ''.join(f'<ellipse cx="{d*32}" cy="14" rx="19" ry="23" fill="#fff"/>' + C(d * 32 + 6, 17, 11, '#0a1420') + L(f'M{d*12} -8 L{d*54} -24', '#0a1420', 10) for d in (-1, 1)) + L('M-26 54 Q8 78 34 48', '#0a1420', 8)
 def tucu29_(): return P('M-176 0 L-272 -84 L-248 0 L-272 84Z', '#e9813c') + P('M-120 -66 L-62 -122 L30 -130 L92 -80Z', '#8f8436') + P('M-104 66 L-40 122 L10 74Z', '#e2703a') + P('M218 8 Q170 -62 92 -86 Q0 -100 -106 -70 L-190 -20 V24 L-106 70 Q0 94 100 78 Q176 56 210 28 L164 12Z', '#dcc64a', 'stroke="#0b1c28" stroke-width="8"') + ''.join(P(f'M{x-16} -88 h32 l-10 118 h-14Z', '#4a5636') for x in (-86, 0, 80)) + C(-204, 0, 22, '#f6d060') + C(-204, 0, 14, '#0a1420') + C(140, -26, 21, '#e0483e') + C(142, -26, 12, '#0a1420') + ''.join(pt29_(x, y) for x, y in ((-60, 20), (-34, -10), (-14, 34), (10, 6), (34, 40), (46, -8), (70, 22), (-88, -6), (-44, 50), (4, -34), (28, -42), (-64, -34), (92, 48)))
 
+def lira31_():
+    """lira dourada com a constelação da Lira acesa (centro em 0,0; altura ~400)"""
+    st = lambda x, y, r, c: C(x, y, r * 1.9, c, 'opacity=".28"') + P('M' + ' L'.join(f'{x + (r if j % 2 == 0 else r * .44) * math.sin(j * math.pi / 5):.1f} {y - (r if j % 2 == 0 else r * .44) * math.cos(j * math.pi / 5):.1f}' for j in range(10)) + 'Z', c) + C(x, y, r * .28, '#fff')
+    pt = [(28, -178), (22, -70), (-78, -34), (-124, 172), (-32, 140), (102, -134)]; cs = ('#ee4248', '#40c4e0', '#ffce40', '#ff7a30', '#54c878', '#beb8f0')
+    return P('M-150 230 H150 V-230 H-150Z', 'none') + ''.join(L(f'M{d * 46} 172 C{d * 100} 110 {d * 138} 20 {d * 122} -60 C{d * 112} -120 {d * 84} -150 {d * 112} -196', '#e8b23e', 23) + C(d * 114, -204, 19, '#e8b23e') for d in (-1, 1)) + ''.join(L(f'M{x} -122 L{x * .6:.0f} 164', '#fff0c8', 4) for x in (-50, -30, -10, 10, 30, 50)) + '<rect x="-124" y="-140" width="248" height="24" rx="10" fill="#f2c860"/><ellipse cx="0" cy="192" rx="84" ry="38" fill="#a87a20"/><ellipse cx="0" cy="180" rx="78" ry="31" fill="#e8b23e"/>' + ''.join(L(f'M{pt[a][0]} {pt[a][1]} L{pt[b][0]} {pt[b][1]}', '#a8c0ff', 6) for a, b in ((0, 5), (1, 5), (0, 1), (1, 2), (2, 3), (3, 4), (4, 1))) + ''.join(st(x, y, 25, c) for (x, y), c in zip(pt, cs))
+def noite31_(y0=0):
+    r = random.Random(31); return ''.join(C(r.randint(-400, 1700), r.randint(-560 if y0 else 0, 470), round(r.uniform(1, 3), 1), '#dfe8ff', f'opacity="{r.uniform(.4, 1):.2f}"') for _ in range(260 if y0 else 170)) + P('M-420 560 Q-100 420 240 500 T820 470 T1300 440 T1720 500 V1000 H-420Z', '#3a2c66') + P('M-420 640 Q0 540 420 600 T1100 560 T1720 620 V1000 H-420Z', '#231c4a') + ''.join(C(x, y, 34, '#1c2c48') + C(x - 26, y + 14, 26, '#1c2c48') + C(x + 26, y + 14, 26, '#1c2c48') + L(f'M{x} {y + 20}V{y + 70}', '#141a34', 9) for x, y in ((330, 540), (420, 556), (700, 530), (1180, 510), (1250, 530)))
+luav31 = C(0, 0, 118, '#f6f0dc', 'opacity=".12"') + C(0, 0, 90, '#f6f0dc', 'opacity=".18"') + C(0, 0, 66, '#f6f0dc') + C(-24, -20, 13, '#d9d4d2') + C(22, 12, 16, '#d9d4d2') + C(2, 38, 8, '#d9d4d2') + C(28, -34, 8, '#d9d4d2')
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -882,6 +890,11 @@ OBRAS = {
   tras=lambda: mar30_() + '',
   frentev=lambda: G(nau30_(), 360, 420, .56) + G(paje30_(), 868, 372, .62),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0b2034') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(nau30_(), 582, 236, .5) + G(paje30_(), 356, 196, .64)),
+ 'lembranca-de-morrer': dict(etapa=2, t=['LEMBRANÇA', 'DE MORRER'], z=106, lhh=1.24, zv=136, lh=1.16, sub='ÁLVARES DE AZEVEDO', bg='linear-gradient(#0c0f3a,#5a3c80)',
+  trasv=lambda: noite31_(1),
+  tras=lambda: noite31_() + G(luav31, 640, 112, .8),
+  frentev=lambda: G(lira31_(), 880, 388, .62) + G(luav31, 350, 400, .72),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#14122e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(lira31_(), 430, 148, .5)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
