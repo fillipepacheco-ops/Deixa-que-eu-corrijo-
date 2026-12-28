@@ -583,6 +583,19 @@ def mae32_():
 def noite32_(w=0):
     r = random.Random(9); return ''.join(f'<ellipse cx="{r.randint(-300, 1600)}" cy="{r.randint(0, 700)}" rx="{r.randint(30, 90)}" ry="{r.randint(12, 34)}" fill="{r.choice(["#5a3426", "#3a2024", "#6a3e2a"])}" opacity=".4"/>' for _ in range(110)) + G('<rect x="-90" y="-120" width="180" height="240" rx="6" fill="#5e3a28"/><rect x="-72" y="-102" width="144" height="204" fill="#141a48"/>' + C(20, -40, 30, '#f2ecd2') + C(34, -48, 26, '#141a48') + ''.join(C(x, y, 3, '#fff') for x, y in ((-50, -70), (-30, 10), (40, 40), (-54, 60), (10, 76), (56, -84))), 1160 if not w else 200, 170 if not w else -60)
 
+def arv33_(cp='#3e8a54', tr='#96603c'):
+    """árvore com rosto triste (base em y=230)"""
+    cl = '#58a56c'; o = ''.join(f'<ellipse cx="{e*25}" cy="78" rx="17" ry="20" fill="#fff"/>' + C(e * 25, 84, 10, '#071420') + L(f'M{e*12} {44} L{e*44} {56}', '#3a2114', 8) for e in (-1, 1))
+    ga = ''.join(L(f'M{e*36} 26 L{e*104} 14 L{e*150} -14', tr, 22) + C(e * 158, -24, 25, cp) + C(e * 140, -6, 20, cl) for e in (-1, 1))
+    co = ''.join(C(x, y, r + 9, '#071420') for x, y, r in ((-108, -56, 72), (108, -54, 72), (-60, -122, 84), (64, -126, 86), (0, -164, 88), (0, -70, 86)))
+    cc = ''.join(C(x, y, r, c) for x, y, r, c in ((-108, -56, 72, cp), (108, -54, 72, cl), (-60, -122, 84, cp), (64, -126, 86, cl), (0, -164, 88, cl), (0, -70, 86, cp)))
+    r = random.Random(3); pt = ''.join(C(r.randint(-130, 130), r.randint(-220, -20), r.randint(5, 10), '#8ccb8e') for _ in range(18))
+    return P('M-96 236 L-50 190 L-42 -20 H42 L50 190 L96 236Z', tr, 'stroke="#071420" stroke-width="8"') + P('M14 190 L16 -10 H42 L50 190 L96 236 H30Z', '#6e4228') + ga + co + cc + pt + o + L('M-20 132 Q0 112 20 132', '#3a2114', 8) + P('M-28 104 q-9 20 0 26 q9 -6 0 -26Z', '#96d6f0')
+def serra33_(): return P('M-250 -22 H-30 V26 H-250 L-276 2Z', '#ccd6e0', 'stroke="#071420" stroke-width="6"') + ''.join(P(f'M{x} {y} l12 {-14 if y < 0 else 14} l12 {14 if y < 0 else -14}Z', '#8a96a6') for x in range(-250, -40, 28) for y in (-24, 28)) + '<rect x="-46" y="-58" width="170" height="106" rx="16" fill="#e86828" stroke="#071420" stroke-width="7"/><rect x="-14" y="-36" width="84" height="48" rx="8" fill="#3a3c48"/>' + L('M-54 22 L-60 -98 L18 -110 L50 -58', '#071420', 18) + L('M122 -40 H190 V38 H122', '#071420', 20)
+toco33 = P('M-66 8 L-46 -20 V-70 H46 V-20 L66 8Z', '#6e4630') + '<ellipse cx="0" cy="-70" rx="46" ry="17" fill="#ce9660"/><ellipse cx="0" cy="-70" rx="28" ry="10" fill="#e4b884"/><ellipse cx="0" cy="-70" rx="12" ry="4" fill="#ce9660"/>'
+def clar33_(y=430): return C(300, 110, 62, '#ffe0a0') + mata33_(y) + f'<rect x="-420" y="{y}" width="2160" height="800" fill="#7a4a34"/>' + ''.join(G(toco33, x, y + d, k) for x, d, k in ((280, 46, .5), (420, 100, .7), (700, 50, .5), (640, 160, .9), (880, 90, .6), (1010, 40, .45), (1190, 110, .7), (60, 60, .5), (1320, 60, .6), (-120, 90, .7)))
+def mata33_(y): return ''.join(f'<rect x="{x-5}" y="{y-96}" width="10" height="98" fill="#3a2a2a"/>' + C(x, y - 104, 40, '#2f6a50') for x in range(900, 1720, 52))
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -913,6 +926,11 @@ OBRAS = {
   tras=lambda: noite32_(),
   frentev=lambda: G(homem32_(), 340, 330, .72) + G(mae32_(), 900, 330, .72) + G(brasa32_(), 620, 470, .8),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#24121c') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(homem32_(), 330, 118, .72) + G(mae32_(), 610, 118, .72) + G(brasa32_(), 472, 244, .62)),
+ 'matanca': dict(etapa=2, t=['MATANÇA'], z=172, zv=250, lh=1.24, sub='XANGAI E GERALDO AZEVEDO', bg='linear-gradient(#5a2c50,#f0965a 62%)',
+  trasv=lambda: clar33_(300),
+  tras=lambda: clar33_(),
+  frentev=lambda: G(arv33_(), 344, 372, .56) + G(serra33_(), 850, 440, .66),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#2a1a1c') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(arv33_(), 416, 236, .84) + G(serra33_(), 662, 306, .5)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
