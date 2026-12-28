@@ -1,10 +1,20 @@
-"""Gera a apostila de Meus Concursos (BACEN) a partir de texto simples. Rodar numa pasta de trabalho fora do repositorio; entradas l1.txt e l2.txt.
-Formato: @Titulo|sub; ## secao; |a|b| tabela; - lista; >pas|dica|pega|ex|ROTULO|texto; ?enunciado *certa -errada !comentario.
-A capa vem de sedf/demais.bin aberto (demais.json). Depois, gzip + AES-GCM em concursos/<nome>.bin. Nunca gravar a chave nem o texto aberto aqui."""
+"""Gera as apostilas de Meus Concursos (BACEN) a partir de texto simples. Rodar fora do repositorio.
+Uso: python3 livro.py fonte.txt[,fonte2.txt] nome "Titulo curto (capa)" "Subtitulo". A capa (data URI) fica em capa.json, copiada de um .bin ja aberto.
+Formato: @Titulo|sub; ## secao; |a|b| tabela; - lista; >pas|dica|pega|ex|ROTULO|texto; =latex formula em destaque; [[latex]] formula no texto; ?enunciado *certa -errada !comentario.
+Depois, gzip + AES-GCM em concursos/<nome>.bin e o nome em "livros", dentro de bacen.bin. Nunca gravar a chave nem o texto aberto aqui."""
 import re,json,random,base64,io,sys,os,gzip
 from PIL import Image,ImageDraw,ImageFont
+from latex2mathml.converter import convert
+tex=lambda t,b=False:re.sub(r' xmlns="[^"]+"','',convert(t,display='block' if b else 'inline'))
+SRC,K,TIT,SUB=sys.argv[1].split(','),*sys.argv[2:5]
 esc=lambda s:s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
 def f(s):
+    M=[]
+    def g(m):M.append(tex(m[1]));return f'\x01{len(M)-1}\x01'
+    s=re.sub(r'\[\[(.+?)\]\]',g,s)
+    s=re.sub(r'(?<![\d.,])(\d[\d.,]*\d|\d) / (\d[\d.,]*\d|\d)',lambda m:g([0,r'\dfrac{%s}{%s}'%tuple(x.replace('.','{.}').replace(',','{,}') for x in m.groups())]),s)
+    return re.sub('\x01(\\d+)\x01',lambda m:M[int(m[1])],f0(s))
+def f0(s):
     s=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',esc(s));s=re.sub(r'(?<![\w*])\*([^*]+?)\*(?!\w)',r'<em>\1</em>',s)
     return re.sub(r'(?<!\d)1/12(?!\d)','<math><mfrac><mn>1</mn><mn>12</mn></mfrac></math>',re.sub(r'(?<![\d.])([345]|3,5|12)/12(?!\d)',r'<math><mfrac><mn>\1</mn><mn>12</mn></mfrac></math>',s))
 BT={'pas':'pas','dica':'dica','pega':'pega','ex':'ex'};rnd=random.Random(8112);bag=[]
@@ -26,7 +36,7 @@ def fechabox():
         cap['h'].append(f'<div class="box {k}"><b class="t">{f(t)}</b>{p}{lista(li) if li else ""}</div>');box=None
 tab=[];ul=[];box=None;q=None
 NOVA={"|Tipo|Vontades|Atos|Exemplo|","|Licença|Autorização|"}
-for l in (open('/home/claude/w/l1.txt').read()+open('/home/claude/w/l2.txt').read()).split('\n'):
+for l in ''.join(open('/home/claude/w/'+x).read()+'\n' for x in SRC).split('\n'):
     if not l.strip():continue
     if l[0]=='@':
         if cap:fecha();fechabox()
@@ -43,6 +53,7 @@ for l in (open('/home/claude/w/l1.txt').read()+open('/home/claude/w/l2.txt').rea
         if l[0]=='!':q['c']=l[1:];continue
         sys.exit('q? '+l)
     fechabox()
+    if l[0]=='=':fecha();cap['h'].append(f'<div class="fm">{tex(l[1:],True)}</div>');continue
     if l.startswith('## '):fecha();cap['h'].append(f'<h2>{f(l[3:])}</h2>');continue
     if l[0]=='|':
         if ul:fecha()
@@ -72,11 +83,6 @@ for i,c in enumerate(caps):
         for a in range(0,len(g),5):h+=f'<div class="gab"><b class="t">GABARITO COMENTADO{"" if len(g)<=6 else f" · {a+1} A {min(a+5,len(g))}"}</b>{"".join(g[a:a+5]) if len(g)!=6 else "".join(g)}</div>' if not(len(g)==6 and a) else ''
     out.append(h+'</section>')
 html=''.join(out)
-d=json.load(open('/home/claude/w/demais.json'));im=Image.open(io.BytesIO(base64.b64decode(d['capa'].split(',')[1]))).convert('RGB');dr=ImageDraw.Draw(im)
-dr.rectangle([242,366,380,410],fill=(0,0,0))
-import glob
-ft=[p for p in glob.glob('/usr/share/fonts/**/*',recursive=True) if re.search(r'(Anton|BebasNeue|Oswald.*Bold|LiberationSansNarrow-Bold|DejaVuSansCondensed-Bold)\.ttf',p)];ft.sort(key=lambda p:('Anton' not in p,'Bebas' not in p,'Narrow' not in p));print(ft[:3])
-F=ImageFont.truetype(ft[0],23);w=dr.textlength('BACEN 2027',font=F);bb=dr.textbbox((0,0),'BACEN 2027',font=F);dr.text((300-w/2,388-(bb[1]+bb[3])/2),'BACEN 2027',font=F,fill=(222,222,222))
-im.save('/home/claude/w/capa_b.png');b=io.BytesIO();im.save(b,'WEBP',quality=88)
-json.dump(dict(k='direito',t='Direito',a='Constitucional e Administrativo',capa='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),html=html),open('/home/claude/w/direito.json','w'),ensure_ascii=False)
-print(len(caps),'capítulos',nq,'questões',len(re.sub('<.*?>',' ',html).split()),'palavras')
+capa=json.load(open('/home/claude/w/capa.json')) # imagem webp em data URI, com o selo BACEN 2027
+json.dump(dict(k=K,t=TIT,a=SUB,capa=capa,html=html),open(f'/home/claude/w/{K}.json','w'),ensure_ascii=False)
+print(len(caps),'capítulos',nq,'questões',len(re.sub('<.*?>',' ',html).split()),'palavras');print([c['t'] for c in caps])
