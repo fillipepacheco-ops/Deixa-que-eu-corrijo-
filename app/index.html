@@ -17,10 +17,10 @@ setTimeout(function(){var c=document.getElementById('carrega');if(!c)return;
 c.innerHTML='Está demorando para abrir.<br><button type="button" class="pill yel" style="margin:16px 0" onclick="location.reload()">Tentar de novo</button><br><span style="font-weight:600;font-size:14px">Se continuar, toque nos três pontinhos (•••) e escolha abrir no navegador.</span><br><small id="motivo" style="opacity:.6;font-weight:500;overflow-wrap:anywhere"></small>';
 document.getElementById('motivo').textContent=(window.supabase?'':'sem login · ')+(window.MPLoja?'':'sem loja · ')+(window.MPErro||'').slice(0,120)},12000);
 </script>
-<script src="%%MPJS%%supabase.js"></script>
-<script src="%%MPJS%%leitor.js"></script>
-<script src="%%MPJS%%plano.js"></script>
-<script src="%%MPJS%%loja.js"></script>
+<script src="%%MPBASE%%supabase.js"></script>
+<script src="%%MPBASE%%leitor.js"></script>
+<script src="%%MPBASE%%plano.js"></script>
+<script src="%%MPBASE%%loja.js"></script>
 <style>
 /* IDEIA: noite premium. Azul-marinho quase preto, vidro e brilho dourado; o amarelo só marca o que importa.
    TIPO: Plus Jakarta Sans em tudo. LAYOUT: celular primeiro, cápsula flutuante embaixo; painel do professor em colunas no computador.
