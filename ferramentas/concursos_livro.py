@@ -1,17 +1,16 @@
-"""Gera as apostilas de Meus Concursos (BACEN) a partir de texto simples. Rodar fora do repositorio.
-Uso: python3 livro.py fonte.txt[,fonte2.txt] nome "Titulo curto (capa)" "Subtitulo". A capa (data URI) fica em capa.json, copiada de um .bin ja aberto.
-Formato: @Titulo|sub; ## secao; |a|b| tabela; - lista; >pas|dica|pega|ex|ROTULO|texto; =latex formula em destaque; [[latex]] formula no texto; ?enunciado *certa -errada !comentario.
-Depois, gzip + AES-GCM em concursos/<nome>.bin e o nome em "livros", dentro de bacen.bin. Nunca gravar a chave nem o texto aberto aqui."""
 import re,json,random,base64,io,sys,os,gzip
 from PIL import Image,ImageDraw,ImageFont
 from latex2mathml.converter import convert
 tex=lambda t,b=False:re.sub(r' xmlns="[^"]+"','',convert(t,display='block' if b else 'inline'))
 SRC,K,TIT,SUB=sys.argv[1].split(','),*sys.argv[2:5]
 esc=lambda s:s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+CD="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere;-webkit-hyphens:none;hyphens:none"
 def f(s):
     M=[]
     def g(m):M.append(tex(m[1]));return f'\x01{len(M)-1}\x01'
     s=re.sub(r'\[\[(.+?)\]\]',g,s)
+    def cod(m):M.append('<code class="cd" style="'+CD+'">'+esc(m[1])+'</code>');return f'\x01{len(M)-1}\x01'
+    s=re.sub(r'`([^`]+)`',cod,s)
     s=re.sub(r'(?<![\d.,])(\d[\d.,]*\d|\d) / (\d[\d.,]*\d|\d)',lambda m:g([0,r'\dfrac{\text{%s}}{\text{%s}}'%m.groups()]),s)
     return re.sub('\x01(\\d+)\x01',lambda m:M[int(m[1])],f0(s))
 def f0(s):
@@ -53,6 +52,12 @@ for l in ''.join(open('/home/claude/w/'+x).read()+'\n' for x in SRC).split('\n')
         if l[0]=='!':q['c']=l[1:];continue
         sys.exit('q? '+l)
     fechabox()
+    if l.startswith('$ '):
+        # bloco de comando: linhas seguidas ficam na mesma caixa
+        fecha();a='<div class="cdb" style="'+CD+';background:#EEF3F5;border-left:4px solid #077391;border-radius:6px;padding:8px 10px;margin:6px 0 10px;text-align:left;line-height:1.55">';x=esc(l[2:])
+        if cap['h'] and cap['h'][-1].startswith(a):cap['h'][-1]=cap['h'][-1][:-6]+'<br>'+x+'</div>'
+        else:cap['h'].append(a+x+'</div>')
+        continue
     if l[0]=='=':fecha();cap['h'].append(f'<div class="fm">{tex(l[1:],True)}</div>');continue
     if l.startswith('## '):fecha();cap['h'].append(f'<h2>{f(l[3:])}</h2>');continue
     if l[0]=='|':
