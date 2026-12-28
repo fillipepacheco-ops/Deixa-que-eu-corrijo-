@@ -663,6 +663,19 @@ def dami37_():
     """Damião de batina, busto"""
     sk, hc = '#eabc96', '#4e3026'
     return P('M-130 200 Q-130 72 -60 54 H60 Q130 72 130 200Z', '#2c283c') + L('M0 74V200', '#1c1828', 6) + ''.join(C(0, y, 6, '#6a6484') for y in (100, 132, 164)) + f'<rect x="-18" y="18" width="36" height="46" rx="10" fill="#c99a76"/>' + P('M-40 52 L0 62 L40 52 L30 82 L0 70 L-30 82Z', '#fff') + f'<ellipse cx="0" cy="-32" rx="62" ry="70" fill="{sk}"/>' + P('M-64 -30 Q-74 -112 0 -114 Q74 -112 64 -30 Q52 -66 10 -78 Q-40 -66 -64 -30Z', hc) + rosto37_('#c0906c', sk, hc) + '<ellipse cx="2" cy="16" rx="11" ry="13" fill="#7a2430"/>'
+# A quadrilha de Jacob Patacho (PAS 2)
+def mata38_(y=430, c='#0f3a44', n=9):
+    return ''.join(C(140 * k + 30, y - 40 * (k % 2), 96 + 14 * (k % 3), c) + f'<rect x="{140*k+18}" y="{y}" width="24" height="260" fill="{c}"/>' for k in range(n))
+def casa38_():
+    j = lambda x: f'<rect x="{x}" y="-104" width="58" height="52" fill="#4a2f2c"/><rect x="{x+6}" y="-98" width="46" height="40" fill="#ffc457"/>' + L(f'M{x+29} -98V-58', '#4a2f2c', 6)
+    return ''.join(f'<rect x="{x}" y="-10" width="14" height="44" fill="#4a2f2c"/>' for x in (-160, -84, 70, 146)) + P('M-172 -12V-140H172V-12Z', '#9a6a4a') + ''.join(L(f'M{x} -138V-14', '#7d5239', 4) for x in range(-150, 170, 34)) + j(-140) + j(82) + '<rect x="-36" y="-112" width="72" height="100" fill="#4a2f2c"/><rect x="-28" y="-104" width="56" height="92" fill="#ffc457"/>' + P('M-226 -122 L-134 -246 H134 L226 -122Z', '#b98a48') + ''.join(L(f'M{-214+27*k} -124 L{-128+16*k} -244', '#8d6430' if k % 2 else '#d3a65c', 5) for k in range(17))
+def canoa38_():
+    return P('M-190 -12 Q0 34 190 -16 Q150 50 90 52 H-90 Q-150 50 -190 -12Z', '#7d4d33') + L('M-190 -12 Q0 34 190 -16', '#c08a5c', 6) + P('M-74 14 V-8 A74 62 0 0 1 74 -8 V14Z', '#c99a56') + P('M-38 16 V0 A38 34 0 0 1 38 0 V16Z', '#241820') + ''.join(L(f'M{x} -58V-40', '#8d6430', 4) for x in (-30, 0, 30))
+def vulto38_():
+    return P('M-74 230 Q-86 40 -30 10 H30 Q86 40 74 230Z', '#0a0c1c') + C(0, -24, 44, '#0a0c1c') + P('M-108 -44 Q0 -74 108 -44 Q60 -28 0 -28 Q-60 -28 -108 -44Z', '#0a0c1c') + P('M-46 -50 Q-38 -106 0 -108 Q38 -106 46 -50Z', '#0a0c1c') + L('M-46 -54 Q0 -70 46 -54', '#c23a34', 9)
+def cand38_():
+    return C(44, -56, 88, '#ffb04a', 'opacity=".22"') + P('M-60 -18 H66 Q58 30 14 40 H-14 Q-50 30 -60 -18Z', '#c0703c') + '<ellipse cx="2" cy="-18" rx="60" ry="13" fill="#7a4022"/>' + L('M-60 -8 Q-96 -6 -84 18 Q-74 30 -52 20', '#c0703c', 11) + P('M50 -22 Q24 -56 52 -98 Q82 -56 62 -22Z', '#ff8a2e') + P('M52 -24 Q38 -50 54 -76 Q70 -50 60 -24Z', '#fff0a8')
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1018,6 +1031,11 @@ OBRAS = {
   tras=lambda: G(renda37_('#c86a72', 18, 4), 440, 236, 1.5),
   frentev=lambda: G(lucr37_(), 352, 352, .74) + G(dami37_(), 916, 352, .70) + G(vara37_(), 640, 466, .92, -3),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#240a1e') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(dami37_(), 584, 214, 1.0) + G(lucr37_(), 372, 232, 1.1) + G(vara37_(), 478, 378, .72, -4)),
+ 'jacob-patacho': dict(etapa=2, t=['A QUADRILHA DE', 'JACOB PATACHO'], z=96, lhh=1.12, zv=150, lh=1.12, sub='INGLÊS DE SOUSA', bg='linear-gradient(#0b1230,#1d3f66 58%,#123247)',
+  trasv=lambda: estrelas(60) + C(900, 60, 62, '#f6eed6') + mata38_(330, '#11404a', 10),
+  tras=lambda: estrelas(60) + C(330, 96, 50, '#f6eed6') + mata38_(330, '#11404a', 10),
+  frentev=lambda: G(casa38_(), 372, 420, .56) + G(vulto38_(), 916, 320, .72) + G(cand38_(), 640, 470, .7),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0d2a34') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(casa38_(), 440, 288, .82) + G(vulto38_(), 640, 148, .74)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
