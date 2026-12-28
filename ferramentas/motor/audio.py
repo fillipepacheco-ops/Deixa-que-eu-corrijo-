@@ -1,5 +1,5 @@
 # trilha original "órbita, menor e aberta": dedilhado, flauta e pulso + tremor, rocha quebrando, escavadeira + voz com ducking
-import json, sys, math, numpy as np, wave
+import unicodedata, json, sys, math, numpy as np, wave
 from scipy.signal import lfilter
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import fftconvolve
@@ -166,7 +166,7 @@ def seta(at, g=.5):
     """flecha: assobio curto e batida seca na madeira"""
     n = int(.4 * SR); t = np.arange(n) / SR; x = rng.randn(n); add(sfx, (lp(x, .35) - lp(x, .12)) * np.sin(np.pi * t / .4) ** 3 * g * .9, (at - .4) * SR); t = np.arange(int(.22 * SR)) / SR; add(sfx, (np.sin(2 * np.pi * np.cumsum(130 + 160 * np.exp(-t * 60)) / SR) * np.exp(-t * 26) + .35 * lp(rng.randn(len(t)), .4) * np.exp(-t * 70)) * g, at * SR)
 def pancada(at, g=.7): t = np.arange(int(.4 * SR)) / SR; add(sfx, (np.sin(2 * np.pi * np.cumsum(70 + 90 * np.exp(-t * 40)) / SR) * np.exp(-t * 13) + .3 * lp(rng.randn(len(t)), .25) * np.exp(-t * 40)) * g, at * SR)
-WT = lambda key, w, k=0: next(iter([z['t'] for z in json.load(open(f'voz/{key}.json')) if z['w'].lower().startswith(w)][k:]), 0)
+WT = lambda key, w, k=0: next(iter([z['t'] for z in json.load(open(f'voz/{key}.json')) if unicodedata.normalize('NFD', z['w'].lower()).encode('ascii', 'ignore').decode().startswith(w)][k:]), 0)
 def agua(at, g=.2):
     n = int(.7 * SR); t = np.arange(n) / SR; x = rng.randn(n); add(sfx, (lp(x, .5) - lp(x, .1)) * np.sin(np.pi * np.minimum(1, t / .7)) ** 2 * g, (at - .15) * SR)
     for k in range(5): f0 = 420 + 160 * k; tt = np.arange(int(.09 * SR)) / SR; add(sfx, np.sin(2 * np.pi * np.cumsum(f0 * (1 + 4 * tt)) / SR) * np.exp(-tt * 40) * g * .8, (at + .06 * k) * SR)
