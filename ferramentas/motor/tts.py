@@ -5,6 +5,16 @@ from captions import *
 VOICE = 'pt-BR-AntonioNeural'
 os.makedirs('voz', exist_ok=True)
 def clean(s): return s.replace('*', '')
+# nomes com pronúncia própria: só a voz muda; legenda, karaokê e .srt ficam com a grafia certa (trocar por obra)
+FALA = {'Gentileschi': 'Gentilésqui', 'Caravaggio': 'Caravádjo', 'Uffizi': 'Ufítsi', 'Orazio': 'Orátsio', 'Olympe de Gouges': 'Olampe de Guge'}
+def som(s):
+    for a, b in FALA.items(): s = s.replace(a, b)
+    return s
+def volta(w):
+    for a, b in FALA.items():
+        for x, y in zip(a.split(), b.split()):
+            if x != y: w = w.replace(y, x)
+    return w
 units = {'intro': INTRO_VOICE, 'quiz_intro': QUIZ_INTRO, 'out': OUT_VOICE, 'cq': clean(CURTA_QUIZ_INTRO)}
 for k, caps in CAPS.items():
     for i, s in enumerate(caps): units[f'{k}_{i}'] = clean(s)
@@ -20,11 +30,11 @@ async def one(key, text, sem):
     async with sem:
         for attempt in range(8):
             try:
-                com = edge_tts.Communicate(text, VOICE, rate='+0%', pitch='+0Hz', boundary='WordBoundary')
+                com = edge_tts.Communicate(som(text), VOICE, rate='+0%', pitch='+0Hz', boundary='WordBoundary')
                 audio = bytearray(); words = []
                 async for ch in com.stream():
                     if ch['type'] == 'audio': audio += ch['data']
-                    elif ch['type'] == 'WordBoundary': words.append({'w': ch['text'], 't': ch['offset'] / 1e7, 'd': ch['duration'] / 1e7})
+                    elif ch['type'] == 'WordBoundary': words.append({'w': volta(ch['text']), 't': ch['offset'] / 1e7, 'd': ch['duration'] / 1e7})
                 open(f'voz/{key}.mp3', 'wb').write(audio)
                 json.dump(words, open(f'voz/{key}.json', 'w'), ensure_ascii=False)
                 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'voz/{key}.mp3', '-ar', '44100', '-ac', '1', wav], check=True)

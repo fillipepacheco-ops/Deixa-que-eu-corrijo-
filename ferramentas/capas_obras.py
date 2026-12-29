@@ -689,6 +689,9 @@ def lua40_(): return ''.join(C(0, 0, r, '#faf3d8', f'opacity="{o}"') for r, o in
 def refl40_(x, y, r): return ''.join(f'<rect x="{x - w + d:.0f}" y="{y + j * r / 5:.0f}" width="{2 * w:.0f}" height="{r / 7:.0f}" rx="{r / 14:.0f}" fill="#e6ecf4" opacity=".8"/>' for j, w, d in ((j, r * math.sqrt(max(.05, 1 - (j / 6) ** 2)), (6, -7, 3, -4, 8)[j % 5]) for j in range(-5, 6)))
 def torre40_(): return P('M-150 40Q0 -50 150 40Z', '#1a3a4c') + P('M-62 10L-50 -330H50L62 10Z', '#6a629a') + P('M16 10L14 -330H50L62 10Z', '#4e4878') + '<rect x="-66" y="-352" width="132" height="28" rx="5" fill="#8a82ba"/>' + P('M-78 -350H78L0 -470Z', '#8a4cb4') + P('M14 -350H78L0 -470Z', '#6a3690') + C(0, -472, 8, '#F9D23C') + C(0, -262, 84, '#ffd68a', 'opacity=".22"') + '<rect x="-24" y="-302" width="48" height="76" rx="23" fill="#ffe08e" stroke="#33285a" stroke-width="7"/>' + L('M0 -302V-226M-24 -262H24', '#33285a', 5) + '<rect x="-20" y="-50" width="40" height="62" rx="19" fill="#4a2f38"/>'
 
+# ---------- Judite (PAS 2): esquema nosso da composição (feito com tenebra.py) e paleta ----------
+def quadro41_(): return f'<image href="data:image/jpeg;base64,{b64("judite_esquema.jpg")}" x="-150" y="-180" width="300" height="361" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))"/>'
+def paleta41_(): return P('M-150 10 C-150 -80 -60 -104 10 -100 C110 -96 156 -40 150 10 C146 64 60 60 40 84 C20 108 -30 104 -70 92 C-130 74 -150 50 -150 10Z', '#ce9862', 'stroke="#92623c" stroke-width="7"') + ''.join(C(x, y, 25, c) for x, y, c in ((-96, -14, '#ee4248'), (-54, -56, '#40c4e0'), (8, -66, '#ffce40'), (70, -44, '#ff7a30'), (106, 4, '#54c878'), (-60, 50, '#beb8f0'))) + C(10, 40, 18, '#1e1214')
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1057,6 +1060,10 @@ OBRAS = {
   trasv=lambda: estrelas(60), tras=lambda: estrelas(70),
   frentev=lambda: G(lua40_(), 372, 330, .74) + G(torre40_(), 944, 520, .62),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#0f1c40') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(lua40_(), 408, 190, 1.08) + G(torre40_(), 640, 430, .74)),
+ 'judite-holofernes': dict(etapa=2, t=['<span style="font-size:.6em">JUDITE DECAPITANDO</span>', 'HOLOFERNES'], z=116, lhh=1.12, zv=196, lh=1.1, sub='ARTEMISIA GENTILESCHI', bg='linear-gradient(115deg,#6b4a26 0%,#3a2016 30%,#150a10 62%,#3c0f1c)',
+  trasv=lambda: P('M-200 -300 L200 -300 L1100 900 L200 900Z', '#ffd68c', 'opacity=".16"'), tras=lambda: P('M200 -20 L420 -20 L1300 740 L500 740Z', '#ffd68c', 'opacity=".16"'),
+  frentev=lambda: G(quadro41_(), 366, 330, .72, -4) + G(paleta41_(), 930, 452, .56, 8),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#1c0c12') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(quadro41_(), 392, 172, .8, -4) + G(paleta41_(), 628, 232, .72, 8)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
