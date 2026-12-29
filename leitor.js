@@ -264,6 +264,10 @@ function layout(){const st=R.el.querySelector('.ld-st'),bk=R.el.querySelector('.
  /* girou a tela com zoom: o ponto do meio continua no meio */
  if(R.z>1&&s0){const k=R.sc/s0;R.tx=R.SW/2-(W0/2-R.tx)*k;R.ty=R.SH/2-(H0/2-R.ty)*k}
  poe()}
+/* O iPad às vezes muda o tamanho da área sem avisar (teclado, giro, volta de outro app): aí o livro ficava grande, cortado e parado.
+   confere() mede de novo e refaz o encaixe; é chamado por ResizeObserver, ao voltar ao app e antes de cada toque. */
+function confere(){if(!R||!R.all||R.busy)return;const s=R.el.querySelector('.ld-st'),w=s.clientWidth,h=s.clientHeight;if(!w||!h||(w===R.SW&&h===R.SH))return;
+ const two=w>=900&&w/h>1.15;if(two!==R.two){const i=Math.max(0,pagesOf(R.s).find(x=>x>=0)??0);R.two=two;R.s=spreadOf(i);R.z=1;layout();desenha()}else layout()}
 /* limites do arrasto: só as páginas que existem (sem o lado vazio da capa) */
 function limites(){const s=R.sc*R.z,n=R.all.length,m=12;let a=0,b=R.bw;if(R.two){const [i,j]=pagesOf(R.s);if(i<0)a=R.d.W;if(j>=n)b=R.d.W}
  const w=(b-a)*s,h=R.d.H*s,x=[m,R.SW-w-m],y=[m,R.SH-h-m];return {larga:w>R.SW-2*m,x0:Math.min(...x)-a*s,x1:Math.max(...x)-a*s,y0:Math.min(...y),y1:Math.max(...y)}}
@@ -300,7 +304,7 @@ function vai(alvo,anim=true){alvo=Math.max(0,Math.min(nSpreads()-1,alvo));if(alv
   lf.style.transition=`transform ${T}ms ${ease}`;lf.style.transform=`perspective(2200px) rotateY(${to}deg)`;lf.style.setProperty('--dk',Math.abs(to)>45?'.35':'0');
   let ok=false;const fim=()=>{if(ok)return;ok=true;res()};lf.addEventListener('transitionend',fim,{once:true});setTimeout(fim,T+120)});
  bk.appendChild(lf);
- const fim=()=>{lf.remove();if(!R||R.el!==dono)return;R.busy=false;R.s=alvo;desenha();topo()};
+ const fim=()=>{lf.remove();if(!R||R.el!==dono)return;R.busy=false;R.s=alvo;desenha();topo();confere()};
  let p;
  if(R.two){const L=bk.querySelector('.ld-sl.l'),Rr=bk.querySelector('.ld-sl.r');
   if(fwd){Rr.innerHTML=pagHtml(nw[1])+'<div class="ld-sh"></div>';
@@ -312,7 +316,7 @@ function vai(alvo,anim=true){alvo=Math.max(0,Math.min(nSpreads()-1,alvo));if(alv
   else{p=fase(0,'left center',pagHtml(nw[0]),-90,0,'ease-out')}}
  p.then(fim,fim)}
 /* foco = {so:[títulos], rot, fim}: abre só esses capítulos, sem capa, sumário nem marcação; o botão da última página chama fim() */
-async function abrir(id,pagina,foco){const l=LIVROS.find(x=>x.k===id)||PRIV.find(x=>x.k===id)||CONC.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;if(l.html==null&&window.MPLivros.pode&&!window.MPLivros.pode(l.en)){location.hash='comprar';return}css();fechar(true);
+async function abrir(id,pagina,foco){const l=LIVROS.find(x=>x.k===id)||PRIV.find(x=>x.k===id)||CONC.find(x=>x.k===id)||LIVROS.find(x=>x.e==='pas1'&&x.id===id);if(!l||!l.ok)return;if(l.html==null&&window.MPLivros.pode&&!window.MPLivros.pode(l.en)){location.hash='comprar';return}css();fechar(true);document.activeElement?.blur?.();
  const el=document.createElement('div');el.className='ld';el.setAttribute('role','dialog');el.setAttribute('aria-label','Apostila de '+l.t);
  el.innerHTML=`<div class="ld-top"><div class="tt"><small>${esc(l.t)} · ${l.en}</small><b>Abrindo…</b></div>
 ${foco?'<span class="pl-clk"></span>':''}<button class="ld-bt" data-a="fita">${I.fita}<span class="lt">Marcar página</span></button><button class="ld-bt" data-a="zoom">${I.zoom}<span class="lt">Ampliar</span></button><button class="ld-bt" data-a="sum">${I.sum}<span class="lt">Sumário</span></button><button class="ld-bt x" data-a="x" aria-label="Fechar">${I.x}</button></div>
@@ -321,10 +325,10 @@ ${foco?'<span class="pl-clk"></span>':''}<button class="ld-bt" data-a="fita">${I
 <div class="ld-bot"><button class="ld-ar p" data-a="p" aria-label="Página anterior">${I.p}</button><input type="range" min="0" max="0" value="0" aria-label="Página"><span></span><button class="ld-ar n" data-a="n" aria-label="Próxima página">${I.n}</button></div>`;
  document.body.appendChild(el);document.body.style.overflow='hidden';
  R={l,el,s:0,z:1,tx:0,ty:0,on:false,foco,fita:foco?null:st.get('fita_'+l.k)};if(foco){el.classList.add('so');el.querySelector('.ld-bot').insertAdjacentHTML('beforebegin',`<div class="ld-fim"><button data-a="fim">${esc(foco.rot||'Terminei de ler')}</button></div>`)}
- try{await montar(pagina)}catch(e){el.querySelector('.ld-load').innerHTML=`<div>${esc(e.message||'Erro ao abrir.')}</div><button class="ld-bt" data-a="x">Fechar</button>`}
+ try{if(await montar(pagina)===false)return}catch(e){if(R?.el!==el)return;el.querySelector('.ld-load').innerHTML=`<div>${esc(e.message||'Erro ao abrir.')}</div><button class="ld-bt" data-a="x">Fechar</button>`}
  bind(el)}
 async function montar(pagina){const el=R.el,st0=el.querySelector('.ld-st');const two=st0.clientWidth>=900&&st0.clientWidth/st0.clientHeight>1.15;const mode=innerWidth<600?'p':'g';
- const P=await paginar(R.l,mode);R.d=P.d;R.two=two;
+ const eu=R,P=await paginar(R.l,mode);if(R!==eu)return false;R.d=P.d;R.two=two;
  let k=1,caps,sp;for(let t=0;t<4;t++){caps=[{t:'Sumário',p:1},...P.caps.map(c=>({t:c.t,p:c.p+1+k}))];sp=sumarioPags(caps,R.d);if(sp.length===k)break;k=sp.length}R.caps=caps;
  R.all=[{cover:1},...sp.map(h=>({h})),...P.pages.map(h=>({h}))];
  if(R.foco){const all=[],cs=[];for(const t of R.foco.so){const i=caps.findIndex(c=>c.t===t);if(i<0)continue;cs.push({t,p:all.length});let pg=R.all.slice(caps[i].p,caps[i+1]?caps[i+1].p:R.all.length);
@@ -339,23 +343,29 @@ async function montar(pagina){const el=R.el,st0=el.querySelector('.ld-st');const
 /* Gestos do leitor: pinça (tamanho livre), dois toques, arrastar com embalo; sem zoom, deslizar vira a página. Com zoom, deslizar a partir da borda também vira. */
 function gestos(sg){const bk=sg.querySelector('.ld-bk'),vivo=()=>R&&R.all&&sg.isConnected,fora=t=>!vivo()||t.closest('.ld-sum,.ld-ar');
  let g=null,toque=null,quadro=0,anda=0;
+ /* gesto do sistema (print, central, Apple Pencil) pode engolir o fim de um toque: o dedo que ficou "preso" na lista é ignorado, senão a pinça nunca mais funciona */
+ const visto=new Map(),preso=new Set(),dedos=e=>[...e.touches].filter(t=>!preso.has(t.identifier));
+ const chega=e=>{const n=performance.now(),nv=new Set([...e.changedTouches].map(t=>t.identifier)),ha=new Set([...e.touches].map(t=>t.identifier));
+  for(const k of visto.keys())if(!ha.has(k)){visto.delete(k);preso.delete(k)}
+  for(const t of e.touches){const k=t.identifier;if(nv.has(k)){preso.delete(k);visto.set(k,n)}else if(n-(visto.get(k)??0)>1500)preso.add(k)}};
+ const sai=e=>{for(const t of e.changedTouches){visto.delete(t.identifier);preso.delete(t.identifier)}};
  const pt=t=>{const b=sg.getBoundingClientRect();return {x:t.clientX-b.left,y:t.clientY-b.top}};
  const pede=()=>{if(!quadro)quadro=requestAnimationFrame(()=>{quadro=0;if(vivo())poe()})};
  const para=()=>{cancelAnimationFrame(anda);anda=0};
- const par=e=>{const a=pt(e.touches[0]),b=pt(e.touches[1]);return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}};
+ const par=T=>{const a=pt(T[0]),b=pt(T[1]);return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}};
  const um=(p,pin)=>{const l=R.z>1?limites():null;g={t:'um',x:p.x,y:p.y,px:p.x,py:p.y,tm:performance.now(),vx:0,vy:0,pin,esq:!l||R.tx>=l.x1-2,dir:!l||R.tx<=l.x0+2}};
  const arrasta=p=>{const n=performance.now(),dt=Math.max(1,n-g.tm),dx=p.x-g.px,dy=p.y-g.py;g.vx=.6*dx/dt+.4*g.vx;g.vy=.6*dy/dt+.4*g.vy;g.px=p.x;g.py=p.y;g.tm=n;if(R.z>1){R.tx+=dx;R.ty+=dy;pede()}};
  const embalo=()=>{let vx=g.vx,vy=g.vy,t=performance.now();if(t-g.tm>60||Math.hypot(vx,vy)<.15)return;
   const f=n=>{if(!vivo()||R.z<=1)return;const dt=Math.min(40,n-t);t=n;R.tx+=vx*dt;R.ty+=vy*dt;const k=Math.exp(-dt/280);vx*=k;vy*=k;poe();anda=Math.hypot(vx,vy)>.02?requestAnimationFrame(f):0};anda=requestAnimationFrame(f)};
- sg.addEventListener('touchstart',e=>{if(fora(e.target)){g=null;return}para();
-  if(e.touches.length===2&&!R.busy){const p=par(e);bk.style.willChange='transform';g={t:'pin',...p,z:R.z};toque=null}
-  else if(e.touches.length===1)um(pt(e.touches[0]),false)},{passive:true});
- sg.addEventListener('touchmove',e=>{if(!g||!vivo())return;if(e.cancelable&&(e.touches.length>1||R.z>1))e.preventDefault();
-  if(g.t==='pin'&&e.touches.length>=2){const p=par(e),z=Math.max(1,Math.min(ZMAX,R.z*p.d/g.d)),k=z/R.z;R.tx=p.x-(g.x-R.tx)*k;R.ty=p.y-(g.y-R.ty)*k;R.z=z;g.x=p.x;g.y=p.y;g.d=p.d;pede()}
-  else if(g.t==='um'&&e.touches.length===1)arrasta(pt(e.touches[0]))},{passive:false});
- sg.addEventListener('touchend',e=>{if(!g||!vivo())return;
-  if(g.t==='pin'){if(e.touches.length>=2)return;bk.style.willChange='';if(R.z<1.06)zoomEm(1,0,0,true);if(e.touches.length===1)um(pt(e.touches[0]),true);else g=null;return}
-  if(e.touches.length)return;
+ sg.addEventListener('touchstart',e=>{chega(e);if(fora(e.target)){g=null;return}para();confere();const T=dedos(e);
+  if(T.length===2&&!R.busy){const p=par(T);bk.style.willChange='transform';g={t:'pin',...p,z:R.z};toque=null}
+  else if(T.length===1)um(pt(T[0]),false)},{passive:true});
+ sg.addEventListener('touchmove',e=>{const n=performance.now();for(const t of e.changedTouches)visto.set(t.identifier,n);if(!g||!vivo())return;const T=dedos(e);if(e.cancelable&&(e.touches.length>1||R.z>1))e.preventDefault();
+  if(g.t==='pin'&&T.length>=2){const p=par(T),z=Math.max(1,Math.min(ZMAX,R.z*p.d/g.d)),k=z/R.z;R.tx=p.x-(g.x-R.tx)*k;R.ty=p.y-(g.y-R.ty)*k;R.z=z;g.x=p.x;g.y=p.y;g.d=p.d;pede()}
+  else if(g.t==='um'&&T.length===1)arrasta(pt(T[0]))},{passive:false});
+ sg.addEventListener('touchend',e=>{sai(e);if(!g||!vivo())return;const T=dedos(e);
+  if(g.t==='pin'){if(T.length>=2)return;bk.style.willChange='';if(R.z<1.06)zoomEm(1,0,0,true);if(T.length===1)um(pt(T[0]),true);else g=null;return}
+  if(T.length)return;
   const p=pt(e.changedTouches[0]),dx=p.x-g.x,dy=p.y-g.y,ag=performance.now(),q=g;
   if(!q.pin&&Math.hypot(dx,dy)<10){g=null;
    if(e.target.closest('button,i,[data-go],a')){toque=null;return}
@@ -364,7 +374,7 @@ function gestos(sg){const bk=sg.querySelector('.ld-bk'),vivo=()=>R&&R.all&&sg.is
   toque=null;const lim=R.z>1?80:45;
   if(!q.pin&&Math.abs(dx)>lim&&Math.abs(dx)>Math.abs(dy)*(R.z>1?1.6:1)&&(dx<0?q.dir:q.esq)){g=null;vai(R.s+(dx<0?1:-1));return}
   if(R.z>1)embalo();g=null},{passive:false});
- sg.addEventListener('touchcancel',()=>{g=null;toque=null;bk.style.willChange='';if(vivo()&&R.z<1.06)zoomEm(1,0,0)});
+ sg.addEventListener('touchcancel',e=>{sai(e);g=null;toque=null;bk.style.willChange='';if(vivo()&&R.z<1.06)zoomEm(1,0,0)});
  /* o Safari tem a própria pinça na página: aqui ela é do livro */
  ['gesturestart','gesturechange'].forEach(n=>R.el.addEventListener(n,e=>e.preventDefault()));
  /* computador: Ctrl + roda (ou pinça no trackpad) amplia, roda anda, mouse arrasta */
@@ -375,7 +385,7 @@ function gestos(sg){const bk=sg.querySelector('.ld-bk'),vivo=()=>R&&R.all&&sg.is
   addEventListener('mousemove',mv);addEventListener('mouseup',up)});
  if(matchMedia('(pointer:coarse)').matches&&!st.get('dica_pinca')){st.set('dica_pinca',1);const d=document.createElement('div');d.className='ld-dica';d.setAttribute('role','status');d.textContent='Abra dois dedos na página para ampliar. Dois toques voltam ao tamanho normal.';sg.appendChild(d);const some=()=>{d.style.opacity=0;setTimeout(()=>d.remove(),400)};setTimeout(some,5000);sg.addEventListener('touchmove',some,{once:true,passive:true})}}
 function bind(el){
- el.addEventListener('click',e=>{const t=e.target;
+ el.addEventListener('click',e=>{const t=e.target;confere();
   const a=t.closest('[data-a]')?.dataset.a;
   if(a==='x'){fechar();return}
   if(a==='fim'){const f=R.foco?.fim;fechar();f?.();return}
@@ -390,13 +400,15 @@ function bind(el){
  el.querySelector('.ld-bot input').addEventListener('input',e=>vai(+e.target.value,false));
  gestos(el.querySelector('.ld-st'));
  R.onkey=e=>{if(!R)return;if(e.key==='ArrowRight')vai(R.s+1);if(e.key==='ArrowLeft')vai(R.s-1);if(e.key==='Escape')fechar()};document.addEventListener('keydown',R.onkey);
- R.onrs=()=>{if(!R||!R.all)return;layout()};addEventListener('resize',R.onrs)}
+ let tm=0;R.onrs=()=>{if(!R||!R.all)return;confere();clearTimeout(tm);tm=setTimeout(confere,400)};
+ EV.forEach(([o,n])=>o?.addEventListener(n,R.onrs));if(window.ResizeObserver){R.ro=new ResizeObserver(R.onrs);R.ro.observe(el.querySelector('.ld-st'))}confere()}
+const EV=[[window,'resize'],[window,'orientationchange'],[window,'pageshow'],[window,'focus'],[document,'visibilitychange'],[window.visualViewport,'resize']];
 function treinar(bx,y,n,q){if(R.l.treinar){const f=R.l.treinar,o={lista:bx.dataset.s,sim:bx.dataset.sim,q,volta:{id:R.l.k,p:ref(pagesOf(R.s).filter(i=>i>=0)[0])}};fechar();f(o);return}
  let f=[],ids=null;try{f=JSON.parse(bx.dataset.f)}catch(e){}try{if(bx.dataset.i)ids=JSON.parse(bx.dataset.i)}catch(e){}
  if(!ids)ids=[...bx.querySelectorAll('.bq-r')].flatMap(rw=>[...rw.querySelectorAll('i')].map(i=>[+rw.dataset.y,+i.textContent]));
  const nome=bx.dataset.nome||(bx.querySelector('p strong')||{}).textContent||'';const pr=bx.dataset.p||R.l.e;
  const volta={id:R.l.k,p:pagesOf(R.s).filter(i=>i>=0)[0]};fechar();
  if(window.MPTreinar)window.MPTreinar({f,y,n,p:pr,volta,ids,nome})}
-function fechar(silencioso){if(!R)return;document.removeEventListener('keydown',R.onkey);removeEventListener('resize',R.onrs);R.el.remove();R=null;document.body.style.overflow=''}
+function fechar(silencioso){if(!R)return;document.removeEventListener('keydown',R.onkey);EV.forEach(([o,n])=>o?.removeEventListener(n,R.onrs));R.ro?.disconnect();R.el.remove();R=null;document.body.style.overflow=''}
 window.MPLivros={capa:(l,w)=>{css();return capa(l,w)},aberto:()=>R?R.l.k:null,estante,abrir,fechar,LIVROS,registrar,juntar,prateleira};
 })();
