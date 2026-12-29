@@ -692,6 +692,15 @@ def torre40_(): return P('M-150 40Q0 -50 150 40Z', '#1a3a4c') + P('M-62 10L-50 -
 # ---------- Judite (PAS 2): esquema nosso da composição (feito com tenebra.py) e paleta ----------
 def quadro41_(): return f'<image href="data:image/jpeg;base64,{b64("judite_esquema.jpg")}" x="-150" y="-180" width="300" height="361" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))"/>'
 def paleta41_(): return P('M-150 10 C-150 -80 -60 -104 10 -100 C110 -96 156 -40 150 10 C146 64 60 60 40 84 C20 108 -30 104 -70 92 C-130 74 -150 50 -150 10Z', '#ce9862', 'stroke="#92623c" stroke-width="7"') + ''.join(C(x, y, 25, c) for x, y, c in ((-96, -14, '#ee4248'), (-54, -56, '#40c4e0'), (8, -66, '#ffce40'), (70, -44, '#ff7a30'), (106, 4, '#54c878'), (-60, 50, '#beb8f0'))) + C(10, 40, 18, '#1e1214')
+# ---------- O Pulso ----------
+def corz42_():
+    """coração com rosto e braços erguidos"""
+    c = '#de2c42'; d = '#7c1428'
+    return L('M-84 -6 Q-150 -40 -118 -136', d, 20) + L('M84 -6 Q150 -40 118 -136', d, 20) + C(-118, -142, 19, '#fff') + C(118, -142, 19, '#fff') + L('M-34 74 L-40 158', d, 20) + L('M34 74 L40 158', d, 20) + f'<ellipse cx="-34" cy="164" rx="32" ry="14" fill="#0a141e"/><ellipse cx="50" cy="164" rx="32" ry="14" fill="#0a141e"/>' + P('M0 108 C-150 6 -128 -100 -62 -100 C-24 -100 -6 -76 0 -56 C6 -76 24 -100 62 -100 C128 -100 150 6 0 108Z', c, 'stroke="#fff" stroke-width="7"') + L('M-86 -34 Q-82 -66 -52 -74', '#ffb4bc', 13) + C(-31, -20, 21, '#fff') + C(31, -20, 21, '#fff') + C(-27, -18, 11, '#0a141e') + C(35, -18, 11, '#0a141e') + L('M-52 -54 L-16 -44', '#0a141e', 8) + L('M52 -54 L16 -44', '#0a141e', 8) + P('M-28 20 Q0 28 28 20 Q22 58 0 58 Q-22 58 -28 20Z', '#5a0a1a')
+def ecg42_(y, w=14, a=100, x0=-600, n=9, p=300): return L(f'M{x0} {y}' + ''.join(f' h{p*.38:.0f} l{p*.04:.0f} {a*.14:.0f} l{p*.05:.0f} {-a*1.14:.0f} l{p*.06:.0f} {a*1.42:.0f} l{p*.05:.0f} {-a*.42:.0f} h{p*.1:.0f} q{p*.08:.0f} {-a*.4:.0f} {p*.16:.0f} 0 h{p*.16:.0f}' for _ in range(n)), '#ff8296', w)
+def etq42_(t, w, c='#fff'): return f'<g><rect x="{-w/2+6}" y="-26" width="{w}" height="66" fill="#2a0a18" opacity=".6"/><rect x="{-w/2}" y="-33" width="{w}" height="66" fill="{c}"/><rect x="{-w/2}" y="-33" width="9" height="66" fill="#0a141e" opacity=".4"/><text x="4" y="17" text-anchor="middle" font-family="Anton" font-size="46" fill="#0a141e">{t}</text></g>'
+def ret42_(): return ''.join(C(x + 22 * (j % 2), y, round(1 + 12 * (j / 18) ** 1.4, 1), '#c22a56', 'opacity=".5"') for j, y in enumerate(range(20, 740, 40)) for x in range(-340, 1640, 44))
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1064,6 +1073,10 @@ OBRAS = {
   trasv=lambda: P('M-200 -300 L200 -300 L1100 900 L200 900Z', '#ffd68c', 'opacity=".16"'), tras=lambda: P('M200 -20 L420 -20 L1300 740 L500 740Z', '#ffd68c', 'opacity=".16"'),
   frentev=lambda: G(quadro41_(), 366, 330, .72, -4) + G(paleta41_(), 930, 452, .56, 8),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#1c0c12') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(quadro41_(), 392, 172, .8, -4) + G(paleta41_(), 628, 232, .72, 8)),
+ 'o-pulso': dict(etapa=2, t=['O PULSO'], z=176, lhh=1.14, zv=250, lh=1.12, sub='TITÃS', bg='linear-gradient(#3a0820,#8c1a42)',
+  trasv=lambda: ret42_() + ecg42_(430, 16, 170), tras=lambda: ret42_() + ecg42_(330, 13, 130),
+  frentev=lambda: G(corz42_(), 372, 380, .72) + G(etq42_('GRIPE', 150), 930, 270, .9, 8) + G(etq42_('RANCOR', 176, '#ffb072'), 926, 360, .9, -6) + G(etq42_('ANEMIA', 172, '#bfeee6'), 930, 450, .9, 5),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#240814') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(corz42_(), 396, 214, 1.0) + G(etq42_('GRIPE', 150), 640, 74, .92, 8) + G(etq42_('RANCOR', 176, '#ffb072'), 630, 176, .92, -6) + G(etq42_('ANEMIA', 172, '#bfeee6'), 636, 278, .92, 5)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
