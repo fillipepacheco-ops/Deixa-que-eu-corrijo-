@@ -215,7 +215,7 @@ async function paginar(l,mode){const key=l.k+'|'+mode;if(CACHE[key])return CACHE
   return [kids.slice(0,m),kids.slice(m)].map((ks,i)=>{const c=el.cloneNode(false);if(i===0&&lead)c.appendChild(lead.cloneNode(true));ks.forEach(k=>c.appendChild(k.cloneNode(true)));return c})};
  const por=el=>{cur.appendChild(el);if(cabe())return;cur.removeChild(el);
   if(!vazio()){const big=(()=>{cur.appendChild(el);const h=el.offsetHeight;cur.removeChild(el);return h>PIH*0.35})();
-   if(big&&!el.matches('.bq,.pas,.dica,.pega,.ex,.resumo,.poema,.texto-base,figure')){const pp=dividir(el);if(pp){pp.forEach(por);return}}
+   if(big&&!(l.e==='bacen'&&el.matches('.item'))&&!el.matches('.bq,.pas,.dica,.pega,.ex,.resumo,.poema,.texto-base,figure')){const pp=dividir(el);if(pp){pp.forEach(por);return}}
    quebra();cur.appendChild(el);if(cabe())return;cur.removeChild(el)}
   const pp=dividir(el);if(pp){pp.forEach(por);return}
   cur.appendChild(el);const h=el.offsetHeight;if(h>PIH){el.style.zoom=(PIH/h*0.98).toFixed(3)}};
