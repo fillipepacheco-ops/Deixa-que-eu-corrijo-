@@ -114,14 +114,17 @@ const CSS=`
 .pg .pgin{text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-justify:inter-word}
 .pg p,.pg li,.pg .item>div{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .pg p{margin:0 0 7px}
-.pg h1,.pg h2,.pg h3,.pg th,.pg td,.pg .bq-r,.pg .suml,.pg .cap-topo p,.pg .gab p,.pg .bq p,.pg .box>b.t{text-align:left;hyphens:manual;-webkit-hyphens:manual}
+.pg h1,.pg h2,.pg h3,.pg th,.pg .bq-r,.pg .suml,.pg .box>b.t{text-align:left;hyphens:manual;-webkit-hyphens:manual}
+/* pedido do professor (28/12/2026): todo texto corrido das apostilas é justificado, inclusive tabela, gabarito, alternativa e legenda. Só títulos e códigos ficam à esquerda. */
+.pg td,.pg td>*,.pg .gab p,.pg .bq p,.pg .cap-topo p,.pg .item p.alt,.pg figcaption{text-align:justify!important;hyphens:auto!important;-webkit-hyphens:auto!important}
+.pg td.cur,.pg td.cur>*{text-align:left!important;hyphens:manual!important;-webkit-hyphens:manual!important}/* célula de poucas palavras: justificar abriria buracos */
 .pg .final,.pg .final p{text-align:center}
 .pg strong{font-weight:700}.pg ul,.pg ol{margin:0 0 8px;padding-left:20px}.pg li{margin-bottom:3px}
 .pg h1,.pg h2,.pg h3{text-transform:none}
 .pg .cap-topo{background:var(--pt);color:#fff;border-radius:14px;padding:14px 16px 12px;margin-bottom:10px;position:relative}
 .pg .cap-topo .num{display:inline-block;background:var(--ac);color:#fff;font:400 13px Anton,sans-serif;padding:1px 10px;border-radius:99px;letter-spacing:.6px}
 .pg .cap-topo h1{font:400 26px/1.08 Anton,sans-serif;margin:6px 0 3px;color:#fff}
-.pg .cap-topo p{color:#cfcfcf;margin:0;font-size:12.5px;text-align:left}
+.pg .cap-topo p{color:#cfcfcf;margin:0;font-size:12.5px}
 .pg .cap-topo .quad{position:absolute;right:14px;top:14px;display:grid;grid-template-columns:12px 12px;gap:3px}.pg .cap-topo .quad i{width:12px;height:12px;border-radius:3px;display:block}
 .pg h2{font:400 19px/1.15 Anton,sans-serif;letter-spacing:.3px;margin:12px 0 6px;padding-bottom:6px;background:linear-gradient(var(--ac),var(--ac)) left bottom/34px 4px no-repeat;color:#111}
 .pg h3{font:800 14px/1.3 Inter,sans-serif;margin:9px 0 4px}
@@ -148,10 +151,10 @@ const CSS=`
 .pg .texto-base{background:#f6f6f6;border-radius:9px;padding:9px 12px;font-size:13px;margin:6px 0 8px}
 .pg .gab{background:#111;color:#fff;border-radius:11px;padding:10px 13px;margin-top:10px;font-size:12.5px}
 .pg .gab>b.t{font:400 14px Anton,sans-serif;color:var(--am);display:block;margin-bottom:4px}
-.pg .gab p{color:#eee;margin-bottom:4px;text-align:left}.pg .gab .C{color:#5be39a;font-weight:800}.pg .gab .E{color:#ff7aa9;font-weight:800}
+.pg .gab p{color:#eee;margin-bottom:4px}.pg .gab .C{color:#5be39a;font-weight:800}.pg .gab .E{color:#ff7aa9;font-weight:800}
 .pg .final{text-align:center;padding-top:40%}.pg .final h1{font:400 34px Anton,sans-serif}.pg .final p{text-align:center;color:#444}
 .pg .bq{background:#fbf7e8;border:2px solid #E8C547}.pg .bq>b.t{background:#0E1A3A;color:#E8C547}
-.pg .bq p{font-size:12.5px;text-align:left}
+.pg .bq p{font-size:12.5px}
 .pg .bq-r{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
 .pg .bq-r b{flex:none;background:#0E1A3A;color:#fff;font:800 11px Poppins,sans-serif;border-radius:6px;padding:3px 7px;min-width:44px;text-align:center}
 .pg .bq-r span{display:flex;flex-wrap:wrap;gap:4px}
@@ -163,7 +166,7 @@ const CSS=`
 .pg .gab span.C,.pg .gab span.E{margin-right:5px}
 .pg td math{font-size:1.08em}.pg .gab math{font-size:1.05em}
 .pg mfrac{padding:0 1px}
-.pg figure{margin:8px 0 12px;padding:8px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}.pg figure svg{display:block;width:100%;height:auto}.pg figcaption{font-size:11px;line-height:1.35;color:#555;margin-top:6px;text-align:left;hyphens:manual;-webkit-hyphens:manual}
+.pg figure{margin:8px 0 12px;padding:8px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}.pg figure svg{display:block;width:100%;height:auto}.pg figcaption{font-size:11px;line-height:1.35;color:#555;margin-top:6px}
 .pg .sumh{font:400 34px Anton,sans-serif;margin:0 0 4px}
 .pg .sumb{height:5px;width:120px;background:var(--ac);margin-bottom:14px}
 .pg .suml{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #ddd;font-weight:600;font-size:13.5px;cursor:pointer}
@@ -203,7 +206,7 @@ async function paginar(l,mode){const key=l.k+'|'+mode;if(CACHE[key])return CACHE
  await fonts();
  const d=dims(mode),PIH=d.H-d.PY-44;
  const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;--pw:${d.W}px;--ph:${d.H}px;--px:${d.PX}px;--py:${d.PY}px;--pih:${PIH}px`;document.body.appendChild(host);
- const src=document.createElement('div');src.innerHTML=html;
+ const src=document.createElement('div');src.innerHTML=html;src.querySelectorAll('td').forEach(t=>{if(t.textContent.trim().length<32)t.classList.add('cur')});
  const pages=[],caps=[];let pg,cur;
  const novo=()=>{pg=document.createElement('div');pg.className='pg';pg.lang='pt-BR';cur=document.createElement('div');cur.className='pgin';pg.appendChild(cur);host.appendChild(pg);pages.push(pg)};
  const cabe=()=>cur.scrollHeight<=cur.clientHeight+1;
