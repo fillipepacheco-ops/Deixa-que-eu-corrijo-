@@ -676,6 +676,14 @@ def vulto38_():
 def cand38_():
     return C(44, -56, 88, '#ffb04a', 'opacity=".22"') + P('M-60 -18 H66 Q58 30 14 40 H-14 Q-50 30 -60 -18Z', '#c0703c') + '<ellipse cx="2" cy="-18" rx="60" ry="13" fill="#7a4022"/>' + L('M-60 -8 Q-96 -6 -84 18 Q-74 30 -52 20', '#c0703c', 11) + P('M50 -22 Q24 -56 52 -98 Q82 -56 62 -22Z', '#ff8a2e') + P('M52 -24 Q38 -50 54 -76 Q70 -50 60 -24Z', '#fff0a8')
 
+def chapa39_():
+    """chapa de raio X: rosto triste, costelas e coração partido"""
+    b = '#bfeaff'; r = ''.join(L(f'M{e*6} {y} Q{e*62} {y+4} {e*(70 if k else 58)} {y+34}', b, 7) for k, y in enumerate((52, 78, 104, 130)) for e in (-1, 1))
+    return '<rect x="-128" y="-176" width="256" height="352" rx="16" fill="#e4eef6"/><rect x="-114" y="-162" width="228" height="324" rx="8" fill="#0b2c5e"/>' + P('M-84 162 Q-88 60 -24 34 H24 Q88 60 84 162Z', '#2b6fb0') + '<rect x="-16" y="6" width="32" height="40" fill="#3f8ccc"/>' + P('M-72 20 Q-92 -128 0 -138 Q92 -128 72 20 Q56 34 50 -30 H-50 Q-56 34 -72 20Z', '#1d5594') + '<ellipse cx="0" cy="-56" rx="54" ry="64" fill="#6db8ea"/>' + P('M-54 -66 Q-40 -118 0 -116 Q40 -118 54 -66 Q20 -94 -54 -66Z', '#1d5594') + ''.join(C(x, -54, 12, '#fff') + C(x + 2, -50, 6, '#0b2c5e') for x in (-22, 22)) + L('M-36 -72 L-12 -82', '#0b2c5e', 6) + L('M36 -72 L12 -82', '#0b2c5e', 6) + L('M-18 -14 Q0 -30 18 -14', '#0b2c5e', 6) + P('M27 -40 q8 14 0 20 q-8 -6 0 -20Z', '#e8fbff') + r + L('M0 34 V160', b, 9) + P('M14 128 C-26 96 -14 62 14 80 C42 62 54 96 14 128Z', '#ff5d74', 'stroke="#fff" stroke-width="4"') + L('M14 80 l-7 14 12 8 -8 16', '#0b2c5e', 5)
+def masc39_():
+    """máscara sorridente na vareta"""
+    return L('M44 70 L74 250', '#e8b83e', 13) + P('M-92 -20 Q-90 -112 0 -114 Q90 -112 92 -20 Q88 86 0 118 Q-88 86 -92 -20Z', '#fff1da', 'stroke="#e8b83e" stroke-width="9"') + ''.join(P(f'M{x-28} -24 Q{x} -56 {x+28} -24 Q{x} -8 {x-28} -24Z', '#2a1836') + L(f'M{x-30} -54 Q{x} -80 {x+30} -54', '#e8b83e', 8) + C(x * 1.36, 24, 15, '#f59a9a') for x in (-40, 40)) + L('M0 -14 L8 20 L-6 24', '#cdb594', 6) + P('M-44 42 Q0 58 44 42 Q30 92 0 92 Q-30 92 -44 42Z', '#c02a4a') + ''.join(C(x, -92 + abs(x) * .18, 7, c) for x, c in ((-44, '#e8424a'), (-22, '#4cc4e4'), (0, '#e8424a'), (22, '#4cc4e4'), (44, '#e8424a')))
+def luz39_(): return ''.join(P(f'M{x} -20 H{x+80} L{x-260} 2000 H{x-420}Z', '#ffffff', 'opacity=".05"') for x in range(-200, 2000, 250))
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1036,6 +1044,10 @@ OBRAS = {
   tras=lambda: estrelas(60) + C(330, 96, 50, '#f6eed6') + mata38_(330, '#11404a', 10),
   frentev=lambda: G(casa38_(), 372, 420, .56) + G(vulto38_(), 916, 320, .72) + G(cand38_(), 640, 470, .7),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0d2a34') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(casa38_(), 440, 288, .82) + G(vulto38_(), 640, 148, .74)),
+ 'mal-secreto': dict(etapa=2, t=['MAL SECRETO'], z=136, lhh=1.14, zv=196, lh=1.12, sub='RAIMUNDO CORREIA', bg='linear-gradient(#0a1436,#164f86 55%,#5a1f5c)',
+  trasv=lambda: luz39_() + estrelas(40), tras=lambda: luz39_() + estrelas(40),
+  frentev=lambda: G(chapa39_(), 350, 356, .74, -5) + G(masc39_(), 936, 330, .86, 8),
+  frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0a1a3a') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(chapa39_(), 388, 214, 1.02, -5) + G(masc39_(), 606, 206, .98, 9)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
