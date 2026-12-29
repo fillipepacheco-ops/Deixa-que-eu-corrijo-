@@ -684,6 +684,11 @@ def masc39_():
     """máscara sorridente na vareta"""
     return L('M44 70 L74 250', '#e8b83e', 13) + P('M-92 -20 Q-90 -112 0 -114 Q90 -112 92 -20 Q88 86 0 118 Q-88 86 -92 -20Z', '#fff1da', 'stroke="#e8b83e" stroke-width="9"') + ''.join(P(f'M{x-28} -24 Q{x} -56 {x+28} -24 Q{x} -8 {x-28} -24Z', '#2a1836') + L(f'M{x-30} -54 Q{x} -80 {x+30} -54', '#e8b83e', 8) + C(x * 1.36, 24, 15, '#f59a9a') for x in (-40, 40)) + L('M0 -14 L8 20 L-6 24', '#cdb594', 6) + P('M-44 42 Q0 58 44 42 Q30 92 0 92 Q-30 92 -44 42Z', '#c02a4a') + ''.join(C(x, -92 + abs(x) * .18, 7, c) for x, c in ((-44, '#e8424a'), (-22, '#4cc4e4'), (0, '#e8424a'), (22, '#4cc4e4'), (44, '#e8424a')))
 def luz39_(): return ''.join(P(f'M{x} -20 H{x+80} L{x-260} 2000 H{x-420}Z', '#ffffff', 'opacity=".05"') for x in range(-200, 2000, 250))
+# lua, reflexo e torre originais (Ismália)
+def lua40_(): return ''.join(C(0, 0, r, '#faf3d8', f'opacity="{o}"') for r, o in ((190, .07), (164, .10), (140, .16))) + C(0, 0, 118, '#faf3d8') + ''.join(C(x, y, r, '#ddd2c0') for x, y, r in ((-46, -34, 24), (40, 26, 29), (6, 68, 15), (46, -56, 14), (-58, 44, 15)))
+def refl40_(x, y, r): return ''.join(f'<rect x="{x - w + d:.0f}" y="{y + j * r / 5:.0f}" width="{2 * w:.0f}" height="{r / 7:.0f}" rx="{r / 14:.0f}" fill="#e6ecf4" opacity=".8"/>' for j, w, d in ((j, r * math.sqrt(max(.05, 1 - (j / 6) ** 2)), (6, -7, 3, -4, 8)[j % 5]) for j in range(-5, 6)))
+def torre40_(): return P('M-150 40Q0 -50 150 40Z', '#1a3a4c') + P('M-62 10L-50 -330H50L62 10Z', '#6a629a') + P('M16 10L14 -330H50L62 10Z', '#4e4878') + '<rect x="-66" y="-352" width="132" height="28" rx="5" fill="#8a82ba"/>' + P('M-78 -350H78L0 -470Z', '#8a4cb4') + P('M14 -350H78L0 -470Z', '#6a3690') + C(0, -472, 8, '#F9D23C') + C(0, -262, 84, '#ffd68a', 'opacity=".22"') + '<rect x="-24" y="-302" width="48" height="76" rx="23" fill="#ffe08e" stroke="#33285a" stroke-width="7"/>' + L('M0 -302V-226M-24 -262H24', '#33285a', 5) + '<rect x="-20" y="-50" width="40" height="62" rx="19" fill="#4a2f38"/>'
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1048,6 +1053,10 @@ OBRAS = {
   trasv=lambda: luz39_() + estrelas(40), tras=lambda: luz39_() + estrelas(40),
   frentev=lambda: G(chapa39_(), 350, 356, .74, -5) + G(masc39_(), 936, 330, .86, 8),
   frente=lambda: P('M660 720 V676 Q900 640 1300 690 V740 H660Z', '#0a1a3a') + L('M660 676 Q900 640 1300 690', '#F9D23C', 5) + G(chapa39_(), 388, 214, 1.02, -5) + G(masc39_(), 606, 206, .98, 9)),
+ 'ismalia': dict(etapa=2, t=['ISMÁLIA'], z=176, lhh=1.14, zv=248, lh=1.12, sub='ALPHONSUS DE GUIMARAENS', bg='linear-gradient(#0a0f36,#5a3a9a 48%,#c07ac0 58%,#231a5c 58.2%,#0b1038)',
+  trasv=lambda: estrelas(60), tras=lambda: estrelas(70),
+  frentev=lambda: G(lua40_(), 372, 330, .74) + G(torre40_(), 944, 520, .62),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#0f1c40') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(lua40_(), 408, 190, 1.08) + G(torre40_(), 640, 430, .74)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
