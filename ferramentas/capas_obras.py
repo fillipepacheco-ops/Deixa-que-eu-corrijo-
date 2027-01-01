@@ -707,6 +707,15 @@ def macax43_():
     return L('M-52 6 Q-96 20 -92 62', '#5a3422', 17) + L('M52 6 Q108 -10 104 -66', '#5a3422', 17) + C(-92, 66, 15, '#fef6e4') + C(104, -70, 15, '#fef6e4') + P('M-62 -96 Q-70 -148 0 -152 Q70 -148 62 -96 Q66 40 20 118 Q0 134 -20 118 Q-66 40 -62 -96Z', '#8c5838') + P('M20 -150 Q70 -146 62 -96 Q66 40 20 118 Q10 126 0 127 Q44 20 20 -150Z', '#744628') + L('M-44 62 L-22 68', '#5a3422', 5) + L('M6 84 L24 80', '#5a3422', 5) + P('M0 -98 C34 -98 50 -72 50 -42 C50 -8 30 14 0 14 C-30 14 -50 -8 -50 -42 C-50 -72 -34 -98 0 -98Z', '#fef6e4') + C(-19, -52, 10, '#0a141e') + C(21, -52, 10, '#0a141e') + C(-16, -56, 3.4, '#fff') + C(24, -56, 3.4, '#fff') + P('M-19 -28 Q1 4 21 -28Z', '#7a1822') + C(-35, -30, 8, '#f8b096') + C(36, -30, 8, '#f8b096') + P('M-118 -112 Q-60 -136 0 -134 Q60 -136 118 -112 Q60 -94 0 -94 Q-60 -94 -118 -112Z', '#d8ac62') + P('M-52 -118 Q-46 -176 -16 -184 L16 -184 Q46 -176 52 -118 Q0 -106 -52 -118Z', '#eec67a') + L('M-51 -124 Q0 -112 51 -124', '#a02f2a', 11)
 def saco43_(): return P('M-96 0 L-118 -70 L-108 -170 L-40 -222 H40 L108 -170 L118 -70 L96 0Z', '#f4e6c8') + P('M30 0 L52 -100 L34 -222 H40 L108 -170 L118 -70 L96 0Z', '#dccaa2') + P('M-40 -222 L-74 -282 L-30 -268 L0 -294 L30 -268 L74 -282 L40 -222Z', '#fbf1dc') + L('M-44 -222 Q0 -212 44 -222', '#b03e30', 14) + '<text x="0" y="-84" text-anchor="middle" font-family="Anton" font-size="56" fill="#96302a">FARINHA</text>'
 
+# ---------- Jack Soul Brasileiro (PAS 2): raios de cartaz, pandeiro com rosto e chapéu, disco de vinil e banana ----------
+raios44_ = lambda: ''.join(f'<path d="M520 300 L{520 + 1900 * math.cos(a):.0f} {300 + 1900 * math.sin(a):.0f} L{520 + 1900 * math.cos(a + .131):.0f} {300 + 1900 * math.sin(a + .131):.0f}Z" fill="#ff5aa8" opacity=".26"/>' for a in [k * math.pi / 12 for k in range(24)])
+def pand44_():
+    cs = ('#F9D23C', '#ff8a48', '#54c878', '#ff6ea0', '#40c4e0', '#be96ff'); pl = ''
+    for k in range(6): a = math.radians(-60 + 60 * k); x, y = 113 * math.cos(a), 113 * math.sin(a); pl += C(round(x), round(y), 20, '#5c321c') + C(round(x), round(y), 16, cs[k]) + C(round(x), round(y), 8, '#fff', 'opacity=".55"')
+    return L('M-108 10 Q-158 40 -152 -6', '#46241e', 17) + L('M108 10 Q176 -10 172 -96', '#46241e', 17) + C(-152, -12, 18, '#fff') + C(172, -100, 18, '#fff') + C(0, 0, 128, '#ce8242') + C(0, 0, 128, 'none', 'stroke="#96562c" stroke-width="6"') + pl + C(0, 0, 97, '#96562c') + C(0, 0, 93, '#fcecd0') + C(-32, -14, 14, '#0a141e') + C(34, -14, 14, '#0a141e') + C(-27, -20, 5, '#fff') + C(39, -20, 5, '#fff') + P('M-30 18 Q2 72 34 18Z', '#821828') + C(-58, 16, 12, '#fab08c') + C(60, 16, 12, '#fab08c') + P('M-148 -88 Q-76 -118 0 -116 Q76 -118 148 -88 Q76 -64 0 -64 Q-76 -64 -148 -88Z', '#d8ac62') + P('M-66 -94 Q-58 -168 -20 -178 L20 -178 Q58 -168 66 -94 Q0 -78 -66 -94Z', '#eec67a') + L('M-64 -102 Q0 -86 64 -102', '#a02f2a', 13)
+def vin44_(): return C(0, 0, 130, '#141420') + ''.join(C(0, 0, r, 'none', 'stroke="#3c3c50" stroke-width="3"') for r in (114, 98, 82, 68)) + C(0, 0, 48, '#ff6ea0') + C(0, 0, 9, '#fff') + L('M-88 -56 A104 104 0 0 1 -40 -96', '#8c8ca0', 6)
+nota44_ = lambda c: L('M0 0 V-62 L44 -74 V-12', c, 9) + f'<ellipse cx="-11" cy="2" rx="15" ry="11" fill="{c}"/><ellipse cx="33" cy="-10" rx="15" ry="11" fill="{c}"/>'
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1087,6 +1096,10 @@ OBRAS = {
   trasv=xad43_, tras=xad43_,
   frentev=lambda: G(saco43_(), 366, 480, .74, -4) + G(macax43_(), 896, 440, .80, 6),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#2c0a14') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(saco43_(), 366, 318, .96, -6) + G(macax43_(), 600, 212, 1.06, 5)),
+ 'jack-soul': dict(etapa=2, t=['JACK SOUL', 'BRASILEIRO'], z=128, lhh=1.12, zv=196, lh=1.1, sub='LENINE', bg='radial-gradient(circle at 40% 42%,#8a1f86,#3a1470 60%,#180a3c)',
+  trasv=raios44_, tras=raios44_,
+  frentev=lambda: G(vin44_(), 344, 430, .74) + G(nota44_('#F9D23C'), 372, 300, 1.0, 8) + G(pand44_(), 912, 440, .72, 8),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#150832') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(vin44_(), 352, 168, 1.0) + G(nota44_('#F9D23C'), 262, 94, 1.0, -10) + G(pand44_(), 594, 172, .9, 6)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
