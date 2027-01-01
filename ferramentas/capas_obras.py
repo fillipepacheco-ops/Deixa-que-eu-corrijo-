@@ -701,6 +701,12 @@ def ecg42_(y, w=14, a=100, x0=-600, n=9, p=300): return L(f'M{x0} {y}' + ''.join
 def etq42_(t, w, c='#fff'): return f'<g><rect x="{-w/2+6}" y="-26" width="{w}" height="66" fill="#2a0a18" opacity=".6"/><rect x="{-w/2}" y="-33" width="{w}" height="66" fill="{c}"/><rect x="{-w/2}" y="-33" width="9" height="66" fill="#0a141e" opacity=".4"/><text x="4" y="17" text-anchor="middle" font-family="Anton" font-size="46" fill="#0a141e">{t}</text></g>'
 def ret42_(): return ''.join(C(x + 22 * (j % 2), y, round(1 + 12 * (j / 18) ** 1.4, 1), '#c22a56', 'opacity=".5"') for j, y in enumerate(range(20, 740, 40)) for x in range(-340, 1640, 44))
 
+# ---------- Farinha (PAS 2): toalha xadrez, saco de farinha e macaxeira com chapéu ----------
+xad43_ = lambda: ''.join(f'<rect x="{x}" y="0" width="80" height="2000" fill="#fff" opacity=".10" transform="translate(0 -600)"/>' for x in range(-400, 1700, 160)) + ''.join(f'<rect x="-500" y="{y}" width="2300" height="80" fill="#fff" opacity=".10"/>' for y in range(-640, 1400, 160))
+def macax43_():
+    return L('M-52 6 Q-96 20 -92 62', '#5a3422', 17) + L('M52 6 Q108 -10 104 -66', '#5a3422', 17) + C(-92, 66, 15, '#fef6e4') + C(104, -70, 15, '#fef6e4') + P('M-62 -96 Q-70 -148 0 -152 Q70 -148 62 -96 Q66 40 20 118 Q0 134 -20 118 Q-66 40 -62 -96Z', '#8c5838') + P('M20 -150 Q70 -146 62 -96 Q66 40 20 118 Q10 126 0 127 Q44 20 20 -150Z', '#744628') + L('M-44 62 L-22 68', '#5a3422', 5) + L('M6 84 L24 80', '#5a3422', 5) + P('M0 -98 C34 -98 50 -72 50 -42 C50 -8 30 14 0 14 C-30 14 -50 -8 -50 -42 C-50 -72 -34 -98 0 -98Z', '#fef6e4') + C(-19, -52, 10, '#0a141e') + C(21, -52, 10, '#0a141e') + C(-16, -56, 3.4, '#fff') + C(24, -56, 3.4, '#fff') + P('M-19 -28 Q1 4 21 -28Z', '#7a1822') + C(-35, -30, 8, '#f8b096') + C(36, -30, 8, '#f8b096') + P('M-118 -112 Q-60 -136 0 -134 Q60 -136 118 -112 Q60 -94 0 -94 Q-60 -94 -118 -112Z', '#d8ac62') + P('M-52 -118 Q-46 -176 -16 -184 L16 -184 Q46 -176 52 -118 Q0 -106 -52 -118Z', '#eec67a') + L('M-51 -124 Q0 -112 51 -124', '#a02f2a', 11)
+def saco43_(): return P('M-96 0 L-118 -70 L-108 -170 L-40 -222 H40 L108 -170 L118 -70 L96 0Z', '#f4e6c8') + P('M30 0 L52 -100 L34 -222 H40 L108 -170 L118 -70 L96 0Z', '#dccaa2') + P('M-40 -222 L-74 -282 L-30 -268 L0 -294 L30 -268 L74 -282 L40 -222Z', '#fbf1dc') + L('M-44 -222 Q0 -212 44 -222', '#b03e30', 14) + '<text x="0" y="-84" text-anchor="middle" font-family="Anton" font-size="56" fill="#96302a">FARINHA</text>'
+
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1077,6 +1083,10 @@ OBRAS = {
   trasv=lambda: ret42_() + ecg42_(430, 16, 170), tras=lambda: ret42_() + ecg42_(330, 13, 130),
   frentev=lambda: G(corz42_(), 372, 380, .72) + G(etq42_('GRIPE', 150), 930, 270, .9, 8) + G(etq42_('RANCOR', 176, '#ffb072'), 926, 360, .9, -6) + G(etq42_('ANEMIA', 172, '#bfeee6'), 930, 450, .9, 5),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#240814') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(corz42_(), 396, 214, 1.0) + G(etq42_('GRIPE', 150), 640, 74, .92, 8) + G(etq42_('RANCOR', 176, '#ffb072'), 630, 176, .92, -6) + G(etq42_('ANEMIA', 172, '#bfeee6'), 636, 278, .92, 5)),
+ 'farinha': dict(etapa=2, t=['FARINHA'], z=184, lhh=1.14, zv=262, lh=1.12, sub='DJAVAN', bg='radial-gradient(circle at 40% 40%,#c8402f,#7a1522 62%,#3c0a18)',
+  trasv=xad43_, tras=xad43_,
+  frentev=lambda: G(saco43_(), 366, 480, .74, -4) + G(macax43_(), 896, 440, .80, 6),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#2c0a14') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(saco43_(), 366, 318, .96, -6) + G(macax43_(), 600, 212, 1.06, 5)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
