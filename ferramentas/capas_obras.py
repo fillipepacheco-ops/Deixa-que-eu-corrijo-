@@ -733,6 +733,16 @@ def mot46_():
 def fund46_():
     p = lambda y, a, f: 'M-560 ' + f'{y} ' + ' '.join(f'Q{-560 + 160 * j + 80} {y + (a if (j + f) % 2 else -a)} {-560 + 160 * (j + 1)} {y}' for j in range(16))
     return ''.join(L(p(120 + 26 * j + 250 * g, 34, g), '#7a58b8', 4, 'opacity=".55"') for g in range(3) for j in range(5)) + '<radialGradient id="lz46"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".5"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="0"/></radialGradient><ellipse cx="440" cy="220" rx="380" ry="320" fill="url(#lz46)"/>' + L('M640 -20L590 96L634 92L576 220', '#ffe48a', 10)
+# perfil de mulher habitado por gente (Povoada)
+_PV = 'M-300 430C-296 380 -290 340 -200 262C-120 236 -96 210 -92 150C-120 110 -176 50 -190 -20C-200 -80 -190 -130 -176 -150L-20 -190L112 -170C130 -150 132 -110 126 -62C132 -36 176 4 166 16C160 28 140 28 138 30C152 42 158 60 138 70C154 80 150 100 130 114C140 138 134 162 110 176C80 182 50 180 36 186C32 210 26 226 36 246C70 284 150 300 200 322C240 350 250 400 250 430Z'
+def gtp_(x, y, j, s=.8):
+    sk = ('#5c3a2a', '#7a4e36', '#966448', '#4a2e22', '#aa7654')[j * 3 % 5]; c = ('#eeb83c', '#de543c', '#3c9682', '#f4f0e4', '#4a60b4', '#ce4676', '#f08232', '#78aa50')[(j * 3 + j // 8) % 8]
+    return G('<rect x="-34" y="-50" width="68" height="84" rx="26" fill="' + c + '"/>' + (C(0, -72, 27, '#1e1418') if j % 3 else C(0, -84, 27, c)) + C(0, -68, 21, sk) + C(-8, -70, 2.8, '#0a141e') + C(8, -70, 2.8, '#0a141e') + L('M-7 -60Q0 -54 7 -60', '#0a141e', 2.8), x, y, s)
+def perfil_(id_='pv'):
+    g = ''.join(gtp_(-300 + (k + .5 * (r % 2)) * 54, -150 + 50 * r, r * 13 + k) for r in range(13) for k in range(12))
+    tb = P('M-208 -60C-250 -170 -210 -270 -70 -350C20 -360 130 -300 150 -160L134 -112Q-60 -130 -208 -60Z', '#d6403a') + ''.join(L(f'M{-214+12*j} {-90-42*j}Q-40 {-176-46*j} {142-8*j} {-140-32*j}', '#a52f30', 8) for j in range(4)) + C(-120, -350, 62, '#d6403a') + C(-40, -378, 54, '#a52f30') + C(-88, -366, 34, '#d6403a') + ''.join(L(f'M{-206+52*j} {-64-9*j}l30 -7', '#eeb83c', 10) for j in range(7))
+    return f'<clipPath id="{id_}"><path d="{_PV}"/></clipPath><path d="{_PV}" fill="#361e3c"/><g clip-path="url(#{id_})">{g}</g><path d="{_PV}" fill="none" stroke="#F9D23C" stroke-width="9"/>' + tb
+def solp_(): return C(470, 330, 250, '#ffb45a', 'opacity=".28"') + C(470, 330, 190, '#ffc86a', 'opacity=".5"') + C(470, 330, 140, '#ffe296') + P('M0 520L220 430L460 510L760 420L1000 500L1280 430V740H0Z', '#5a2a3c') + P('M0 590Q640 540 1280 590V740H0Z', '#8a3e2a')
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1125,6 +1135,10 @@ OBRAS = {
   tras=fund46_, trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#2a1664"/>' + fund46_(),
   frentev=lambda: G(mot46_(), 350, 440, .5) + G(nota44_('#F9D23C'), 925, 330, 1.1, 8) + G(nota44_('#40c4e0'), 940, 450, .9, -8),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#180c3a') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(mot46_(), 440, 236, .82)),
+ 'povoada': dict(etapa=2, t=['POVOADA'], z=150, zv=240, lh=1.14, sub='SUED NUNES', bg='linear-gradient(#b8322e,#f0903c 60%,#8a3e2a)',
+  tras=solp_, trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#b8402e"/>' + solp_(),
+  frentev=lambda: G(perfil_('pw'), 385, 345, .38),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#4a1e22') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(perfil_(), 445, 232, .46)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'

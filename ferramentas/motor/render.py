@@ -43,7 +43,7 @@ if __name__ == '__main__':
     if cmd == 'info':
         for k, s in enumerate(SCENES): print(f'{k:2d} {s.key:6s} {OFFS[k]:7.1f} {s.dur:6.1f}')
         print('TOTAL', TOTAL / 60, 'legendas em 31px:', [f'{k}_{i}' for k, c in CAPS.items() for i, x in enumerate(c) if rich(x, 36, 1560).shape[0] > 150]); qb = OFFS[[s.key for s in SCENES].index('quiz')]
-        json.dump({'voice': [(OFFS[k] + v[0], v[1]) for k, s in enumerate(SCENES) for v in s.voice], 'offs': OFFS, 'durs': [s.dur for s in SCENES], 'keys': [s.key for s in SCENES], 'total': TOTAL, 'quizmarks': [(p[0], p[1], p[2], QUIZ[i][1], qb) for i, p in enumerate(QPLAN)]}, open('timeline.json', 'w'))
+        json.dump({'demo': [(OFFS[k] + t, n) for k, s in enumerate(SCENES) for t, n in demos_of(s)] if 'demos_of' in globals() else [], 'voice': [(OFFS[k] + v[0], v[1]) for k, s in enumerate(SCENES) for v in s.voice], 'offs': OFFS, 'durs': [s.dur for s in SCENES], 'keys': [s.key for s in SCENES], 'total': TOTAL, 'quizmarks': [(p[0], p[1], p[2], QUIZ[i][1], qb) for i, p in enumerate(QPLAN)]}, open('timeline.json', 'w'))
     elif cmd == 'sheet':
         for si in map(int, sys.argv[2:]):
             sc = SCENES[si]; ts = []
