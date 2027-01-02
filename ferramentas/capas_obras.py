@@ -724,6 +724,15 @@ def tac45_(c='#f6b03c', n=.72):
 def cam45_(c='#fdf1f5'): return ''.join(C(46 * math.cos(6.283 * i / 8), 46 * math.sin(6.283 * i / 8), 34, ('#fff6f9', '#f7d3de')[i % 2]) for i in range(8)) + ''.join(C(26 * math.cos(6.283 * i / 6 + .4), 26 * math.sin(6.283 * i / 6 + .4), 25, ('#fde4ec', '#f3bccd')[i % 2]) for i in range(6)) + C(0, 0, 20, '#f9cad8') + C(0, 0, 10, '#f9c63c')
 def cort45_(): return ''.join(f'<rect x="{x}" y="-400" width="62" height="1500" fill="{("#a81c3a", "#8a142e")[k % 2]}"/>' for k, x in enumerate(range(-560, 1900, 62))) + P('M-560 -400 H1900 V40 ' + ' '.join(f'Q{1900 - 205 * j - 102} {150} {1900 - 205 * (j + 1)} 40' for j in range(12)) + 'Z', '#7c1028') + L('M1900 40 ' + ' '.join(f'Q{1900 - 205 * j - 102} {150} {1900 - 205 * (j + 1)} 40' for j in range(12)), '#f0c05a', 9) + '<radialGradient id="lz45"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient><ellipse cx="440" cy="250" rx="380" ry="330" fill="url(#lz45)"/>'
 def duo45_(): return G(tac45_(), -78, 60, 1, 14) + G(tac45_('#f6b03c', .6), 88, 60, 1, -14) + ''.join(L(f'M{x1} {y1}L{x2} {y2}', '#fff1b8', 9) for x1, y1, x2, y2 in ((4, -236, 4, -284), (-34, -230, -62, -268), (42, -230, 70, -268)))
+# ---------- Sinfonia nº 40 (PAS 2) ----------
+def ros46_(x, y, k=1, m='o'): return G(C(-15, -6, 10, '#fff') + C(15, -6, 10, '#fff') + C(-12, -4, 5, '#180c28') + C(18, -4, 5, '#180c28') + L('M-26 -22L-8 -28M26 -22L8 -28', '#180c28', 4) + ('<ellipse cx="0" cy="18" rx="8" ry="11" fill="#7c1c34"/>' if m == 'o' else L('M-12 20Q0 8 12 20', '#180c28', 5)), x, y, k)
+def mot46_():
+    """o motivo como personagem: duas notas curtas ligadas e uma longa"""
+    h = lambda x, y, r, c: f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.84:.0f}" fill="{c}" stroke="#180c28" stroke-width="6" transform="rotate(-14 {x} {y})"/>'
+    return L('M-112 -36V-226M18 0V-226', '#2b93ad', 15) + P('M-120 -234H26V-196H-120Z', '#2b93ad') + L('M188 0V-246', '#c9601e', 16) + h(-148, -34, 48, '#40c4e0') + h(-18, 0, 48, '#ffce40') + h(150, 0, 58, '#ff7a30') + ros46_(-148, -36) + ros46_(-18, -2) + ros46_(150, -2, 1.15)
+def fund46_():
+    p = lambda y, a, f: 'M-560 ' + f'{y} ' + ' '.join(f'Q{-560 + 160 * j + 80} {y + (a if (j + f) % 2 else -a)} {-560 + 160 * (j + 1)} {y}' for j in range(16))
+    return ''.join(L(p(120 + 26 * j + 250 * g, 34, g), '#7a58b8', 4, 'opacity=".55"') for g in range(3) for j in range(5)) + '<radialGradient id="lz46"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".5"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="0"/></radialGradient><ellipse cx="440" cy="220" rx="380" ry="320" fill="url(#lz46)"/>' + L('M640 -20L590 96L634 92L576 220', '#ffe48a', 10)
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1112,6 +1121,10 @@ OBRAS = {
   tras=cort45_, trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#8a142e"/>' + cort45_(),
   frentev=lambda: G(duo45_(), 352, 430, .78) + G(cam45_(), 930, 470, .95) + G(nota44_('#F9D23C'), 905, 330, .9, 8),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#3c0a1c') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(duo45_(), 440, 196, .6) + G(cam45_(), 606, 214, .62) + G(nota44_('#F9D23C'), 272, 190, 1.0, -10)),
+ 'sinfonia-40': dict(etapa=2, t=['SINFONIA Nº 40', '1º MOVIMENTO'], z=92, lhh=1.16, zv=150, lh=1.14, sub='MOZART', bg='linear-gradient(#1c1250,#3c1a78 55%,#5a1e58)',
+  tras=fund46_, trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#2a1664"/>' + fund46_(),
+  frentev=lambda: G(mot46_(), 350, 440, .5) + G(nota44_('#F9D23C'), 925, 330, 1.1, 8) + G(nota44_('#40c4e0'), 940, 450, .9, -8),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#180c3a') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(mot46_(), 440, 236, .82)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'

@@ -94,7 +94,7 @@ def gm(im, x, y, s=1.0, q='bras', pose='pe', t=0.0, mood='riso', d=1, mE=None, m
     elif mood in ('triste', 'raiva'): pline(im, [Z(mx + 10 * math.cos(a), 31 - 6 * math.sin(a)) for a in np.linspace(0, math.pi, 8)], Ec, 3.4 * S)
     elif mood == 'ironia': pline(im, [Z(mx - 10, 27), Z(mx + 4, 28), Z(mx + 14, 20)], Ec, 3.6 * S)
     else: line(im, Z(mx - 8, 26), Z(mx + 8, 26), Ec, 3.4 * S)
-    if g.get('big') and q != 'pai': [ZP([(mx, 14), (mx + e * 12, 14), (mx + e * 25, 7), (mx + e * 14, 21), (mx, 19)], hc) for e in (-1, 1)]
+    if g.get('big') and q != 'pai' and not g.get('per'): [ZP([(mx, 14), (mx + e * 12, 14), (mx + e * 25, 7), (mx + e * 14, 21), (mx, 19)], hc) for e in (-1, 1)]
     if g.get('ocl'): [circ(im, Z(ex + e * 14 + dx * 3, 0), 12 * S, OURO, 2.6 * S) for e in (-1, 1)]
     if g.get('mod') and q == 'aluno': rrect(im, *(min(F(-20, 0)[0], F(20, 0)[0]), F(0, -222)[1]), *(max(F(-20, 0)[0], F(20, 0)[0]), F(0, -190)[1]), 5, (250, 220, 130))
     if chapeu: ell(im, Z(0, -36), 58 * S, 10 * S, (24, 20, 34)); ZP([(-34, -38), (34, -38), (38, -104), (-38, -104)], (34, 28, 46)); ell(im, Z(0, -104), 38 * S, 8 * S, (52, 44, 66)); ZP([(-34, -40), (34, -40), (35, -54), (-35, -54)], (150, 40, 60))

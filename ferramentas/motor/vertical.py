@@ -94,5 +94,5 @@ def render(lo, hi, out, fn, size):
 if __name__ == '__main__':
     if sys.argv[1] == 'info':
         _f = [next(i for i, c in enumerate(CURTA) if c[0] == e) for e in STEPS]; _O = [0.0] + [CS.starts[i] - .3 for i in _f[1:]] + [s['start'] for s in SEGS[1:]]; _K = ['say'] * len(_f) + [{'qi': 'say'}.get(s['kind'], s['kind']) for s in SEGS[1:]]
-        print('VTOT', VTOT, [round(x, 1) for x in _O]); json.dump({'total': VTOT, 'offs': _O, 'durs': [y - x for x, y in zip(_O, _O[1:] + [VTOT])], 'keys': _K, 'voice': voice_list(), 'quizmarks': [(0, s['th'], s['rv'], QUIZ[s['k']][1], s['start']) for s in SEGS if s['kind'] == 'quiz']}, open('vtimeline_tk.json' if TK else 'vtimeline.json', 'w'))
+        print('VTOT', VTOT, [round(x, 1) for x in _O]); json.dump({'total': VTOT, 'demo': demos_of(CS) if 'demos_of' in globals() else [], 'offs': _O, 'durs': [y - x for x, y in zip(_O, _O[1:] + [VTOT])], 'keys': _K, 'voice': voice_list(), 'quizmarks': [(0, s['th'], s['rv'], QUIZ[s['k']][1], s['start']) for s in SEGS if s['kind'] == 'quiz']}, open('vtimeline_tk.json' if TK else 'vtimeline.json', 'w'))
     elif sys.argv[1] == 'part': render(float(sys.argv[2]), float(sys.argv[3]), sys.argv[4], vframe, (VW, VH))
