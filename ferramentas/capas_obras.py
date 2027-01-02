@@ -716,6 +716,14 @@ def pand44_():
 def vin44_(): return C(0, 0, 130, '#141420') + ''.join(C(0, 0, r, 'none', 'stroke="#3c3c50" stroke-width="3"') for r in (114, 98, 82, 68)) + C(0, 0, 48, '#ff6ea0') + C(0, 0, 9, '#fff') + L('M-88 -56 A104 104 0 0 1 -40 -96', '#8c8ca0', 6)
 nota44_ = lambda c: L('M0 0 V-62 L44 -74 V-12', c, 9) + f'<ellipse cx="-11" cy="2" rx="15" ry="11" fill="{c}"/><ellipse cx="33" cy="-10" rx="15" ry="11" fill="{c}"/>'
 
+# ---------- La Traviata – Brindisi (PAS 2) ----------
+def tac45_(c='#f6b03c', n=.72):
+    """taça de vidro com bebida"""
+    y = -40 - 190 * n; w = 34 + 36 * n
+    return L('M0 0V90', '#dfe9f8', 11) + '<ellipse cx="0" cy="94" rx="50" ry="11" fill="#dfe9f8"/>' + P('M-76 -260 H76 L68 -120 Q56 -30 0 0 Q-56 -30 -68 -120Z', '#dfe9f8', 'opacity=".55"') + P(f'M-{w:.0f} {y:.0f} H{w:.0f} L62 -116 Q50 -30 0 -4 Q-50 -30 -62 -116Z', c) + ''.join(C(x, yy, r, '#fff', 'opacity=".75"') for x, yy, r in ((-24, -70, 6), (18, -96, 8), (-8, -130, 5), (30, -50, 5), (4, -40, 6), (-36, -110, 5))) + L('M-58 -236 L-52 -130', '#fff', 8) + L('M-76 -260H76', '#fff', 6)
+def cam45_(c='#fdf1f5'): return ''.join(C(46 * math.cos(6.283 * i / 8), 46 * math.sin(6.283 * i / 8), 34, ('#fff6f9', '#f7d3de')[i % 2]) for i in range(8)) + ''.join(C(26 * math.cos(6.283 * i / 6 + .4), 26 * math.sin(6.283 * i / 6 + .4), 25, ('#fde4ec', '#f3bccd')[i % 2]) for i in range(6)) + C(0, 0, 20, '#f9cad8') + C(0, 0, 10, '#f9c63c')
+def cort45_(): return ''.join(f'<rect x="{x}" y="-400" width="62" height="1500" fill="{("#a81c3a", "#8a142e")[k % 2]}"/>' for k, x in enumerate(range(-560, 1900, 62))) + P('M-560 -400 H1900 V40 ' + ' '.join(f'Q{1900 - 205 * j - 102} {150} {1900 - 205 * (j + 1)} 40' for j in range(12)) + 'Z', '#7c1028') + L('M1900 40 ' + ' '.join(f'Q{1900 - 205 * j - 102} {150} {1900 - 205 * (j + 1)} 40' for j in range(12)), '#f0c05a', 9) + '<radialGradient id="lz45"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient><ellipse cx="440" cy="250" rx="380" ry="330" fill="url(#lz45)"/>'
+def duo45_(): return G(tac45_(), -78, 60, 1, 14) + G(tac45_('#f6b03c', .6), 88, 60, 1, -14) + ''.join(L(f'M{x1} {y1}L{x2} {y2}', '#fff1b8', 9) for x1, y1, x2, y2 in ((4, -236, 4, -284), (-34, -230, -62, -268), (42, -230, 70, -268)))
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1100,6 +1108,10 @@ OBRAS = {
   trasv=raios44_, tras=raios44_,
   frentev=lambda: G(vin44_(), 344, 430, .74) + G(nota44_('#F9D23C'), 372, 300, 1.0, 8) + G(pand44_(), 912, 440, .72, 8),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#150832') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(vin44_(), 352, 168, 1.0) + G(nota44_('#F9D23C'), 262, 94, 1.0, -10) + G(pand44_(), 594, 172, .9, 6)),
+ 'la-traviata': dict(etapa=2, t=['LA TRAVIATA', 'BRINDISI'], z=106, lhh=1.14, zv=158, lh=1.12, sub='GIUSEPPE VERDI', bg='#8a142e',
+  tras=cort45_, trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#8a142e"/>' + cort45_(),
+  frentev=lambda: G(duo45_(), 352, 430, .78) + G(cam45_(), 930, 470, .95) + G(nota44_('#F9D23C'), 905, 330, .9, 8),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#3c0a1c') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(duo45_(), 440, 196, .6) + G(cam45_(), 606, 214, .62) + G(nota44_('#F9D23C'), 272, 190, 1.0, -10)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
