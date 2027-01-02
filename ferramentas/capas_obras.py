@@ -743,6 +743,10 @@ def perfil_(id_='pv'):
     tb = P('M-208 -60C-250 -170 -210 -270 -70 -350C20 -360 130 -300 150 -160L134 -112Q-60 -130 -208 -60Z', '#d6403a') + ''.join(L(f'M{-214+12*j} {-90-42*j}Q-40 {-176-46*j} {142-8*j} {-140-32*j}', '#a52f30', 8) for j in range(4)) + C(-120, -350, 62, '#d6403a') + C(-40, -378, 54, '#a52f30') + C(-88, -366, 34, '#d6403a') + ''.join(L(f'M{-206+52*j} {-64-9*j}l30 -7', '#eeb83c', 10) for j in range(7))
     return f'<clipPath id="{id_}"><path d="{_PV}"/></clipPath><path d="{_PV}" fill="#361e3c"/><g clip-path="url(#{id_})">{g}</g><path d="{_PV}" fill="none" stroke="#F9D23C" stroke-width="9"/>' + tb
 def solp_(): return C(470, 330, 250, '#ffb45a', 'opacity=".28"') + C(470, 330, 190, '#ffc86a', 'opacity=".5"') + C(470, 330, 140, '#ffe296') + P('M0 520L220 430L460 510L760 420L1000 500L1280 430V740H0Z', '#5a2a3c') + P('M0 590Q640 540 1280 590V740H0Z', '#8a3e2a')
+_tt47 = lambda x, y, w, e='': f'<image href="data:image/jpeg;base64,{b64("teto_ataide.jpg")}" x="{x}" y="{y}" width="{w}" height="{w*.625:.0f}" {e}/>'
+def med47_(ux, uy, r, z, i):
+    """medalhão com um pedaço do teto (ux, uy em unidades de 1600x1000; z = zoom)"""
+    return f'<clipPath id="m47{i}"><circle cx="0" cy="0" r="{r}"/></clipPath><g clip-path="url(#m47{i})">' + _tt47(-ux * z, -uy * z, 1600 * z) + '</g>' + C(0, 0, r, 'none', 'stroke="#071420" stroke-width="16"') + C(0, 0, r, 'none', 'stroke="#F9D23C" stroke-width="9"')
 OBRAS = {
  'frutas-do-cerrado': dict(t=['ATIVIDADE', 'ANTIOXIDANTE DE', 'FRUTAS DO CERRADO'], z=86, zv=122, lh=1.14, lhh=1.18, sub='ROBERTA ROESLER', cor='#ffce40', bg='linear-gradient(#2c1250,#5a2a78 55%,#2e6a48)',
   trasv=lambda: G(tub14_('#8e46c8'), 300, 180, .9, -8) + G(tub14_('#f6e296'), 985, 180, .9, 8),
@@ -1139,6 +1143,10 @@ OBRAS = {
   tras=solp_, trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#b8402e"/>' + solp_(),
   frentev=lambda: G(perfil_('pw'), 385, 345, .38),
   frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#4a1e22') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5) + G(perfil_(), 445, 232, .46)),
+ 'teto-sao-francisco': dict(etapa=2, t=['SÃO FRANCISCO', '<span style="font-size:.72em">O TETO DE OURO PRETO</span>'], z=104, lhh=1.14, zv=148, lh=1.08, sub='MESTRE ATAÍDE', bg='#5b93c4',
+  tras=lambda: _tt47(-400, -310, 1680) + '<linearGradient id="g47"><stop offset="0" stop-color="#0b1c34" stop-opacity="0"/><stop offset=".3" stop-color="#0b1c34" stop-opacity=".55"/></linearGradient><rect x="600" y="-10" width="700" height="760" fill="url(#g47)"/><linearGradient id="h47" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1626" stop-opacity="0"/><stop offset=".45" stop-color="#0b1626" stop-opacity=".8"/></linearGradient><rect x="200" y="300" width="1100" height="440" fill="url(#h47)"/>', trasv=lambda: '<rect x="-560" y="-900" width="2500" height="2600" fill="#234a78"/>' + _tt47(-360, -300, 2000, 'opacity=".55"'),
+  frentev=lambda: G(med47_(800, 462, 106, 1.2, 'a'), 392, 392) + G(med47_(506, 396, 86, 1.25, 'b'), 918, 410),
+  frente=lambda: P('M640 720 V676 Q900 640 1300 690 V740 H640Z', '#0b1626') + L('M640 676 Q900 640 1300 690', '#F9D23C', 5)),
 }
 
 COR = {2: '#F9D23C', 3: '#ff5340'}; TIN = '#071420'
